@@ -1,0 +1,63 @@
+// The only place the app talks to a model: Firebase AI Logic, hybrid inference.
+// On-device reads use Gemini Nano in Chrome. The cloud model is reached only through `cloudModel`,
+// which the UI calls after a party has consented for that photo.
+import type { FirebaseApp } from 'firebase/app';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type AI } from 'firebase/ai';
+import { noteSchema } from '../core/note';
+import { PROMPT, type PhotoModel } from './read';
+
+export const CLOUD_MODEL = import.meta.env.VITE_CLOUD_MODEL ?? 'gemini-2.5-flash';
+
+const EXPECTED = {
+  expectedInputs: [{ type: 'text' as const, languages: ['en'] }, { type: 'image' as const }],
+  expectedOutputs: [{ type: 'text' as const, languages: ['en'] }],
+};
+
+let ai: AI | undefined;
+const aiFor = (app: FirebaseApp) => (ai ??= getAI(app, { backend: new GoogleAIBackend() }));
+
+function model(app: FirebaseApp, mode: InferenceMode, signal?: AbortSignal) {
+  return getGenerativeModel(aiFor(app), {
+    mode,
+    onDeviceParams: {
+      createOptions: EXPECTED,
+      // `signal` is passed straight through to Chrome's session.prompt, which stops a runaway answer.
+      promptOptions: { responseConstraint: noteSchema(), ...(signal ? { signal } : {}) } as { responseConstraint: object },
+    },
+    inCloudParams: {
+      model: CLOUD_MODEL,
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: noteSchema() },
+    },
+  });
+}
+
+function asModel(app: FirebaseApp, mode: InferenceMode): PhotoModel {
+  return {
+    async read(image, signal) {
+      const r = await model(app, mode, signal).generateContent([PROMPT, { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.base64 } }]);
+      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+    },
+  };
+}
+
+/** Never falls back to the cloud: a photo that cannot be read here is escalated by rule, with consent. */
+export const deviceModel = (app: FirebaseApp) => asModel(app, InferenceMode.ONLY_ON_DEVICE);
+export const cloudModel = (app: FirebaseApp) => asModel(app, InferenceMode.ONLY_IN_CLOUD);
+
+export type DeviceStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable';
+
+/** Whether this browser can read photos on the device, without starting a download. */
+export async function deviceStatus(): Promise<DeviceStatus> {
+  const lm = (globalThis as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
+  if (!lm) return 'unavailable';
+  try {
+    return (await lm.availability(EXPECTED)) as DeviceStatus;
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Must run from a click: Chrome only downloads the model after a user gesture. */
+export async function prepareDevice(app: FirebaseApp, onProgress?: (fraction: number) => void) {
+  await model(app, InferenceMode.ONLY_ON_DEVICE).initializeDeviceModel(onProgress);
+}
