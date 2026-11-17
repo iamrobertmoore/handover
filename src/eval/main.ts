@@ -1,10 +1,11 @@
 // Dev-only evaluation runner. Uses exactly the production reading path (prompt, schema, passes,
 // time limit, escalation rules) so the published accuracy is the accuracy of the shipped code.
 import { initializeApp } from 'firebase/app';
-import { cloudModel, deviceModel, deviceStatus, prepareDevice } from '../ai/firebase';
+import { startAppCheck } from '../ai/appcheck';
+import { CLOUD_MODEL, cloudModel, deviceModel, deviceStatus, prepareDevice } from '../ai/firebase';
 import { PROMPT, readPhoto } from '../ai/read';
 import { noteSchema } from '../core/note';
-import { runText } from './text-run';
+import { pace, runText } from './text-run';
 
 declare global {
   interface Window {
@@ -18,6 +19,7 @@ const config = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '1:0:web:0',
 };
 const app = initializeApp(config);
+startAppCheck(app);
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
 const log = (s: string) => ($('log').textContent = s);
 window.evalRun = { state: 'idle', done: 0, total: 0 };
@@ -53,12 +55,13 @@ $('run').onclick = async () => {
   window.evalRun = { state: 'running', done: 0, total: files.length };
   const results = [];
   for (const f of files) {
+    await pace(mode);
     log(`${mode}: ${window.evalRun.done + 1}/${files.length} ${f}`);
     const read = await readPhoto(model, { base64: await toBase64(`/eval-data/${set}/photos/${f}`), mimeType: 'image/jpeg' }, { passes: mode === 'device' ? 2 : 1 });
     results.push({ photo: f, passes: read.passes, escalate: read.decision.escalate, reasons: read.decision.reasons, merged: Object.fromEntries(read.decision.merged) });
     window.evalRun.done++;
   }
-  const out = { set, mode, at: new Date().toISOString(), ua: navigator.userAgent, promptSha256: await sha256(PROMPT + JSON.stringify(noteSchema())), results };
+  const out = { set, mode, cloudModel: mode === 'cloud' ? CLOUD_MODEL : null, at: new Date().toISOString(), ua: navigator.userAgent, promptSha256: await sha256(PROMPT + JSON.stringify(noteSchema())), results };
   const name = `${set}/results-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
   await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify(out, null, 1) });
   window.evalRun = { ...window.evalRun, state: 'done', saved: name };
