@@ -56,12 +56,13 @@ export function earlierRecordsFor(report: ImportedReport, roomRef: string, itemR
   if (!room || !item) return [];
   const out: EarlierRecord[] = [];
   const useful = (t: string) => t.trim() && !/^please refer to supporting documents$/i.test(t.trim());
+  const photosOf = (r: ReportRoom, it: ReportItem) => r.photos.filter((p) => p.ref === it.ref);
   if (useful(item.atCheckIn)) out.push({ source: `${label(report, room, item, 'check-in')}`, text: item.atCheckIn });
   for (const rep of earlier) {
     for (const match of matchRooms(room.name, rep.rooms)) {
       for (const it of match.items) {
         const text = [it.atCheckIn, it.atCheckOut].filter(useful).join(' | ');
-        if (text) out.push({ source: label(rep, match, it, 'report'), text });
+        if (text) out.push({ source: label(rep, match, it, 'report'), text, photos: photosOf(match, it) });
       }
     }
   }

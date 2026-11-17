@@ -2,6 +2,7 @@
 // new is already in an earlier record. Both run on the device (Gemini Nano in Chrome, Apple's model on iPhone),
 // and every answer is checked by code before anyone sees it.
 import { MARKS, isMark, type Mark } from '../core/vocabulary';
+import type { ReportPhoto } from '../import/types';
 
 export interface TextModel {
   generate(prompt: string, schema: object, signal: AbortSignal): Promise<{ text: string; source: string }>;
@@ -97,7 +98,7 @@ export const MARK_WORDS: Record<Mark, RegExp> = {
   'peeling paint': /\bpeel|\bflak|\bshrinkage/,
   'rust': /\brust/,
   'stain': /\bstain|\bmarking|\bwater mark|\bdiscolou?r/,
-  'dirt': /\bdust|\bdirt|\bresidue|\bgrease|\bgreasy|\bsplatter|\bsoil|\bgrime|\bcobweb|\bscale/,
+  'dirt': /\bdust|\bdirt|\bresidue|\bgrease|\bgreasy|\bsplatter|\bsoil|\bgrime|\bcobweb|\bscale|limescale/,
   'adhesive residue': /\btape|\bblu.?tac|\badhesive|\bglue|\bsticker/,
   'scuff': /\bscuff|\brub|\btransit mark|\bmarks?\b/,
   'scratch': /\bscratch/,
@@ -151,6 +152,8 @@ export interface EarlierRecord {
   /** Where it comes from, e.g. "2024 check-out, Bedroom One, Walls". */
   source: string;
   text: string;
+  /** The clerk's photos of that item on that date, for showing beside the line. Never sent to a model. */
+  photos?: ReportPhoto[];
 }
 
 export const earlierSchema = () => ({
@@ -186,7 +189,7 @@ export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark)
   if (d.verdict === 'not recorded') return { verdict: 'not recorded' };
   if (d.verdict === 'unclear') return { verdict: 'unclear' };
   if (d.verdict !== 'already recorded') return { verdict: 'invalid', error: 'unknown verdict' };
-  const quote = typeof d.quote === 'string' ? d.quote : '';
+  const quote = (typeof d.quote === 'string' ? d.quote : '').trim().replace(/^["'\u201c\u201d]+|["'\u201c\u201d]+$/g, '').trim();
   const hit = earlier.find((r) => squash(quote).length >= 4 && squash(r.text).includes(squash(quote)));
   if (!hit) return { verdict: 'unclear', reason: 'the quoted words are not in any earlier record' };
   if (mark && !quoteMentions(mark, quote)) return { verdict: 'unclear', reason: `the quote does not mention a ${mark}` };
@@ -198,7 +201,7 @@ export async function checkClaim(model: TextModel, claim: string, item: string, 
   if (earlier.length === 0) return { verdict: 'not recorded' as const, reason: 'no earlier record for this item', ms: 0 };
   try {
     const a = await withTimeout(timeoutMs, (s) => model.generate(earlierPrompt(claim, item, earlier), earlierSchema(), s));
-    return { ...checkEarlier(a.text, earlier, mark), ms: Date.now() - started, source: a.source };
+    return { ...checkEarlier(a.text, earlier, mark), ms: Date.now() - started, answeredBy: a.source };
   } catch (e) {
     return { verdict: 'invalid' as const, error: e instanceof Error ? e.message : String(e), ms: Date.now() - started };
   }

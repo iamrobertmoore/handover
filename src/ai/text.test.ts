@@ -45,6 +45,10 @@ describe('checkEarlier', () => {
     const raw = JSON.stringify({ verdict: 'already recorded', source: 'x', quote: 'Small dent behind door to high level' });
     expect(checkEarlier(raw, earlier)).toEqual({ verdict: 'already recorded', source: '2024 check-out, Bedroom One, Walls', quote: 'Small dent behind door to high level' });
   });
+  it('drops quote marks the model wraps around its quote', () => {
+    const raw = JSON.stringify({ verdict: 'already recorded', source: 'x', quote: '"Small dent behind door."' });
+    expect(checkEarlier(raw, earlier)).toMatchObject({ verdict: 'already recorded', quote: 'Small dent behind door.' });
+  });
   it('downgrades to unclear when the quote is not really there', () => {
     const raw = JSON.stringify({ verdict: 'already recorded', source: 'x', quote: 'dent noted by the door frame' });
     expect(checkEarlier(raw, earlier)).toMatchObject({ verdict: 'unclear', reason: expect.stringContaining('not in any earlier record') });
@@ -94,6 +98,7 @@ describe('quote must mention the same kind of defect', () => {
   it('knows the clerk words for fixings and dents', () => {
     expect(quoteMentions('fixing hole', '1x painted over rawl plug high level')).toBe(true);
     expect(quoteMentions('dent', 'Small dent behind door')).toBe(true);
+    expect(quoteMentions('dirt', 'Light limescale to base of screen')).toBe(true);
     expect(quoteMentions('fixing left on wall', '4 x white hooks to the left hand side')).toBe(true);
   });
 });

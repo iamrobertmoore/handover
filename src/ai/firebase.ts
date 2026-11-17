@@ -67,6 +67,22 @@ export function textModel(app: FirebaseApp, mode: InferenceMode = InferenceMode.
 
 export { InferenceMode };
 
+/** Whether this browser can read text on the device, without starting a download. */
+export async function textDeviceStatus(): Promise<DeviceStatus> {
+  const lm = (globalThis as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
+  if (!lm) return 'unavailable';
+  try {
+    return (await lm.availability(TEXT_ONLY)) as DeviceStatus;
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Must run from a click: Chrome only downloads the model after a user gesture. */
+export async function prepareTextDevice(app: FirebaseApp, onProgress?: (fraction: number) => void) {
+  await getGenerativeModel(aiFor(app), { mode: InferenceMode.ONLY_ON_DEVICE, onDeviceParams: { createOptions: TEXT_ONLY } }).initializeDeviceModel(onProgress);
+}
+
 export type DeviceStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable';
 
 /** Whether this browser can read photos on the device, without starting a download. */

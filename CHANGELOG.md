@@ -11,3 +11,11 @@
 - On-device reader: two timed passes through Firebase AI Logic, runaway answers aborted.
 - Clerk report import in the browser (pdf.js): InventoryBase reports item by item with photo captions and gallery
   links to full-size originals; iSurvey and Word exports by room. Unrecognised files keep every photo.
+- Cloud calls go through App Check (reCAPTCHA Enterprise; a debug token in local development) and can be cancelled.
+- Review screen: drop the check-out PDF and any earlier reports, or try a sample flat. Every clerk note the
+  check-out calls new is read on the device into a line; each line is checked against the earlier records of the
+  same room, and a line found earlier is struck through with the earlier words quoted. Lines the device cannot
+  settle can be sent to Gemini in the cloud, after the party sees the exact prompt. Tenant and landlord each agree
+  or dispute every line. A ledger lists every model call, where it ran and how many characters left the device.
+- Sections that hold readings, keys, alarm tests or summaries are skipped, and a mark stands only if the clerk's
+  words name that kind of defect.
