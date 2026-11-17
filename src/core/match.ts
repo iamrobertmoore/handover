@@ -18,17 +18,30 @@ function overlap(a: Set<string>, b: Set<string>) {
   return inter / Math.max(1, Math.min(a.size, b.size));
 }
 
-/** The best-matching room in another report, or null if nothing shares enough of the name. */
-export function matchRoom(name: string, rooms: ReportRoom[]): ReportRoom | null {
-  const want = roomTokens(name);
-  let best: ReportRoom | null = null;
-  let bestScore = 0;
-  for (const r of rooms) {
-    const s = overlap(want, roomTokens(r.name));
-    if (s > bestScore) [best, bestScore] = [r, s];
-  }
-  return bestScore >= 0.99 ? best : null;
+/** What part of a home a room name refers to. Clerks name rooms their own way; a combined name gives several. */
+const CONCEPTS: [string, RegExp][] = [
+  ['bedroom 1', /\bbed ?room ?(one|1)\b/],
+  ['bedroom 2', /\bbed ?room ?(two|2)\b/],
+  ['bedroom 3', /\bbed ?room ?(three|3)\b/],
+  ['living', /\b(lounge|reception|living|sitting)\b/],
+  ['kitchen', /\bkitchen/],
+  ['wc', /\b(wc|w\.c|toilet|cloakroom)\b/],
+  ['bathroom', /\bbath ?room|\bshower ?room|\bensuite|\ben-suite/],
+  ['balcony', /\b(balcony|terrace|patio)\b/],
+  ['stairs', /\b(stair|staircase|stairs|landing)\b/],
+  ['hall', /\b(hall|hallway|entrance|front door)\b/],
+];
+export const roomConcepts = (name: string) => new Set(CONCEPTS.filter(([, re]) => re.test(name.toLowerCase())).map(([c]) => c));
+
+/** Every room in another report that is the same part of the home. Falls back to the whole name matching. */
+export function matchRooms(name: string, rooms: ReportRoom[]): ReportRoom[] {
+  const want = roomConcepts(name);
+  if (want.size) return rooms.filter((r) => [...roomConcepts(r.name)].some((c) => want.has(c)));
+  const tokens = roomTokens(name);
+  return rooms.filter((r) => overlap(tokens, roomTokens(r.name)) >= 0.99);
 }
+
+export const matchRoom = (name: string, rooms: ReportRoom[]): ReportRoom | null => matchRooms(name, rooms)[0] ?? null;
 
 const label = (report: ImportedReport, room: ReportRoom, item: ReportItem, column: string) =>
   `${report.checkOutDate?.slice(0, 4) ?? 'earlier'} ${column}, ${room.name.toLowerCase()}, ${item.name.toLowerCase()}`;
@@ -45,11 +58,11 @@ export function earlierRecordsFor(report: ImportedReport, roomRef: string, itemR
   const useful = (t: string) => t.trim() && !/^please refer to supporting documents$/i.test(t.trim());
   if (useful(item.atCheckIn)) out.push({ source: `${label(report, room, item, 'check-in')}`, text: item.atCheckIn });
   for (const rep of earlier) {
-    const match = matchRoom(room.name, rep.rooms);
-    if (!match) continue;
-    for (const it of match.items) {
-      const text = [it.atCheckIn, it.atCheckOut].filter(useful).join(' | ');
-      if (text) out.push({ source: label(rep, match, it, 'report'), text });
+    for (const match of matchRooms(room.name, rep.rooms)) {
+      for (const it of match.items) {
+        const text = [it.atCheckIn, it.atCheckOut].filter(useful).join(' | ');
+        if (text) out.push({ source: label(rep, match, it, 'report'), text });
+      }
     }
   }
   return out;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportedReport, ReportRoom } from '../import/types';
-import { earlierRecordsFor, matchRoom } from './match';
+import { earlierRecordsFor, matchRoom, matchRooms } from './match';
 
 const room = (ref: string, name: string, items: [string, string, string, string][]): ReportRoom => ({
   ref,
@@ -30,6 +30,25 @@ describe('matchRoom', () => {
   });
   it('returns null when no room shares the whole name', () => {
     expect(matchRoom('Kitchen', before.rooms)).toBeNull();
+  });
+});
+
+describe('matchRooms across clerks with different names', () => {
+  const other = [room('a', 'Entrance Hallway / Stairs / Landing', []), room('b', 'Lounge', []), room('c', 'Bedroom 1', []), room('d', 'W.C', []), room('e', 'Bathroom', [])];
+  const names = (n: string) => matchRooms(n, other).map((r) => r.name);
+  it('treats lounge, reception and living room as the same room', () => {
+    expect(names('RECEPTION')).toEqual(['Lounge']);
+  });
+  it('matches numbers written as words', () => {
+    expect(names('BEDROOM ONE (FRONT)')).toEqual(['Bedroom 1']);
+  });
+  it('matches a combined room from both of its parts', () => {
+    expect(names('FRONT DOOR AND ENTRANCE HALL')).toEqual(['Entrance Hallway / Stairs / Landing']);
+    expect(names('STAIRCASE AND LANDING')).toEqual(['Entrance Hallway / Stairs / Landing']);
+  });
+  it('keeps the WC and the bathroom apart', () => {
+    expect(names('WC')).toEqual(['W.C']);
+    expect(names('BATHROOM')).toEqual(['Bathroom']);
   });
 });
 
