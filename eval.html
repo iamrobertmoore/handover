@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Handover evaluation</title>
+    <style>
+      body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+      button { font: inherit; padding: 6px 12px; margin-right: 8px; }
+      #log { white-space: pre-wrap; font-family: ui-monospace, monospace; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Evaluation run (dev only)</h1>
+    <p>Reads every photo in a private set with the app's own on-device reader, then saves the raw results for scoring.</p>
+    <label>Set <input id="set" value="unseen" size="12" /></label>
+    <label>Mode <select id="mode"><option value="device">on device</option><option value="cloud">cloud</option></select></label>
+    <button id="prepare">1. Prepare model</button>
+    <button id="run">2. Run set</button>
+    <div id="log">idle</div>
+    <script type="module" src="/src/eval/main.ts"></script>
+  </body>
+</html>
