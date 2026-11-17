@@ -4,9 +4,10 @@ import { InferenceMode, textModel } from '../ai/firebase';
 import { checkClaim, earlierPrompt, notePrompt, readNote } from '../ai/text';
 import { earlierRecordsFor } from '../core/match';
 import type { ImportedReport } from '../import/types';
+import type { Mark } from '../core/vocabulary';
 
 interface KeyNote { id: string; item: string; column: 'atCheckIn' | 'atCheckOut'; text: string }
-interface KeyClaim { id: string; ref: string; item: string; claim: string }
+interface KeyClaim { id: string; ref: string; item: string; claim: string; mark: Mark }
 
 const get = async <T,>(p: string): Promise<T> => (await fetch(`/eval-data/${p}`)).json();
 const asReport = (n: { rooms: ImportedReport['rooms']; checkInDate: string | null; checkOutDate: string | null }): ImportedReport => ({
@@ -14,11 +15,14 @@ const asReport = (n: { rooms: ImportedReport['rooms']; checkInDate: string | nul
   rooms: n.rooms.map((r) => ({ ...r, photos: [] })), unplaced: [], warnings: [],
 });
 
-export async function runText(app: FirebaseApp, mode: 'device' | 'cloud', progress: (s: string) => void) {
+export async function runText(app: FirebaseApp, mode: 'device' | 'cloud', progress: (s: string) => void, set = 'text') {
   const model = textModel(app, mode === 'device' ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.ONLY_IN_CLOUD);
-  const notes = await get<KeyNote[]>('text/key-notes.json');
-  const claims = await get<KeyClaim[]>('text/key-claims.json');
-  const [r26, r24, r23] = await Promise.all(['2026', '2024', '2023'].map((y) => get<Parameters<typeof asReport>[0]>(`text/notes-${y}.json`).then(asReport)));
+  const cfg = await fetch(`/eval-data/${set}/config.json`).then((r) => (r.ok ? r.json() : { target: '2026', earlier: ['2024', '2023'] }));
+  const notes = await get<KeyNote[]>(`${set}/key-notes.json`);
+  const claims = await get<KeyClaim[]>(`${set}/key-claims.json`);
+  const load = (y: string) => get<Parameters<typeof asReport>[0]>(`text/notes-${y}.json`).then(asReport);
+  const target = await load(cfg.target);
+  const earlierReports = await Promise.all((cfg.earlier as string[]).map(load));
   const noteResults = [];
   for (const [i, n] of notes.entries()) {
     progress(`${mode} notes ${i + 1}/${notes.length}`);
@@ -28,9 +32,9 @@ export async function runText(app: FirebaseApp, mode: 'device' | 'cloud', progre
   for (const [i, c] of claims.entries()) {
     progress(`${mode} claims ${i + 1}/${claims.length}`);
     const roomRef = c.ref.split('.')[0];
-    const earlier = earlierRecordsFor(r26, roomRef, c.ref, [r24, r23]);
-    claimResults.push({ id: c.id, records: earlier.length, ...(await checkClaim(model, c.claim, c.item, earlier)) });
+    const earlier = earlierRecordsFor(target, roomRef, c.ref, earlierReports);
+    claimResults.push({ id: c.id, records: earlier.length, ...(await checkClaim(model, c.claim, c.item, earlier, 20_000, c.mark)) });
   }
   const promptSig = notePrompt('ITEM', 'check-out', 'TEXT') + earlierPrompt('CLAIM', 'ITEM', []);
-  return { mode, at: new Date().toISOString(), ua: navigator.userAgent, promptSig, notes: noteResults, claims: claimResults };
+  return { set, config: cfg, mode, at: new Date().toISOString(), ua: navigator.userAgent, promptSig, notes: noteResults, claims: claimResults };
 }

@@ -66,8 +66,55 @@ Entry: """${text}"""`;
 
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+/**
+ * Whether a defect is new or already there follows from the report's layout, so code decides it, not the model:
+ * everything in the check-in column is "as before"; in the check-out column, words after "As Check In +" are new
+ * and words before it are as before; otherwise check-out text is new.
+ */
+export function statusFromLayout(column: 'check-in' | 'check-out', text: string, words: string): 'new' | 'as before' {
+  if (column === 'check-in') return 'as before';
+  const t = squash(text);
+  const w = squash(words);
+  const at = t.search(/\bas check in\b/);
+  if (at < 0) return 'new';
+  const after = t.slice(at + 'as check in'.length);
+  return after.includes(w) ? 'new' : 'as before';
+}
+
+/** Plain words a clerk uses for each mark. An earlier quote only counts if it uses words for the same mark. */
+export const MARK_WORDS: Record<Mark, RegExp> = {
+  'crack': /\bcrack/,
+  'hole': /\bhole|\bholes\b/,
+  'chip': /\bchip/,
+  'dent': /\bdent|\bindent/,
+  'broken glass': /\bbroken\b.*\bglass|\bcracked\b.*\b(glass|pane)/,
+  'burn': /\bburn|\bscorch/,
+  'tear': /\btear|\btorn|\bfray|\bripped/,
+  'missing part': /\bmissing|\bnot seen|\babsent/,
+  'water damage': /\bwater damage|\bwater stain|\bwater mark/,
+  'mould': /\bmould|\bmold|\bmildew/,
+  'damp': /\bdamp/,
+  'peeling paint': /\bpeel|\bflak|\bshrinkage/,
+  'rust': /\brust/,
+  'stain': /\bstain|\bmarking|\bwater mark|\bdiscolou?r/,
+  'dirt': /\bdust|\bdirt|\bresidue|\bgrease|\bgreasy|\bsplatter|\bsoil|\bgrime|\bcobweb|\bscale/,
+  'adhesive residue': /\btape|\bblu.?tac|\badhesive|\bglue|\bsticker/,
+  'scuff': /\bscuff|\brub|\btransit mark|\bmarks?\b/,
+  'scratch': /\bscratch/,
+  'wear': /\bwear|\bworn|\bshading|\bsoiling|\bloose|\bperish|\bflatten|\busage|\bbald/,
+  'fixing hole': /\bfit(ment|ting) hole|\bscrew hole|\bnail hole|\bpin hole|\brawl ?plug|\bplug|\bholes?\b|\bfixing/,
+  'fixing left on wall': /\bhook|\bplug|\bbracket|\bfixture|\bfixing|\bnail/,
+};
+
+/** Code check that an earlier quote talks about the same kind of defect as the claim. */
+export const quoteMentions = (mark: Mark, quote: string) => MARK_WORDS[mark].test(quote.toLowerCase());
+
 /** Code check: drop anything outside the vocabulary or not actually written in the note. */
-export function checkNoteMarks(raw: string, text: string): { ok: true; marks: NoteMark[]; dropped: number } | { ok: false; error: string } {
+export function checkNoteMarks(
+  raw: string,
+  text: string,
+  column?: 'check-in' | 'check-out',
+): { ok: true; marks: NoteMark[]; dropped: number } | { ok: false; error: string } {
   let data: unknown;
   try {
     data = JSON.parse(raw);
@@ -82,7 +129,7 @@ export function checkNoteMarks(raw: string, text: string): { ok: true; marks: No
   for (const m of list as { mark?: unknown; status?: unknown; words?: unknown }[]) {
     const words = typeof m.words === 'string' ? m.words : '';
     if (isMark(m.mark) && (m.status === 'new' || m.status === 'as before') && squash(words) && source.includes(squash(words))) {
-      marks.push({ mark: m.mark, status: m.status, words });
+      marks.push({ mark: m.mark, status: column ? statusFromLayout(column, text, words) : m.status, words });
     } else dropped++;
   }
   return { ok: true, marks, dropped };
@@ -92,7 +139,7 @@ export async function readNote(model: TextModel, item: string, column: 'check-in
   const started = Date.now();
   try {
     const a = await withTimeout(timeoutMs, (s) => model.generate(notePrompt(item, column, text), noteMarksSchema(), s));
-    return { ...checkNoteMarks(a.text, text), ms: Date.now() - started, source: a.source };
+    return { ...checkNoteMarks(a.text, text, column), ms: Date.now() - started, source: a.source };
   } catch (e) {
     return { ok: false as const, error: e instanceof Error ? e.message : String(e), ms: Date.now() - started };
   }
@@ -129,7 +176,7 @@ ${records}`;
 export type EarlierVerdict = { verdict: 'already recorded'; source: string; quote: string } | { verdict: 'not recorded' | 'unclear'; reason?: string };
 
 /** Code check: "already recorded" stands only if the quote really is in the named earlier record. */
-export function checkEarlier(raw: string, earlier: EarlierRecord[]): EarlierVerdict | { verdict: 'invalid'; error: string } {
+export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark): EarlierVerdict | { verdict: 'invalid'; error: string } {
   let d: { verdict?: unknown; source?: unknown; quote?: unknown };
   try {
     d = JSON.parse(raw);
@@ -142,15 +189,16 @@ export function checkEarlier(raw: string, earlier: EarlierRecord[]): EarlierVerd
   const quote = typeof d.quote === 'string' ? d.quote : '';
   const hit = earlier.find((r) => squash(quote).length >= 4 && squash(r.text).includes(squash(quote)));
   if (!hit) return { verdict: 'unclear', reason: 'the quoted words are not in any earlier record' };
+  if (mark && !quoteMentions(mark, quote)) return { verdict: 'unclear', reason: `the quote does not mention a ${mark}` };
   return { verdict: 'already recorded', source: hit.source, quote };
 }
 
-export async function checkClaim(model: TextModel, claim: string, item: string, earlier: EarlierRecord[], timeoutMs = 20_000) {
+export async function checkClaim(model: TextModel, claim: string, item: string, earlier: EarlierRecord[], timeoutMs = 20_000, mark?: Mark) {
   const started = Date.now();
   if (earlier.length === 0) return { verdict: 'not recorded' as const, reason: 'no earlier record for this item', ms: 0 };
   try {
     const a = await withTimeout(timeoutMs, (s) => model.generate(earlierPrompt(claim, item, earlier), earlierSchema(), s));
-    return { ...checkEarlier(a.text, earlier), ms: Date.now() - started, source: a.source };
+    return { ...checkEarlier(a.text, earlier, mark), ms: Date.now() - started, source: a.source };
   } catch (e) {
     return { verdict: 'invalid' as const, error: e instanceof Error ? e.message : String(e), ms: Date.now() - started };
   }

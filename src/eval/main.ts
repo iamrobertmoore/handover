@@ -68,9 +68,10 @@ $('run').onclick = async () => {
 $('runText').onclick = async () => {
   const mode = $('mode').value as 'device' | 'cloud';
   window.evalRun = { state: 'running', done: 0, total: 0 };
-  const out = await runText(app, mode, (s) => log(s));
+  const set = $('set').value.trim();
+  const out = await runText(app, mode, (s) => log(s), set);
   const h = await sha256(out.promptSig);
-  const name = `text/results-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
+  const name = `${set}/results-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
   await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify({ ...out, promptSha256: h }, null, 1) });
   window.evalRun = { state: 'done', done: out.notes.length + out.claims.length, total: out.notes.length + out.claims.length, saved: name };
   log(`done, saved ${name}`);

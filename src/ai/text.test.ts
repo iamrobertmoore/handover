@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkClaim, checkEarlier, checkNoteMarks, notePrompt, readNote, type TextModel } from './text';
+import { checkClaim, checkEarlier, checkNoteMarks, notePrompt, quoteMentions, readNote, statusFromLayout, type TextModel } from './text';
 
 const fake = (answers: (string | 'hang')[]): TextModel => {
   const q = [...answers];
@@ -56,6 +56,45 @@ describe('checkEarlier', () => {
   it('rejects an unknown verdict or broken JSON', () => {
     expect(checkEarlier('{"verdict":"maybe"}', earlier)).toMatchObject({ verdict: 'invalid' });
     expect(checkEarlier('nope', earlier)).toMatchObject({ verdict: 'invalid' });
+  });
+});
+
+describe('statusFromLayout (code, not the model, decides new or as before)', () => {
+  it('treats everything in the check-in column as already there', () => {
+    expect(statusFromLayout('check-in', 'Scuffs and chips', 'chips')).toBe('as before');
+  });
+  it('splits a check-out entry at "As Check In +"', () => {
+    const t = 'Scattered scuffs As Check In + 2x hooks to wall';
+    expect(statusFromLayout('check-out', t, '2x hooks to wall')).toBe('new');
+    expect(statusFromLayout('check-out', t, 'Scattered scuffs')).toBe('as before');
+  });
+  it('treats other check-out text as new', () => {
+    expect(statusFromLayout('check-out', 'Minor scuff marks in front of oven', 'Minor scuff marks')).toBe('new');
+  });
+  it('overrides whatever status the model gave', () => {
+    const raw = JSON.stringify({ marks: [{ mark: 'chip', status: 'new', words: 'chips to frame' }] });
+    expect(checkNoteMarks(raw, 'Chips to frame', 'check-in')).toMatchObject({ marks: [{ status: 'as before' }] });
+  });
+});
+
+describe('quote must mention the same kind of defect', () => {
+  const earlier = [{ source: '2023 report, hall, walls', text: 'A few very minor rubs and transit marks. Hinges are secure.' }];
+  it('rejects a real quote about a different defect', () => {
+    const raw = JSON.stringify({ verdict: 'already recorded', source: '', quote: 'Hinges are secure' });
+    expect(checkEarlier(raw, earlier, 'wear')).toMatchObject({ verdict: 'unclear', reason: 'the quote does not mention a wear' });
+  });
+  it('rejects rub marks offered as proof of a rawl plug', () => {
+    const raw = JSON.stringify({ verdict: 'already recorded', source: '', quote: 'A few very minor rubs and transit marks' });
+    expect(checkEarlier(raw, earlier, 'fixing hole')).toMatchObject({ verdict: 'unclear' });
+  });
+  it('accepts a quote that uses words for the same mark', () => {
+    const raw = JSON.stringify({ verdict: 'already recorded', source: '', quote: 'minor rubs and transit marks' });
+    expect(checkEarlier(raw, earlier, 'scuff')).toMatchObject({ verdict: 'already recorded' });
+  });
+  it('knows the clerk words for fixings and dents', () => {
+    expect(quoteMentions('fixing hole', '1x painted over rawl plug high level')).toBe(true);
+    expect(quoteMentions('dent', 'Small dent behind door')).toBe(true);
+    expect(quoteMentions('fixing left on wall', '4 x white hooks to the left hand side')).toBe(true);
   });
 });
 
