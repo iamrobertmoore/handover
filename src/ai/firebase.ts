@@ -5,6 +5,7 @@ import type { FirebaseApp } from 'firebase/app';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type AI } from 'firebase/ai';
 import { noteSchema } from '../core/note';
 import { PROMPT, type PhotoModel } from './read';
+import type { TextModel } from './text';
 
 export const CLOUD_MODEL = import.meta.env.VITE_CLOUD_MODEL ?? 'gemini-2.5-flash';
 
@@ -43,6 +44,28 @@ function asModel(app: FirebaseApp, mode: InferenceMode): PhotoModel {
 /** Never falls back to the cloud: a photo that cannot be read here is escalated by rule, with consent. */
 export const deviceModel = (app: FirebaseApp) => asModel(app, InferenceMode.ONLY_ON_DEVICE);
 export const cloudModel = (app: FirebaseApp) => asModel(app, InferenceMode.ONLY_IN_CLOUD);
+
+const TEXT_ONLY = {
+  expectedInputs: [{ type: 'text' as const, languages: ['en'] }],
+  expectedOutputs: [{ type: 'text' as const, languages: ['en'] }],
+};
+
+/** Text steps (reading clerk notes, checking claims). Schema is per call, so the model is built per call. */
+export function textModel(app: FirebaseApp, mode: InferenceMode = InferenceMode.ONLY_ON_DEVICE): TextModel {
+  return {
+    async generate(prompt, schema, signal) {
+      const m = getGenerativeModel(aiFor(app), {
+        mode,
+        onDeviceParams: { createOptions: TEXT_ONLY, promptOptions: { responseConstraint: schema, signal } as { responseConstraint: object } },
+        inCloudParams: { model: CLOUD_MODEL, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema as Record<string, unknown> } },
+      });
+      const r = await m.generateContent(prompt);
+      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+    },
+  };
+}
+
+export { InferenceMode };
 
 export type DeviceStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable';
 

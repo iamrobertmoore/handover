@@ -4,6 +4,7 @@ import { initializeApp } from 'firebase/app';
 import { cloudModel, deviceModel, deviceStatus, prepareDevice } from '../ai/firebase';
 import { PROMPT, readPhoto } from '../ai/read';
 import { noteSchema } from '../core/note';
+import { runText } from './text-run';
 
 declare global {
   interface Window {
@@ -62,4 +63,15 @@ $('run').onclick = async () => {
   await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify(out, null, 1) });
   window.evalRun = { ...window.evalRun, state: 'done', saved: name };
   log(`done: ${files.length} photos, saved ${name}`);
+};
+
+$('runText').onclick = async () => {
+  const mode = $('mode').value as 'device' | 'cloud';
+  window.evalRun = { state: 'running', done: 0, total: 0 };
+  const out = await runText(app, mode, (s) => log(s));
+  const h = await sha256(out.promptSig);
+  const name = `text/results-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
+  await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify({ ...out, promptSha256: h }, null, 1) });
+  window.evalRun = { state: 'done', done: out.notes.length + out.claims.length, total: out.notes.length + out.claims.length, saved: name };
+  log(`done, saved ${name}`);
 };
