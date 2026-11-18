@@ -77,3 +77,43 @@ export const SAMPLE_CHECK_OUT: ImportedReport = {
     ]),
   ],
 };
+
+/** A photo for the sample, served from public/sample/ and captioned with an item ref, as a clerk captions one. */
+export interface SamplePhoto {
+  file: string;
+  report: 'earlier' | 'check-out';
+  ref: string;
+}
+
+/** Photos of ordinary wear, taken for this demo. Empty until they exist; the sample then runs on text alone. */
+export const SAMPLE_PHOTOS: SamplePhoto[] = [];
+
+/** The two sample reports with their photos loaded as bytes, so they show exactly as a real report's photos do.
+ *  A photo that cannot be fetched is left out. */
+export async function loadSample(photos = SAMPLE_PHOTOS, get: (url: string) => Promise<Response> = fetch) {
+  const withPhotos = async (report: ImportedReport, which: SamplePhoto['report']): Promise<ImportedReport> => {
+    const mine = photos.filter((p) => p.report === which);
+    const loaded = await Promise.all(
+      mine.map(async (p) => {
+        try {
+          const r = await get(`${import.meta.env.BASE_URL}sample/${p.file}`);
+          if (!r.ok) return null;
+          return { ...p, bytes: new Uint8Array(await r.arrayBuffer()) };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return {
+      ...report,
+      rooms: report.rooms.map((room) => ({
+        ...room,
+        photos: loaded
+          .filter((p) => p !== null && p.ref.split('.')[0] === room.ref)
+          .map((p, i) => ({ id: `sample-${which}-${p!.file}-${i}`, ref: p!.ref, bytes: p!.bytes, mimeType: 'image/jpeg' as const, page: 0 })),
+      })),
+    };
+  };
+  const [target, earlier] = await Promise.all([withPhotos(SAMPLE_CHECK_OUT, 'check-out'), withPhotos(SAMPLE_EARLIER, 'earlier')]);
+  return { target, earlier };
+}

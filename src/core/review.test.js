@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { checkLine, claimText, linesForNote, notesToRead, stateFrom, tally } from './review';
+const room = (ref, name, items) => ({
+    ref,
+    name,
+    photos: [{ id: 'p1', ref: items[0]?.[0] ?? null, page: 3 }],
+    items: items.map(([r, n, i, o]) => ({ ref: r, name: n, atCheckIn: i, atCheckOut: o })),
+});
+const report = (date, rooms) => ({
+    format: 'inventorybase', kind: 'check_out', title: 't', checkInDate: null, checkOutDate: date, rooms, unplaced: [], warnings: [],
+});
+const now = report('2026-09-22', [
+    room('14', 'BEDROOM ONE', [
+        ['14.1', 'Walls', 'Chips by door frame', 'As Check In + 1x small indent behind door'],
+        ['14.2', 'Ceiling', 'Good', 'As Check In'],
+        ['14.3', 'Blind', 'Good', ''],
+        ['14.4', 'Door', 'Good', 'Please refer to supporting documents'],
+    ]),
+]);
+const before = report('2024-09-17', [room('12', 'Bedroom One', [['12.2', 'Walls', 'Good', 'Small dent behind door to high level']])]);
+const answers = (xs) => {
+    const q = [...xs];
+    return { generate: async () => ({ text: q.shift(), source: 'on_device' }) };
+};
+describe('notesToRead', () => {
+    it('skips "As Check In" alone, empty cells and "refer to supporting documents"', () => {
+        expect(notesToRead(now).map((n) => n.itemRef)).toEqual(['14.1']);
+    });
+    it('skips sections for meters, keys, alarms and summaries, and alarm items inside rooms', () => {
+        const r = report('2026-09-22', [
+            room('1', 'METERS', [['1.1', 'Gas', '', 'Reading: 9704.80 ft3']]),
+            room('3', 'CLEANING SUMMARY', [['3.1', 'Kitchen', '', 'Clean with minimal notes.']]),
+            room('9', 'KITCHEN', [['9.1', 'Smoke alarm', '', 'Did not bleep when tested.'], ['9.2', 'Worktop', 'Good', 'Burn mark by hob']]),
+        ]);
+        expect(notesToRead(r).map((n) => n.itemRef)).toEqual(['9.2']);
+    });
+    it('keeps the photos captioned with the item', () => {
+        expect(notesToRead(now)[0].photos.map((p) => p.id)).toEqual(['p1']);
+    });
+});
+describe('linesForNote', () => {
+    it('makes a line for each new mark, with the earlier records for that item, and logs an on-device read', async () => {
+        const log = [];
+        const model = answers([JSON.stringify({ marks: [
+                    { mark: 'dent', status: 'new', words: 'small indent behind door' },
+                    { mark: 'scuff', status: 'new', words: 'scuffs everywhere' },
+                ] })]);
+        const lines = await linesForNote(model, notesToRead(now)[0], now, [before], (c) => log.push(c));
+        expect(lines.map((l) => [l.mark, l.words])).toEqual([['dent', 'small indent behind door']]);
+        expect(lines[0].earlier.map((r) => r.source)).toEqual(['2026 check-in, bedroom one, walls', '2024 report, bedroom one, walls']);
+        expect(log).toMatchObject([{ where: 'on_device', step: 'read note', sent: 0, outcome: '1 marks' }]);
+    });
+    it('joins two marks of the same kind on one item into one line', async () => {
+        const model = answers([JSON.stringify({ marks: [
+                    { mark: 'dent', status: 'new', words: '1x small indent' },
+                    { mark: 'dent', status: 'new', words: 'indent behind door' },
+                ] })]);
+        const lines = await linesForNote(model, notesToRead(now)[0], now, [before], () => { });
+        expect(lines.map((l) => l.words)).toEqual(['1x small indent indent behind door']);
+    });
+    it('keeps one line when the model gives the same words two kinds, preferring the kind the words name', async () => {
+        const model = answers([JSON.stringify({ marks: [
+                    { mark: 'scuff', status: 'new', words: 'small indent behind door' },
+                    { mark: 'dent', status: 'new', words: 'small indent behind door' },
+                ] })]);
+        const lines = await linesForNote(model, notesToRead(now)[0], now, [before], () => { });
+        expect(lines.map((l) => l.mark)).toEqual(['dent']);
+    });
+    it('drops a mark whose words do not name that kind of defect', async () => {
+        const model = answers([JSON.stringify({ marks: [{ mark: 'dirt', status: 'new', words: 'small indent behind door' }] })]);
+        expect(await linesForNote(model, notesToRead(now)[0], now, [before], () => { })).toEqual([]);
+    });
+    it('makes no line when the note could not be read', async () => {
+        const lines = await linesForNote(answers(['not json']), notesToRead(now)[0], now, [before], () => { });
+        expect(lines).toEqual([]);
+    });
+});
+const line = (over = {}) => ({
+    id: '14.1-0', roomRef: '14', room: 'BEDROOM ONE', itemRef: '14.1', item: 'Walls', mark: 'dent', words: 'small indent behind door',
+    note: 'As Check In + 1x small indent behind door', photos: [],
+    earlier: [{ source: '2024 report, bedroom one, walls', text: 'Good | Small dent behind door to high level' }],
+    state: { kind: 'checking' }, ...over,
+});
+describe('checkLine', () => {
+    it('strikes a line whose quote is really in an earlier record', async () => {
+        const log = [];
+        const s = await checkLine(answers([JSON.stringify({ verdict: 'already recorded', source: '', quote: 'Small dent behind door' })]), line(), 'on_device', (c) => log.push(c));
+        expect(s).toEqual({ kind: 'already', source: '2024 report, bedroom one, walls', quote: 'Small dent behind door', by: 'on_device' });
+        expect(log[0]).toMatchObject({ where: 'on_device', sent: 0 });
+    });
+    it('asks for a person when the quote is invented', async () => {
+        const s = await checkLine(answers([JSON.stringify({ verdict: 'already recorded', source: '', quote: 'dent by the window' })]), line(), 'on_device', () => { });
+        expect(s.kind).toBe('look');
+    });
+    it('counts the characters a cloud check sends, and who consented', async () => {
+        const log = [];
+        await checkLine(answers([JSON.stringify({ verdict: 'not recorded', source: '', quote: '' })]), line(), 'cloud', (c) => log.push(c), 'tenant');
+        expect(log[0]).toMatchObject({ where: 'cloud', sent: claimText(line()).length, consentBy: 'tenant' });
+    });
+    it('lets a line with no earlier record stand without asking any model', async () => {
+        const log = [];
+        const s = await checkLine(answers([]), line({ earlier: [] }), 'on_device', (c) => log.push(c));
+        expect(s).toEqual({ kind: 'new', reason: 'no earlier record for this item', by: 'code' });
+        expect(log).toEqual([]);
+    });
+});
+describe('stateFrom and tally', () => {
+    it('turns a broken answer into a line for a person to look at', () => {
+        expect(stateFrom({ verdict: 'invalid', error: 'no answer within 20000 ms', ms: 20000 }, 'on_device')).toEqual({ kind: 'look', reason: 'no usable answer (no answer within 20000 ms)' });
+    });
+    it('counts lines by what they show', () => {
+        const t = tally([line(), line({ state: { kind: 'already', source: 's', quote: 'q', by: 'on_device' } }), line({ state: { kind: 'new', reason: 'r', by: 'cloud' } }), line({ state: { kind: 'look', reason: 'r' } })]);
+        expect(t).toEqual({ listed: 4, already: 1, stands: 1, look: 1, checking: 1 });
+    });
+});

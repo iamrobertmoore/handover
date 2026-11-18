@@ -3,7 +3,7 @@ import type { DeviceStatus } from '../ai/firebase';
 import { app, prepareTextDevice, textDeviceStatus } from './firebase-app';
 import { arrange, describe, formatDate, year, type Loaded } from './load';
 import { Review } from './Review';
-import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER } from './sample';
+import { loadSample } from './sample';
 import type { Party } from './useReview';
 
 type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[] };
@@ -85,7 +85,10 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       </p>
 
       <div className="choices">
-        <button className="primary big" disabled={cannot || device === 'preparing'} onClick={() => onBegin({ name: 'Sample check-out', report: SAMPLE_CHECK_OUT }, [{ name: 'Sample 2024 report', report: SAMPLE_EARLIER }])}>
+        <button className="primary big" disabled={cannot || device === 'preparing'} onClick={async () => {
+            const { target, earlier } = await loadSample();
+            onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample 2024 report', report: earlier }]);
+          }}>
           Try a sample flat
         </button>
         <label className={`drop ${cannot ? 'off' : ''}`}>
