@@ -95,7 +95,7 @@ function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party:
     <li className={`line ${s.kind}`}>
       <div className="claim">
         <div className="meta">
-          <span className="mark">{line.mark}</span>
+          {line.mark ? <span className="mark">{line.mark}</span> : null}
           <span className="item">{line.item}</span>
         </div>
         <p className="words">
@@ -120,7 +120,11 @@ function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party:
           <>
             <p className="verdict">Not in any earlier record</p>
             <p className="source">
-              {s.reason === 'no earlier record for this item' ? 'No earlier report covers this item.' : `Checked ${line.earlier.length} earlier records.`}
+              {s.reason === 'no earlier record for this item'
+                ? 'No earlier report covers this item.'
+                : s.reason.startsWith('no earlier record mentions')
+                  ? `None of the ${line.earlier.length} earlier records for this room mentions a ${line.mark}.`
+                  : `Checked ${line.earlier.length} earlier records.`}
               {s.by !== 'code' ? <By where={s.by} /> : null}
             </p>
           </>
@@ -129,9 +133,11 @@ function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party:
           <>
             <p className="verdict">Needs a person to look</p>
             <p className="source">{plain(s.reason)}</p>
-            <button className="ask-cloud" onClick={onAsk}>
-              Ask Gemini in the cloud
-            </button>
+            {line.mark ? (
+              <button className="ask-cloud" onClick={onAsk}>
+                Ask Gemini in the cloud
+              </button>
+            ) : null}
           </>
         ) : null}
       </div>
@@ -155,6 +161,7 @@ function plain(reason: string) {
   const kind = reason.match(/^the quote does not mention an? (.+)$/)?.[1];
   if (kind) return `The model pointed to an earlier record that does not mention ${kind}, so its answer was set aside.`;
   if (reason.startsWith('the quoted words are not in')) return 'The model quoted words that are not in any earlier record, so its answer was set aside.';
+  if (reason === 'the on-device model could not read this note') return 'The on-device model could not read this note in time. Read the clerk’s words above.';
   if (reason.startsWith('no usable answer')) return 'The on-device model gave no usable answer in time.';
   return reason;
 }

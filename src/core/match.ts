@@ -43,8 +43,10 @@ export function matchRooms(name: string, rooms: ReportRoom[]): ReportRoom[] {
 
 export const matchRoom = (name: string, rooms: ReportRoom[]): ReportRoom | null => matchRooms(name, rooms)[0] ?? null;
 
-const label = (report: ImportedReport, room: ReportRoom, item: ReportItem, column: string) =>
-  `${report.checkOutDate?.slice(0, 4) ?? 'earlier'} ${column}, ${room.name.toLowerCase()}, ${item.name.toLowerCase()}`;
+const label = (report: ImportedReport, room: ReportRoom, item: ReportItem, column: 'check-in' | 'report') => {
+  const date = column === 'check-in' ? report.checkInDate ?? report.checkOutDate : report.checkOutDate;
+  return `${date?.slice(0, 4) ?? 'earlier'} ${column}, ${room.name.toLowerCase()}, ${item.name.toLowerCase()}`;
+};
 
 /**
  * Every earlier record that could mention a defect on this item: the same report's check-in column for the

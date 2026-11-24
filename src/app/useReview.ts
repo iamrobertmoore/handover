@@ -39,6 +39,7 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
       }
       setProgress({ phase: 'checking', done: 0, total: all.length });
       for (const [i, line] of all.entries()) {
+        if (line.state.kind !== 'checking') continue;
         setState(line.id, await checkLine(device, line, 'on_device', log));
         setProgress({ phase: 'checking', done: i + 1, total: all.length });
       }

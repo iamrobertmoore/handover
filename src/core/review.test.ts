@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ImportedReport, ReportRoom } from '../import/types';
 import type { TextModel } from '../ai/text';
-import { checkLine, claimText, linesForNote, notesToRead, stateFrom, tally, type Check, type ClaimLine } from './review';
+import { checkLine, claimText, linesForNote, noEarlierMention, notesToRead, stateFrom, tally, UNREAD, type Check, type ClaimLine } from './review';
 
 const room = (ref: string, name: string, items: [string, string, string, string][]): ReportRoom => ({
   ref,
@@ -77,9 +77,20 @@ describe('linesForNote', () => {
     const model = answers([JSON.stringify({ marks: [{ mark: 'dirt', status: 'new', words: 'small indent behind door' }] })]);
     expect(await linesForNote(model, notesToRead(now)[0], now, [before], () => {})).toEqual([]);
   });
-  it('makes no line when the note could not be read', async () => {
-    const lines = await linesForNote(answers(['not json']), notesToRead(now)[0], now, [before], () => {});
-    expect(lines).toEqual([]);
+  it('tries a note twice, then keeps it as one line for a person rather than dropping it', async () => {
+    const log: Check[] = [];
+    const lines = await linesForNote(answers(['not json', 'not json']), notesToRead(now)[0], now, [before], (c) => log.push(c));
+    expect(log).toHaveLength(2);
+    expect(lines).toMatchObject([{ mark: null, words: 'As Check In + 1x small indent behind door', state: { kind: 'look', reason: UNREAD } }]);
+  });
+  it('uses the second read when the first one fails', async () => {
+    const lines = await linesForNote(answers(['not json', JSON.stringify({ marks: [{ mark: 'dent', status: 'new', words: 'small indent behind door' }] })]), notesToRead(now)[0], now, [before], () => {});
+    expect(lines.map((l) => l.mark)).toEqual(['dent']);
+  });
+  it('labels the check-in column with the year this tenancy began', async () => {
+    const withCheckIn = { ...now, checkInDate: '2024-09-02' };
+    const lines = await linesForNote(answers([JSON.stringify({ marks: [{ mark: 'dent', status: 'new', words: 'small indent behind door' }] })]), notesToRead(withCheckIn)[0], withCheckIn, [before], () => {});
+    expect(lines[0].earlier[0].source).toBe('2024 check-in, bedroom one, walls');
   });
 });
 
@@ -105,6 +116,19 @@ describe('checkLine', () => {
     const log: Check[] = [];
     await checkLine(answers([JSON.stringify({ verdict: 'not recorded', source: '', quote: '' })]), line(), 'cloud', (c) => log.push(c), 'tenant');
     expect(log[0]).toMatchObject({ where: 'cloud', sent: claimText(line()).length, consentBy: 'tenant' });
+  });
+  it('lets a line stand, without asking any model, when no earlier record uses a word for that kind of defect', async () => {
+    const log: Check[] = [];
+    const s = await checkLine(answers([]), line({ mark: 'burn', words: 'burn mark right of hob' }), 'on_device', (c) => log.push(c));
+    expect(s).toEqual({ kind: 'new', reason: 'no earlier record mentions a burn', by: 'code' });
+    expect(log).toEqual([]);
+  });
+  it('asks the model when an earlier record mentions the same kind of defect, even somewhere else', () => {
+    expect(noEarlierMention(line({ mark: 'hole', words: '3x screw holes above skirting', earlier: [{ source: 's', text: '2x plug holes at high level' }] }))).toBe(false);
+  });
+  it('never asks a model about a note the device could not read', async () => {
+    const s = await checkLine(answers([]), line({ mark: null, state: { kind: 'look', reason: UNREAD } }), 'on_device', () => {});
+    expect(s).toEqual({ kind: 'look', reason: UNREAD });
   });
   it('lets a line with no earlier record stand without asking any model', async () => {
     const log: Check[] = [];

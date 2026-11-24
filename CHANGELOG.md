@@ -19,3 +19,9 @@
   or dispute every line. A ledger lists every model call, where it ran and how many characters left the device.
 - Sections that hold readings, keys, alarm tests or summaries are skipped, and a mark stands only if the clerk's
   words name that kind of defect.
+- The sample flat has photos of real wear in a lived-in home, cropped and stripped of all metadata. Where the
+  earlier report recorded a mark, both reports carry a photo of it.
+- A line stands, without asking any model, when no earlier record for the room uses a word for that kind of defect.
+  A line is struck only with a quote, so this cannot strike anything.
+- A note the device cannot read is tried twice, then kept as a line for a person; it never disappears.
+- The check-in column is labelled with the year the tenancy began.

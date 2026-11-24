@@ -31,7 +31,8 @@ export interface ClaimLine {
   room: string;
   itemRef: string;
   item: string;
-  mark: Mark;
+  /** Null only for a note the device could not read: the whole note then stands as one line for a person. */
+  mark: Mark | null;
   /** The clerk's words for this defect, from the check-out note. */
   words: string;
   note: string;
@@ -72,10 +73,18 @@ export async function linesForNote(
   earlierReports: ImportedReport[],
   log: (c: Check) => void,
 ): Promise<ClaimLine[]> {
-  const r = await readNote(model, n.item.toLowerCase(), 'check-out', n.note);
-  log({ where: 'on_device', step: 'read note', ms: r.ms, sent: 0, outcome: r.ok ? `${r.marks.length} marks` : r.error, at: now() });
-  if (!r.ok) return [];
+  const read = async () => {
+    const r = await readNote(model, n.item.toLowerCase(), 'check-out', n.note);
+    log({ where: 'on_device', step: 'read note', ms: r.ms, sent: 0, outcome: r.ok ? `${r.marks.length} marks` : r.error, at: now() });
+    return r;
+  };
+  // The first call after the model loads can be slow: one retry before a note is given up on.
+  let r = await read();
+  if (!r.ok) r = await read();
   const earlier = earlierRecordsFor(report, n.roomRef, n.itemRef, earlierReports);
+  const base = { roomRef: n.roomRef, room: n.room, itemRef: n.itemRef, item: n.item, note: n.note, photos: n.photos, earlier };
+  // A note the device could not read never disappears: it stays as one line for a person to read.
+  if (!r.ok) return [{ ...base, id: `${n.itemRef}-unread`, mark: null, words: n.note, state: { kind: 'look', reason: UNREAD } }];
   // One line per kind of mark on an item: "Grease to the oven floor. Requires cleaning." is one dirt claim.
   // The same words given two kinds ("screw holes" as hole and as fixing hole) are one defect: keep the kind whose
   // usual words appear in the text, else the first.
@@ -94,19 +103,7 @@ export async function linesForNote(
   }
   return [...byMark.entries()]
     .map(([mark, words], i) => ({ m: { mark, words: words.join(' ') }, i }))
-    .map(({ m, i }) => ({
-      id: `${n.itemRef}-${i}`,
-      roomRef: n.roomRef,
-      room: n.room,
-      itemRef: n.itemRef,
-      item: n.item,
-      mark: m.mark,
-      words: m.words,
-      note: n.note,
-      photos: n.photos,
-      earlier,
-      state: { kind: 'checking' } as const,
-    }));
+    .map(({ m, i }) => ({ ...base, id: `${n.itemRef}-${i}`, mark: m.mark, words: m.words, state: { kind: 'checking' } as const }));
 }
 
 /** Turns a checked answer into what the line shows. Anything the code could not confirm asks for a person. */
@@ -123,7 +120,16 @@ export function stateFrom(
 /** The exact prompt a check sends: what the consent dialog shows before anything leaves the device. */
 export const claimText = (line: ClaimLine) => earlierPrompt(line.words, line.item.toLowerCase(), line.earlier);
 
+export const UNREAD = 'the on-device model could not read this note';
+
+/** Code decides before any model is asked: a line stands when no earlier record for the item uses a word for that
+ *  kind of defect. A quote is the only way a line is struck, and there can be no quote here. */
+export const noEarlierMention = (line: ClaimLine) =>
+  line.mark !== null && line.earlier.length > 0 && !line.earlier.some((r) => quoteMentions(line.mark!, r.text));
+
 export async function checkLine(model: TextModel, line: ClaimLine, where: Where, log: (c: Check) => void, consentBy?: string): Promise<LineState> {
+  if (line.mark === null) return { kind: 'look', reason: UNREAD };
+  if (noEarlierMention(line)) return { kind: 'new', reason: `no earlier record mentions a ${line.mark}`, by: 'code' };
   const v = await checkClaim(model, line.words, line.item.toLowerCase(), line.earlier, where === 'cloud' ? 30_000 : 20_000, line.mark);
   const sent = where === 'cloud' && line.earlier.length ? claimText(line).length : 0;
   if (line.earlier.length) log({ where, step: 'check earlier records', ms: v.ms, sent, outcome: v.verdict, consentBy, at: now() });

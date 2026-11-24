@@ -15,7 +15,7 @@ group('arrange', () => {
 
 group('describe and formatDate', () => {
   it('summarises a report', () => {
-    expect(describe(SAMPLE_CHECK_OUT)).toBe('6 rooms, 12 items');
+    expect(describe(SAMPLE_CHECK_OUT)).toBe('7 rooms, 13 items');
   });
   it('writes dates the British way', () => {
     expect(formatDate('2026-09-18')).toBe('18 Sept 2026');

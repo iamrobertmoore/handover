@@ -16,23 +16,26 @@ export const SAMPLE_EARLIER: ImportedReport = {
   unplaced: [],
   rooms: [
     room('3', 'Entrance Hall', [
-      item('3.1', 'Walls', 'Painted white. Good condition.', 'Light scuffs to lower levels by front door. 2x screw holes left of coat hooks.'),
-      item('3.2', 'Carpet', 'Grey loop pile. Good, clean.', 'Light wear to walkway.'),
+      item('3.1', 'Walls', 'Painted white. Good condition.', 'Scuffing to wall by socket. 2x plug holes at high level.'),
+      item('3.2', 'Light switch', 'White plastic. Working.', 'Dirt marks to wall below light switch.'),
+    ]),
+    room('4', 'Stairs and Landing', [
+      item('4.1', 'Walls', 'Painted white. Good.', 'Good, clean.'),
+      item('4.2', 'Ceiling', 'Painted white. Good.', 'Good.'),
     ]),
     room('5', 'Kitchen', [
       item('5.1', 'Worktops', 'Laminate, oak effect. Good.', 'Minor scratches beside sink. Clean.'),
       item('5.2', 'Oven', 'Clean, all shelves present.', 'Light grease to inner door glass.'),
     ]),
     room('6', 'Living Room', [
-      item('6.1', 'Walls', 'Painted magnolia. Good.', 'Marks throughout. Picture hook above fireplace.'),
-      item('6.2', 'Carpet', 'Beige twist pile. Good.', 'Light flattening by sofa.'),
+      item('6.1', 'Ceiling', 'Painted white. Good.', 'Good.'),
+      item('6.2', 'Floor', 'Laminate, grey oak effect. Good.', 'Light scratches by window.'),
     ]),
     room('8', 'Bedroom One', [
-      item('8.1', 'Walls', 'Painted white. Good.', 'Light scuffs. Small dent to wall behind door at high level.'),
-      item('8.2', 'Wardrobe', 'Two doors, rail present.', 'Rail present. Hinge to left door loose.'),
+      item('8.1', 'Ceiling', 'Painted white. Good.', 'Hairline crack to ceiling at corner above window.'),
     ]),
     room('9', 'Bedroom Two', [
-      item('9.1', 'Walls', 'Painted white. Good.', '4x white plastic hooks above bed head. Blu tack marks by window.'),
+      item('9.1', 'Walls', 'Painted white. Good.', 'Scuffing and marks to wall above bed head.'),
     ]),
     room('10', 'Bathroom', [
       item('10.1', 'Shower screen', 'Glass, clean.', 'Light limescale to base of screen.'),
@@ -52,24 +55,27 @@ export const SAMPLE_CHECK_OUT: ImportedReport = {
   unplaced: [],
   rooms: [
     room('2', 'Front Door and Entrance Hall', [
-      item('2.1', 'Walls', 'Light scuffs to lower levels by front door.', 'As Check In + 2x screw holes to wall left of coat hooks.'),
-      item('2.2', 'Carpet', 'Light wear to walkway.', 'As Check In + light soiling to walkway.'),
+      item('2.1', 'Walls', 'Light marks throughout.', 'As Check In + scuffing to wall by socket. 3x screw holes above skirting.'),
+      item('2.2', 'Light switch', 'Good.', 'As Check In + dirt marks to wall below switch.'),
       item('2.3', 'Ceiling', 'Good.', 'As Check In'),
+    ]),
+    room('3', 'Stairs and Landing', [
+      item('3.1', 'Walls', 'Good.', 'Chip to plaster on wall corner by stairs, corner bead showing.'),
+      item('3.2', 'Ceiling', 'Good.', 'Paint chips along edge of bulkhead.'),
     ]),
     room('4', 'Kitchen', [
       item('4.1', 'Worktops', 'Minor scratches beside sink.', 'As Check In + burn mark to worktop right of hob.'),
-      item('4.2', 'Oven', 'Light grease to inner door glass.', 'Grease to inner door glass and oven floor. Requires cleaning.'),
+      item('4.2', 'Oven', 'Light grease to inner door glass.', 'Grease to inner door glass. Requires cleaning.'),
     ]),
     room('5', 'Reception Room', [
-      item('5.1', 'Walls', 'Marks throughout.', 'As Check In + 2x fitment holes to wall left of window.'),
-      item('5.2', 'Carpet', 'Light flattening by sofa.', 'As Check In + red wine stain approx 10cm by sofa.'),
+      item('5.1', 'Ceiling', 'Good.', 'Crack to ceiling line above curtain pole.'),
+      item('5.2', 'Floor', 'Light scratches by window.', 'As Check In + 3x brown stains to floor by desk.'),
     ]),
     room('7', 'Bedroom One (Front)', [
-      item('7.1', 'Walls', 'Light scuffs.', 'As Check In + 1x small dent to wall behind door.'),
-      item('7.2', 'Wardrobe', 'Rail present.', 'As Check In + left door hinge loose.'),
+      item('7.1', 'Ceiling', 'Good.', 'Crack to ceiling at corner above window.'),
     ]),
     room('8', 'Bedroom Two (Rear)', [
-      item('8.1', 'Walls', 'Picture hooks throughout.', 'As Check In + 4x plastic hooks to wall above bed.'),
+      item('8.1', 'Walls', 'Light marks.', 'As Check In + scuffing and marks to wall above bed.'),
     ]),
     room('9', 'Bathroom', [
       item('9.1', 'Shower screen', 'Light limescale to base.', 'Limescale to shower screen. Requires descaling.'),
@@ -85,8 +91,22 @@ export interface SamplePhoto {
   ref: string;
 }
 
-/** Photos of ordinary wear, taken for this demo. Empty until they exist; the sample then runs on text alone. */
-export const SAMPLE_PHOTOS: SamplePhoto[] = [];
+/** Photos of ordinary wear in a lived-in home, taken for this demo, cropped and stripped of metadata. The same mark
+ *  appears in both reports where the earlier report recorded it. */
+export const SAMPLE_PHOTOS: SamplePhoto[] = [
+  { file: 'hall-walls-2024.jpg', report: 'earlier', ref: '3.1' },
+  { file: 'hall-switch-2024.jpg', report: 'earlier', ref: '3.2' },
+  { file: 'bed1-ceiling-2024.jpg', report: 'earlier', ref: '8.1' },
+  { file: 'bed2-walls-2024.jpg', report: 'earlier', ref: '9.1' },
+  { file: 'hall-walls-2026.jpg', report: 'check-out', ref: '2.1' },
+  { file: 'hall-switch-2026.jpg', report: 'check-out', ref: '2.2' },
+  { file: 'stairs-walls-2026.jpg', report: 'check-out', ref: '3.1' },
+  { file: 'stairs-ceiling-2026.jpg', report: 'check-out', ref: '3.2' },
+  { file: 'living-ceiling-2026.jpg', report: 'check-out', ref: '5.1' },
+  { file: 'living-floor-2026.jpg', report: 'check-out', ref: '5.2' },
+  { file: 'bed1-ceiling-2026.jpg', report: 'check-out', ref: '7.1' },
+  { file: 'bed2-walls-2026.jpg', report: 'check-out', ref: '8.1' },
+];
 
 /** The two sample reports with their photos loaded as bytes, so they show exactly as a real report's photos do.
  *  A photo that cannot be fetched is left out. */
