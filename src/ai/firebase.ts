@@ -2,7 +2,7 @@
 // On-device reads use Gemini Nano in Chrome. The cloud model is reached only through `cloudModel`,
 // which the UI calls after a party has consented for that photo.
 import type { FirebaseApp } from 'firebase/app';
-import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type AI } from 'firebase/ai';
+import { AgentPlatformBackend, getAI, getGenerativeModel, InferenceMode, type AI } from 'firebase/ai';
 import { noteSchema } from '../core/note';
 import { PROMPT, type PhotoModel } from './read';
 import type { TextModel } from './text';
@@ -15,7 +15,9 @@ const EXPECTED = {
 };
 
 let ai: AI | undefined;
-const aiFor = (app: FirebaseApp) => (ai ??= getAI(app, { backend: new GoogleAIBackend() }));
+// Cloud calls go to Gemini through Google Cloud's Agent Platform (Vertex AI) at the global location, billed to the
+// project's Cloud billing account. On-device calls never leave Chrome whichever backend is named here.
+const aiFor = (app: FirebaseApp) => (ai ??= getAI(app, { backend: new AgentPlatformBackend('global') }));
 
 function model(app: FirebaseApp, mode: InferenceMode, signal?: AbortSignal) {
   return getGenerativeModel(aiFor(app), {
