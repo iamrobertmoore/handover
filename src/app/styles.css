@@ -29,6 +29,7 @@
   --paper-rule: #dcdcd5;
   --paper-green: #0b7a46;
   --paper-red: #c4260c;
+  --paper-yellow: #8a6200;
   --paper-drop: 0 30px 80px rgb(0 0 0 / 0.5);
   --wall-2: #f3f3f1;
   --wall-3: #e8e8e4;
@@ -509,9 +510,9 @@ label.money input:hover { border-color: var(--ink-3); }
 .pack-sum td { font-variant-numeric: tabular-nums; }
 .pack-lines thead th { font-size: 12px; font-weight: 700; color: var(--paper-ink-2); }
 .pack-lines td:nth-child(4) { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pack-lines tr.already td:first-child { box-shadow: inset 3px 0 var(--green); padding-left: var(--s2); }
-.pack-lines tr.new td:first-child { box-shadow: inset 3px 0 var(--red); padding-left: var(--s2); }
-.pack-lines tr.worse td:first-child, .pack-lines tr.look td:first-child { box-shadow: inset 3px 0 var(--yellow); padding-left: var(--s2); }
+.pack-lines tr.already td:nth-child(3) > b { color: var(--paper-green); }
+.pack-lines tr.new td:nth-child(3) > b { color: var(--paper-red); }
+.pack-lines tr.worse td:nth-child(3) > b, .pack-lines tr.look td:nth-child(3) > b { color: var(--paper-yellow); }
 .pack small, .pack-small { color: var(--paper-ink-2); }
 .pack code { font: 12px var(--mono); overflow-wrap: anywhere; }
 .pack .proof.ok { color: var(--paper-green); }
