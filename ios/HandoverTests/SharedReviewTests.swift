@@ -1,0 +1,72 @@
+@testable import Handover
+import XCTest
+
+final class SharedReviewTests: XCTestCase {
+    func testParsesCodesAndLinks() {
+        XCTAssertEqual(ReviewCode.parse("k7m2q9xr4tpa")?.code, "k7m2q9xr4tpa")
+        XCTAssertEqual(ReviewCode.parse("  K7M2Q9XR4TPA \n")?.code, "k7m2q9xr4tpa")
+        XCTAssertEqual(ReviewCode.parse("https://gethandover.vercel.app/r/k7m2q9xr4tpa")?.code, "k7m2q9xr4tpa")
+        XCTAssertEqual(ReviewCode.parse("handover://r/k7m2q9xr4tpa")?.code, "k7m2q9xr4tpa")
+        XCTAssertEqual(ReviewCode.parse("handover://r/k7m2q9xr4tpa?party=landlord")?.party, .landlord)
+        XCTAssertNil(ReviewCode.parse("k7m2q9xr4tp"), "too short")
+        XCTAssertNil(ReviewCode.parse("k7m2q9xr4tp1"), "1 is not in the alphabet")
+        XCTAssertNil(ReviewCode.parse("https://gethandover.vercel.app/x/k7m2q9xr4tpa"))
+    }
+
+    private let doc: [String: Any] = [
+        "v": 1, "createdAt": "2026-11-25T10:00:00.000Z", "sharedBy": "landlord", "checkOutDate": "2026-09-18",
+        "checkedAgainst": ["the 2024 report", "the check-in column"],
+        "lines": [
+            ["key": "2_1-0", "room": "Hall", "item": "Walls", "mark": "scuff", "words": "scuffing to wall by socket",
+             "earlier": [["source": "2024 report, hall, walls", "text": "Scuffing to wall by socket."]],
+             "state": ["kind": "already", "source": "2024 report, hall, walls", "quote": "Scuffing to wall by socket", "by": "on_device"]],
+            ["key": "4_1-0", "room": "Kitchen", "item": "Worktops", "mark": "burn", "words": "burn mark", "earlier": [],
+             "state": ["kind": "new", "reason": "no earlier record for this item", "by": "code"]],
+            ["key": "9_1-0", "room": "Hall", "item": "Ceiling", "mark": NSNull(), "words": "As Check In + something", "earlier": [],
+             "state": ["kind": "look", "reason": "the on-device model could not read this note"]],
+        ],
+        "stances": ["2_1-0": ["tenant": "agree", "landlord": "agree"], "4_1-0": ["tenant": "dispute"]],
+        "secondOpinions": ["2_1-0": ["device": "iphone", "verdict": "already recorded", "quote": "Scuffing", "source": "s", "ms": 812, "at": "x"]],
+        "signatures": ["landlord": ["at": "2026-11-25T10:05:00.000Z", "device": "chrome"]],
+        "ledger": [["where": "on_device", "step": "read note", "ms": 1200, "sent": 0, "outcome": "1 marks", "at": "x", "device": "chrome"]],
+        "shared": ["chars": 420, "by": "landlord", "at": "2026-11-25T10:00:00.000Z"],
+    ]
+
+    func testReadsTheWebAppsDocument() throws {
+        let r = try XCTUnwrap(SharedReview(data: doc))
+        XCTAssertEqual(r.lines.count, 3)
+        XCTAssertNil(r.lines[2].mark)
+        XCTAssertEqual(r.stillToDiscuss, 2)
+        XCTAssertEqual(r.rooms.map(\.room), ["Hall", "Kitchen"])
+        XCTAssertEqual(r.stance("4_1-0", .tenant), .dispute)
+        XCTAssertEqual(r.secondOpinions["2_1-0"]?.ms, 812)
+        XCTAssertEqual(r.ledger.first?.where, "on_device")
+        XCTAssertEqual(r.shared.chars, 420)
+        XCTAssertFalse(r.canSign(.tenant), "no view yet on the third line")
+        XCTAssertFalse(r.bothSigned)
+    }
+
+    func testSignOnlyWithAViewOnEveryLineAndClosedWhenBothSigned() throws {
+        var d = doc
+        d["stances"] = ["2_1-0": ["tenant": "agree"], "4_1-0": ["tenant": "dispute"], "9_1-0": ["tenant": "agree"]]
+        var r = try XCTUnwrap(SharedReview(data: d))
+        XCTAssertTrue(r.canSign(.tenant))
+        XCTAssertFalse(r.canSign(.landlord))
+        r.signatures["tenant"] = Signature(at: "x", device: "iphone")
+        XCTAssertTrue(r.bothSigned)
+    }
+
+    func testSecondOpinionLeavesOutEmptyFieldsAsFirestoreNeeds() {
+        let o = SecondOpinion(.notRecorded(reason: nil), ms: 0, at: "t")
+        XCTAssertEqual(Set(o.data.keys), ["device", "verdict", "ms", "at"])
+        XCTAssertEqual(o.data["verdict"] as? String, "not recorded")
+        let a = SecondOpinion(.already(source: "s", quote: "q"), ms: 5, at: "t")
+        XCTAssertEqual(a.data["quote"] as? String, "q")
+        XCTAssertEqual(a.device, "iphone")
+    }
+
+    func testTimesLookLikeJavaScriptISOStrings() {
+        let s = Clock.iso(Date(timeIntervalSince1970: 1_790_000_000.123))
+        XCTAssertTrue(s.hasSuffix(".123Z"), s)
+    }
+}

@@ -1,0 +1,4582 @@
+{
+ "prompts": [
+  {
+   "claim": "small indent behind door",
+   "item": "walls",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "prompt": "A check-out report says this defect on the walls is new: \"\"\"small indent behind door\"\"\".\nDo any of the earlier records below already describe the same defect on the same item, at a compatible place?\nAnswer \"already recorded\" only if one does, and copy the exact words from that record as the quote and its\nsource label as the source. Answer \"unclear\" if a record is vague enough that it might cover it (for example\n\"marks throughout\"). Otherwise answer \"not recorded\" with an empty quote and source.\nRecord 1 (2024 check-out, Bedroom One, Walls): \"\"\"Light scuffs. Small dent behind door to high level.\"\"\""
+  },
+  {
+   "claim": "scuffing to wall by socket",
+   "item": "walls",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "prompt": "A check-out report says this defect on the walls is new: \"\"\"scuffing to wall by socket\"\"\".\nDo any of the earlier records below already describe the same defect on the same item, at a compatible place?\nAnswer \"already recorded\" only if one does, and copy the exact words from that record as the quote and its\nsource label as the source. Answer \"unclear\" if a record is vague enough that it might cover it (for example\n\"marks throughout\"). Otherwise answer \"not recorded\" with an empty quote and source.\nRecord 1 (2024 check-in, front door and entrance hall, walls): \"\"\"Light marks throughout.\"\"\"\nRecord 2 (2024 report, entrance hall, walls): \"\"\"Scuffing to wall by socket. 2x plug holes at high level.\"\"\""
+  },
+  {
+   "claim": "burn mark to worktop right of hob",
+   "item": "worktops",
+   "earlier": [],
+   "prompt": "A check-out report says this defect on the worktops is new: \"\"\"burn mark to worktop right of hob\"\"\".\nDo any of the earlier records below already describe the same defect on the same item, at a compatible place?\nAnswer \"already recorded\" only if one does, and copy the exact words from that record as the quote and its\nsource label as the source. Answer \"unclear\" if a record is vague enough that it might cover it (for example\n\"marks throughout\"). Otherwise answer \"not recorded\" with an empty quote and source.\n"
+  },
+  {
+   "claim": "Quote \"marks\" and ‘curly’ text",
+   "item": "shower screen",
+   "earlier": [
+    {
+     "source": "Record A",
+     "text": "Good | Small dent behind door to high level"
+    },
+    {
+     "source": "Record B",
+     "text": "“Mould spotting” to corner by bath; light limescale."
+    }
+   ],
+   "prompt": "A check-out report says this defect on the shower screen is new: \"\"\"Quote \"marks\" and ‘curly’ text\"\"\".\nDo any of the earlier records below already describe the same defect on the same item, at a compatible place?\nAnswer \"already recorded\" only if one does, and copy the exact words from that record as the quote and its\nsource label as the source. Answer \"unclear\" if a record is vague enough that it might cover it (for example\n\"marks throughout\"). Otherwise answer \"not recorded\" with an empty quote and source.\nRecord 1 (Record A): \"\"\"Good | Small dent behind door to high level\"\"\"\nRecord 2 (Record B): \"\"\"“Mould spotting” to corner by bath; light limescale.\"\"\""
+  }
+ ],
+ "checks": [
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"x\",\"quote\":\"Small dent behind door to high level\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "Small dent behind door to high level"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"x\",\"quote\":\"\\\"Small dent behind door.\\\"\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "Small dent behind door."
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"x\",\"quote\":\"  “Small dent behind door”  \"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": "dent",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "Small dent behind door"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"x\",\"quote\":\"dent noted by the door frame\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "unclear",
+    "reason": "the quoted words are not in any earlier record"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"not recorded\",\"source\":\"\",\"quote\":\"\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "not recorded"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"unclear\",\"source\":\"\",\"quote\":\"\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "unclear"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"maybe\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "invalid",
+    "error": "unknown verdict"
+   }
+  },
+  {
+   "raw": "nope",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "invalid",
+    "error": "not valid JSON"
+   }
+  },
+  {
+   "raw": "\"just a string\"",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "invalid",
+    "error": "unknown verdict"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Hinges are secure\"}",
+   "earlier": [
+    {
+     "source": "2023 report, hall, walls",
+     "text": "A few very minor rubs and transit marks. Hinges are secure."
+    }
+   ],
+   "mark": "wear",
+   "result": {
+    "verdict": "unclear",
+    "reason": "the quote does not mention a wear"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"A few very minor rubs and transit marks\"}",
+   "earlier": [
+    {
+     "source": "2023 report, hall, walls",
+     "text": "A few very minor rubs and transit marks. Hinges are secure."
+    }
+   ],
+   "mark": "fixing hole",
+   "result": {
+    "verdict": "unclear",
+    "reason": "the quote does not mention a fixing hole"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"minor rubs and transit marks\"}",
+   "earlier": [
+    {
+     "source": "2023 report, hall, walls",
+     "text": "A few very minor rubs and transit marks. Hinges are secure."
+    }
+   ],
+   "mark": "scuff",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2023 report, hall, walls",
+    "quote": "minor rubs and transit marks"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"dent\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": "dent",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "dent"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"SMALL   dent, behind-door\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": "dent",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "SMALL   dent, behind-door"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"2x plug holes at high level\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "hole",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "2x plug holes at high level"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"mould spotting\"}",
+   "earlier": [
+    {
+     "source": "Record A",
+     "text": "Good | Small dent behind door to high level"
+    },
+    {
+     "source": "Record B",
+     "text": "“Mould spotting” to corner by bath; light limescale."
+    }
+   ],
+   "mark": "mould",
+   "result": {
+    "verdict": "already recorded",
+    "source": "Record B",
+    "quote": "mould spotting"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "unclear",
+    "reason": "the quoted words are not in any earlier record"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":42}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": null,
+   "result": {
+    "verdict": "unclear",
+    "reason": "the quoted words are not in any earlier record"
+   }
+  }
+ ],
+ "mentions": [
+  {
+   "mark": "crack",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Hairline crack to ceiling",
+   "result": true
+  },
+  {
+   "mark": "crack",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "cracked window pane",
+   "result": true
+  },
+  {
+   "mark": "crack",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "crack",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "3x screw holes above skirting",
+   "result": true
+  },
+  {
+   "mark": "hole",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "nail hole",
+   "result": true
+  },
+  {
+   "mark": "hole",
+   "quote": "fitting hole",
+   "result": true
+  },
+  {
+   "mark": "hole",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "holes",
+   "result": true
+  },
+  {
+   "mark": "hole",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Paint chips along edge",
+   "result": true
+  },
+  {
+   "mark": "chip",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "chip",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Small dent behind door",
+   "result": true
+  },
+  {
+   "mark": "dent",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Indentation",
+   "result": true
+  },
+  {
+   "mark": "dent",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "broken pane of glass",
+   "result": true
+  },
+  {
+   "mark": "broken glass",
+   "quote": "cracked window pane",
+   "result": true
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "broken glass",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Burn mark right of hob",
+   "result": true
+  },
+  {
+   "mark": "burn",
+   "quote": "scorching to worktop",
+   "result": true
+  },
+  {
+   "mark": "burn",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "burn",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Torn and frayed edge",
+   "result": true
+  },
+  {
+   "mark": "tear",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "tear",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Handle missing",
+   "result": true
+  },
+  {
+   "mark": "missing part",
+   "quote": "not seen at check-out",
+   "result": true
+  },
+  {
+   "mark": "missing part",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "missing part",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "water staining to ceiling",
+   "result": true
+  },
+  {
+   "mark": "water damage",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "water damage",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Mildew on sealant",
+   "result": true
+  },
+  {
+   "mark": "mould",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "mould",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "damp patch",
+   "result": true
+  },
+  {
+   "mark": "damp",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "damp",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "peeling paint, flaking",
+   "result": true
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "peeling paint",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "rust to hinges",
+   "result": true
+  },
+  {
+   "mark": "rust",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "rust",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "water staining to ceiling",
+   "result": true
+  },
+  {
+   "mark": "stain",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "brown stains to floor",
+   "result": true
+  },
+  {
+   "mark": "stain",
+   "quote": "discoloration to grout",
+   "result": true
+  },
+  {
+   "mark": "stain",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "markings",
+   "result": true
+  },
+  {
+   "mark": "stain",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "stain",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Light limescale to base of screen",
+   "result": true
+  },
+  {
+   "mark": "dirt",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "dust and cobwebs",
+   "result": true
+  },
+  {
+   "mark": "dirt",
+   "quote": "grease to inner door glass",
+   "result": true
+  },
+  {
+   "mark": "dirt",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "blutac residue",
+   "result": true
+  },
+  {
+   "mark": "dirt",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "dirt",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "blu-tack marks",
+   "result": true
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "blutac residue",
+   "result": true
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "tape marks",
+   "result": true
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "adhesive residue",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Burn mark right of hob",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "blu-tack marks",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "tape marks",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "scuffing and marks to wall",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "rubs",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "quote": "MARKS THROUGHOUT",
+   "result": true
+  },
+  {
+   "mark": "scuff",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "scratches beside sink",
+   "result": true
+  },
+  {
+   "mark": "scratch",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "scratch",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "1x painted over rawl plug high level",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "general wear, worn and loose",
+   "result": true
+  },
+  {
+   "mark": "wear",
+   "quote": "balding carpet",
+   "result": true
+  },
+  {
+   "mark": "wear",
+   "quote": "nail hole",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "wear",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "1x painted over rawl plug high level",
+   "result": true
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "4 x white hooks to the left hand side",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "3x screw holes above skirting",
+   "result": true
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "nail hole",
+   "result": true
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "fitting hole",
+   "result": true
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "bracket left on wall",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "holes",
+   "result": true
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "fixing hole",
+   "quote": "Hinges are secure",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Small dent behind door",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "1x painted over rawl plug high level",
+   "result": true
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Light limescale to base of screen",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "4 x white hooks to the left hand side",
+   "result": true
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Hairline crack to ceiling",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Paint chips along edge",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "3x screw holes above skirting",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "broken pane of glass",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "cracked window pane",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Burn mark right of hob",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "scorching to worktop",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Torn and frayed edge",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Handle missing",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "not seen at check-out",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "water staining to ceiling",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Mildew on sealant",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "damp patch",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "peeling paint, flaking",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "rust to hinges",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "brown stains to floor",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "discoloration to grout",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "dust and cobwebs",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "grease to inner door glass",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "blu-tack marks",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "blutac residue",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "tape marks",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "scuffing and marks to wall",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "rubs",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "scratches beside sink",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "general wear, worn and loose",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "balding carpet",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "nail hole",
+   "result": true
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "fitting hole",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "bracket left on wall",
+   "result": true
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Good, clean.",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Indentation",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "holes",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "markings",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "MARKS THROUGHOUT",
+   "result": false
+  },
+  {
+   "mark": "fixing left on wall",
+   "quote": "Hinges are secure",
+   "result": false
+  }
+ ],
+ "noMention": [
+  {
+   "mark": "burn",
+   "earlier": [
+    {
+     "source": "s",
+     "text": "Good | Small dent behind door to high level"
+    }
+   ],
+   "result": true
+  },
+  {
+   "mark": "dent",
+   "earlier": [
+    {
+     "source": "s",
+     "text": "Good | Small dent behind door to high level"
+    }
+   ],
+   "result": false
+  },
+  {
+   "mark": "hole",
+   "earlier": [
+    {
+     "source": "s",
+     "text": "2x plug holes at high level"
+    }
+   ],
+   "result": false
+  },
+  {
+   "mark": "dent",
+   "earlier": [],
+   "result": false
+  },
+  {
+   "mark": null,
+   "earlier": [
+    {
+     "source": "s",
+     "text": "dent"
+    }
+   ],
+   "result": false
+  },
+  {
+   "mark": "scuff",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "result": false
+  }
+ ]
+}

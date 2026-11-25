@@ -66,7 +66,7 @@ that code has found, word for word, in an earlier record.
 | 2 | Structured output with a JSON schema | Answers come back as marks from a closed list, so code can compare reports | [src/ai/text.ts](src/ai/text.ts), [src/core/vocabulary.ts](src/core/vocabulary.ts) |
 | 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx) |
 | 4 | App Check with reCAPTCHA Enterprise | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts) |
-| 5 | The iPhone's own on-device model through Firebase AI Logic | A second reading of each shared line, on the other party's phone | [ios/](ios/) |
+| 5 | Firebase AI Logic for iOS (SDK 12.19.3), `generativeModelSession(model: .systemModel())`: Apple's on-device model, with a typed answer | The other party gets a second reading of each shared line on their own iPhone, put through the same quote check, with nothing sent anywhere | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/EarlierCheck.swift](ios/Handover/Core/EarlierCheck.swift) |
 | 6 | Firestore with rules | Lines are fixed once shared; signatures can only be added; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
 
 ## Measured accuracy
@@ -108,7 +108,10 @@ npm run dev
 npm test
 ```
 
-The iPhone app has its own [README](ios/README.md).
+The iPhone app has its own [README](ios/README.md). It opens a shared review by code or link, shows each line with
+Chrome's answer, adds the iPhone's own on-device reading (iPhone 15 Pro or later with Apple Intelligence on), and
+lets that party agree, dispute and sign. Its prompt and checks are ports of the web code, and a parity test compares
+them with answers produced by the web code itself.
 
 ## Limits
 

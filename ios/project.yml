@@ -1,0 +1,92 @@
+name: Handover
+options:
+  bundleIdPrefix: dev.robertmoore
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.13.0
+targets:
+  Handover:
+    type: application
+    platform: iOS
+    sources:
+      - path: Handover
+        excludes:
+          - GoogleService-Info.plist
+          - GoogleService-Info.example.plist
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseFirestore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.robertmoore.handover
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Handover
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_FILE: Handover/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+    postBuildScripts:
+      # The real config stays out of git, so it is copied in only when present. Without it the app says what is missing.
+      - name: Copy GoogleService-Info.plist if present
+        basedOnDependencyAnalysis: false
+        script: |
+          src="${SRCROOT}/Handover/GoogleService-Info.plist"
+          if [ -f "$src" ]; then
+            cp "$src" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          else
+            echo "warning: Handover/GoogleService-Info.plist is missing. See ios/README.md."
+          fi
+  HandoverTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HandoverTests
+    dependencies:
+      - target: Handover
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.robertmoore.handover.tests
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Handover.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Handover"
+  HandoverUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: HandoverUITests
+    dependencies:
+      - target: Handover
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.robertmoore.handover.uitests
+        TEST_TARGET_NAME: Handover
+schemes:
+  Handover:
+    build:
+      targets:
+        Handover: all
+        HandoverTests: [test]
+    test:
+      targets:
+        - HandoverTests
+        - HandoverUITests
+    run:
+      config: Debug

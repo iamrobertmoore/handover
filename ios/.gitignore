@@ -1,0 +1,7 @@
+# The real Firebase config is private: copy it in locally (see README.md).
+Handover/GoogleService-Info.plist
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store

@@ -33,4 +33,7 @@
   signed, and refuse listing.
 - A recorded run of the sample for browsers that cannot run Gemini Nano: the model's real answers, matched to their
   exact prompts, replayed at their real timings through the same checks, and labelled as a replay throughout.
+- iPhone app (SwiftUI, Firebase AI Logic for iOS): opens a shared review by code or handover:// link, shows Chrome's
+  answer for each line, adds a second reading from the iPhone's own on-device model through the same quote check,
+  and lets that party agree, dispute and sign. Parity tests compare its prompt and checks with the web code's output.
 

@@ -1,0 +1,222 @@
+// The shared review document, reviews/{code} in Firestore. The contract is src/core/shared.ts: this file only reads
+// it and builds the four kinds of change the rules allow (stances, signatures, second opinions, ledger entries).
+import Foundation
+
+nonisolated enum Party: String, CaseIterable, Identifiable, Sendable {
+    case tenant, landlord
+    var id: String { rawValue }
+    var other: Party { self == .tenant ? .landlord : .tenant }
+    var title: String { rawValue.capitalized }
+}
+
+nonisolated enum Stance: String, Sendable { case agree, dispute }
+
+nonisolated enum LineState: Equatable, Sendable {
+    case already(source: String, quote: String, by: String)
+    case new(reason: String, by: String)
+    case look(reason: String)
+}
+
+nonisolated struct SharedLine: Identifiable, Equatable, Sendable {
+    var key: String
+    var room: String
+    var item: String
+    var mark: String?
+    var words: String
+    var earlier: [EarlierRecord]
+    var state: LineState
+    var id: String { key }
+}
+
+nonisolated struct SecondOpinion: Equatable, Sendable {
+    var device: String
+    var verdict: String
+    var source: String?
+    var quote: String?
+    var reason: String?
+    var ms: Int
+    var at: String
+}
+
+nonisolated struct Signature: Equatable, Sendable {
+    var at: String
+    var device: String
+}
+
+nonisolated struct LedgerEntry: Equatable, Sendable {
+    var `where`: String
+    var step: String
+    var ms: Int
+    var sent: Int
+    var outcome: String
+    var consentBy: String?
+    var at: String
+    var device: String
+}
+
+nonisolated struct SharedReview: Equatable, Sendable {
+    var createdAt: String
+    var sharedBy: String
+    var checkOutDate: String?
+    var checkedAgainst: [String]
+    var lines: [SharedLine]
+    var stances: [String: [String: String]]
+    var secondOpinions: [String: SecondOpinion]
+    var signatures: [String: Signature]
+    var ledger: [LedgerEntry]
+    var shared: Upload
+
+    /// The one upload that made this document: how many characters of report text, and who agreed to send them.
+    struct Upload: Equatable, Sendable {
+        var chars: Int
+        var by: String
+        var at: String
+    }
+
+    func stance(_ key: String, _ party: Party) -> Stance? { stances[key]?[party.rawValue].flatMap(Stance.init) }
+    func signature(_ party: Party) -> Signature? { signatures[party.rawValue] }
+
+    /// Lines the check-out still holds against the tenant: everything not struck by an earlier record.
+    var stillToDiscuss: Int { lines.filter { if case .already = $0.state { false } else { true } }.count }
+
+    /// A party may sign once they have taken a view on every line.
+    func canSign(_ party: Party) -> Bool { !lines.isEmpty && lines.allSatisfy { stance($0.key, party) != nil } }
+
+    var bothSigned: Bool { signature(.tenant) != nil && signature(.landlord) != nil }
+
+    var rooms: [(room: String, lines: [SharedLine])] {
+        var order: [String] = []
+        var by: [String: [SharedLine]] = [:]
+        for l in lines {
+            if by[l.room] == nil { order.append(l.room) }
+            by[l.room, default: []].append(l)
+        }
+        return order.map { ($0, by[$0]!) }
+    }
+}
+
+// MARK: Reading the Firestore map
+
+nonisolated extension SharedReview {
+    init?(data d: [String: Any]) {
+        guard let rawLines = d["lines"] as? [[String: Any]] else { return nil }
+        lines = rawLines.compactMap(SharedLine.init(data:))
+        createdAt = d["createdAt"] as? String ?? ""
+        sharedBy = d["sharedBy"] as? String ?? ""
+        checkOutDate = d["checkOutDate"] as? String
+        checkedAgainst = d["checkedAgainst"] as? [String] ?? []
+        stances = (d["stances"] as? [String: Any] ?? [:]).compactMapValues { $0 as? [String: String] }
+        secondOpinions = (d["secondOpinions"] as? [String: Any] ?? [:]).compactMapValues { ($0 as? [String: Any]).flatMap(SecondOpinion.init(data:)) }
+        signatures = (d["signatures"] as? [String: Any] ?? [:]).compactMapValues { ($0 as? [String: Any]).flatMap(Signature.init(data:)) }
+        ledger = (d["ledger"] as? [[String: Any]] ?? []).compactMap(LedgerEntry.init(data:))
+        let shared = d["shared"] as? [String: Any] ?? [:]
+        self.shared = Upload(chars: int(shared["chars"]), by: shared["by"] as? String ?? sharedBy, at: shared["at"] as? String ?? createdAt)
+    }
+}
+
+nonisolated private func int(_ v: Any?) -> Int { (v as? NSNumber)?.intValue ?? 0 }
+
+nonisolated extension SharedLine {
+    init?(data d: [String: Any]) {
+        guard let key = d["key"] as? String, let s = d["state"] as? [String: Any], let kind = s["kind"] as? String else { return nil }
+        self.key = key
+        room = d["room"] as? String ?? ""
+        item = d["item"] as? String ?? ""
+        mark = d["mark"] as? String
+        words = d["words"] as? String ?? ""
+        earlier = (d["earlier"] as? [[String: Any]] ?? []).map { EarlierRecord(source: $0["source"] as? String ?? "", text: $0["text"] as? String ?? "") }
+        switch kind {
+        case "already": state = .already(source: s["source"] as? String ?? "", quote: s["quote"] as? String ?? "", by: s["by"] as? String ?? "on_device")
+        case "new": state = .new(reason: s["reason"] as? String ?? "", by: s["by"] as? String ?? "code")
+        default: state = .look(reason: s["reason"] as? String ?? "")
+        }
+    }
+}
+
+nonisolated extension SecondOpinion {
+    init?(data d: [String: Any]) {
+        guard let verdict = d["verdict"] as? String else { return nil }
+        self.init(device: d["device"] as? String ?? "iphone", verdict: verdict, source: d["source"] as? String, quote: d["quote"] as? String,
+                  reason: d["reason"] as? String, ms: int(d["ms"]), at: d["at"] as? String ?? "")
+    }
+
+    init(_ v: EarlierVerdict, ms: Int, at: String) {
+        var source: String?, quote: String?, reason: String?
+        switch v {
+        case let .already(s, q): source = s; quote = q
+        case let .notRecorded(r), let .unclear(r): reason = r
+        case let .invalid(e): reason = e
+        }
+        self.init(device: "iphone", verdict: v.word, source: source, quote: quote, reason: reason, ms: ms, at: at)
+    }
+
+    /// Firestore refuses nil, so absent fields are left out, as the web app's JSON round trip does.
+    var data: [String: Any] {
+        var d: [String: Any] = ["device": device, "verdict": verdict, "ms": ms, "at": at]
+        if let source { d["source"] = source }
+        if let quote { d["quote"] = quote }
+        if let reason { d["reason"] = reason }
+        return d
+    }
+}
+
+nonisolated extension Signature {
+    init?(data d: [String: Any]) {
+        guard let at = d["at"] as? String else { return nil }
+        self.init(at: at, device: d["device"] as? String ?? "chrome")
+    }
+}
+
+nonisolated extension LedgerEntry {
+    init?(data d: [String: Any]) {
+        guard let w = d["where"] as? String else { return nil }
+        self.init(where: w, step: d["step"] as? String ?? "", ms: int(d["ms"]), sent: int(d["sent"]), outcome: d["outcome"] as? String ?? "",
+                  consentBy: d["consentBy"] as? String, at: d["at"] as? String ?? "", device: d["device"] as? String ?? "chrome")
+    }
+
+    var data: [String: Any] {
+        var d: [String: Any] = ["where": `where`, "step": step, "ms": ms, "sent": sent, "outcome": outcome, "at": at, "device": device]
+        if let consentBy { d["consentBy"] = consentBy }
+        return d
+    }
+}
+
+// MARK: Codes and links
+
+nonisolated enum ReviewCode {
+    static let alphabet = Set("abcdefghjkmnpqrstuvwxyz23456789")
+
+    static func isValid(_ s: String) -> Bool { s.count == 12 && s.allSatisfy(alphabet.contains) }
+
+    /// Accepts a bare code, a https://gethandover.vercel.app/r/CODE link or a handover://r/CODE link.
+    /// Returns the code and, if the link names one, the party.
+    static func parse(_ input: String) -> (code: String, party: Party?)? {
+        let t = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if isValid(t.lowercased()) { return (t.lowercased(), nil) }
+        guard let url = URL(string: t), let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        var parts = url.pathComponents.filter { $0 != "/" }
+        if url.scheme == "handover", let host = url.host { parts.insert(host, at: 0) }
+        guard let i = parts.firstIndex(of: "r"), i + 1 < parts.count else { return nil }
+        let code = parts[i + 1].lowercased()
+        guard isValid(code) else { return nil }
+        let party = comps.queryItems?.first { $0.name == "party" }?.value.flatMap(Party.init(rawValue:))
+        return (code, party)
+    }
+}
+
+nonisolated enum Clock {
+    /// The same shape as JavaScript's toISOString, so both apps sort and print times alike.
+    static func iso(_ date: Date = Date()) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.string(from: date)
+    }
+
+    static func date(_ iso: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: iso) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: iso)
+    }
+}
