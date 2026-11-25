@@ -47,8 +47,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
             <span className="num">{stands}</span> of {review.lines.length} new marks still to discuss
           </h1>
           <p className="sub">
-            Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
-            photos.
+            Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}. Text only, no photos.
           </p>
         </div>
         <div className="sharebox">

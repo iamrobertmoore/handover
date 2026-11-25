@@ -67,29 +67,38 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --wall: #141414;
-    --wall-2: #1c1c1c;
-    --wall-3: #2a2a2a;
-    --ink: #f4f4f2;
-    --ink-2: #c4c4be;
-    --ink-3: #96968f;
-    --rule: #2c2c2a;
-    --bar: #0b0b0c;
-    --red-ink: #ff7a63;
-    --green-ink: #4fd696;
-    --yellow-ink: #ffd34d;
-    --blue: #5b7cff;
-    --blue-ink: #8aa2ff;
-    --blue-wash: #18204a;
-    --bar-edge: #2e2e2e;
-    --scrim: rgb(0 0 0 / 0.65);
-    --field-dot: rgb(255 255 255 / 0.14);
-    --demo-bg: #1e1e1e;
-    --demo-drop: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 48px rgb(0 0 0 / 0.5);
-    color-scheme: dark;
-  }
+/* Dark is the look, whatever the system setting: the same palette as the iPhone app. */
+:root {
+  --wall: #0b0b0c;
+  --wall-2: #161618;
+  --wall-3: #2a2a2e;
+  --raised: #161618;
+  --raised-2: #1f1f22;
+  --edge: #2a2a2e;
+  --edge-hi: rgb(255 255 255 / 0.07);
+  --ink: #f4f4f2;
+  --ink-2: #b9b9b4;
+  --ink-3: #8a8a85;
+  --rule: #2a2a2e;
+  --bar: rgb(11 11 12 / 0.82);
+  --bar-edge: #1f1f22;
+  --red-ink: #ff7a63;
+  --green-ink: #4fd696;
+  --yellow-ink: #ffd34d;
+  --blue: #5b7cff;
+  --blue-ink: #8aa2ff;
+  --blue-wash: #161c3d;
+  --scrim: rgb(0 0 0 / 0.7);
+  --field-dot: rgb(255 255 255 / 0.12);
+  --demo-bg: #141416;
+  --demo-drop: 0 0 0 1px #26262a, 0 30px 80px rgb(0 0 0 / 0.6), 0 0 120px rgb(18 183 106 / 0.08);
+  --dialog-drop: 0 0 0 1px #2a2a2e, 0 30px 80px rgb(0 0 0 / 0.7);
+  --sticker-drop: 0 1px 2px rgb(0 0 0 / 0.6);
+  --glow-red: rgb(255 59 31 / 0.45);
+  --glow-green: rgb(18 183 106 / 0.45);
+  --glow-yellow: rgb(255 196 0 / 0.4);
+  --spot: rgb(18 183 106 / 0.10);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -417,3 +426,27 @@ label.money input:hover { border-color: var(--ink-3); }
 .got-code input:hover { border-color: var(--ink-3); }
 .got-code input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--ink); }
 .got-code .primary { min-height: 52px; }
+
+/* Dark-world finish: glowing vinyl, glass-edged panels, a translucent bar */
+.top { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); }
+.sticker.new { box-shadow: 0 0 18px var(--glow-red), var(--sticker-drop); }
+.sticker.already { box-shadow: 0 0 18px var(--glow-green), var(--sticker-drop); }
+.sticker.worse, .sticker.look { box-shadow: 0 0 18px var(--glow-yellow), var(--sticker-drop); }
+.sticker.xs, .sticker.sm { box-shadow: 0 0 10px var(--glow-green), var(--sticker-drop); }
+.sticker.xs.new, .sticker.sm.new { box-shadow: 0 0 10px var(--glow-red), var(--sticker-drop); }
+.sticker.xs.worse, .sticker.sm.worse, .sticker.xs.look, .sticker.sm.look { box-shadow: 0 0 10px var(--glow-yellow), var(--sticker-drop); }
+.sticker.checking { box-shadow: none; }
+.hero::after { content: ''; position: absolute; inset: -48px -24px; z-index: -2; pointer-events: none;
+  background: radial-gradient(circle at var(--fx) var(--fy), var(--spot), transparent 45%); animation: drift 18s ease-in-out infinite alternate; }
+.sign, .sharebox, .reports, .how-pic, .tally > div, .band, .drop, .got-code input { border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi); }
+.tally > div { background: var(--raised); border-radius: var(--r-row); padding: var(--s6); border-top: 1px solid var(--edge); }
+.band { background: linear-gradient(180deg, var(--raised-2), var(--raised)); }
+.drop { border-style: dashed; border-width: 2px; background: var(--raised); }
+.room ul { border-top-color: var(--ink-3); }
+.line.already { background: none; }
+.primary { background: var(--ink); color: #0b0b0c; }
+.primary:hover:not(:disabled) { background: #ffffff; box-shadow: 0 0 24px rgb(255 255 255 / 0.18); }
+.consent { background: var(--raised); }
+.demo-verdict { background: var(--raised-2); }
+.how-pic { background: var(--raised); }
+.pic-reports span, .pic-sign span { background: var(--raised-2); }

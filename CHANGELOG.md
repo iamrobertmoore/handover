@@ -70,3 +70,5 @@
   the favicon and the new app icon. The landing page has a code box, so a shared review opens from the website too.
   The iPhone app goes dark (near-black, glowing stickers, white controls), shows the logo, accepts codes typed with
   spaces or hyphens, and pauses its background motion while you type.
+- The website goes dark too, matching the iPhone app: near-black, glowing stickers, glass-edged panels, a
+  translucent top bar, and a green-tinted spotlight drifting over the dot field.
