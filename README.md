@@ -1,6 +1,6 @@
 # Handover
 
-![The sample flat: a recorded Gemini Nano run, sped up 5x, strikes 7 of 13 marks the check-out calls new, each with the 2024 wording and photo](docs/demo.gif)
+![The sample flat: a recorded Gemini Nano run at 4x speed strikes 5 of 13 marks the check-out calls new, each found in an earlier report under different words, and keeps 3 open because the earlier report called them smaller](docs/demo.gif)
 
 **A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left.**
 
@@ -33,8 +33,8 @@ Chrome, played through the same checks, with "Play 4x faster" and "Skip to the r
 
 | Try this | Watch what happens |
 |---|---|
-| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device. 7 of 13 "new" marks are struck through, each with the 2024 wording quoted and the 2024 photo next to the 2026 one. The ledger shows every model call ran on the device and 0 characters left it. |
-| On the **3x screw holes** line, click **Ask Gemini in the cloud** | The device couldn't settle it, because 2024 mentions holes in a different spot. Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
+| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device. Marks the earlier tenancy's report already had, in different words, are struck through with those words quoted and the earlier photo next to the new one. Marks it called hairline or light stay open. The header shows how much of the proposed deduction is for marks already recorded, and the ledger shows 0 characters left the device. |
+| On any line marked **Needs a person to look**, click **Ask Gemini in the cloud** | The device couldn't settle it (in the sample, the brown stains, which the earlier report only covers with "some marking throughout"). Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
 | Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
 
 The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
