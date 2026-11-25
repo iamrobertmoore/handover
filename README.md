@@ -34,7 +34,7 @@ Chrome, played through the same checks, with "Play 4x faster" and "Skip to the r
 
 | Try this | Watch what happens |
 |---|---|
-| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device. Marks the earlier tenancy's report already had, in different words, are struck through with those words quoted and the earlier photo next to the new one. Marks it called hairline or light stay open. The header shows how much of the proposed deduction is for marks already recorded, and the ledger shows 0 characters left the device. |
+| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device (the first time, Chrome also downloads the model). Marks the earlier tenancy's report already had, in different words, are struck through with those words quoted and the earlier photo next to the new one. Marks it called hairline or light stay open. The header shows how much of the proposed deduction is for marks already recorded, and the ledger shows 0 characters left the device. |
 | On any line marked **Needs a person to look**, click **Ask Gemini in the cloud** | The device couldn't settle it. In the sample: the brown stains, which the earlier report only covers with "some marking throughout", and the screw holes above the skirting, which Nano matched to plug holes at high level until code saw the places differ. Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
 | Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
 | Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | "Both signatures check out": the tenant signed in the iPhone app, the landlord in a browser. It is made from the recorded run of the sample, and says so. Your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the three files and the `openssl` command. The [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review laid out for a deposit scheme. |
@@ -62,8 +62,9 @@ check-out PDF + earlier PDFs ──► read in the browser (pdf.js), never uploa
         share (consent, text only) ──► Firestore ──► the other party in Chrome or on the iPhone ──► both sign
 ```
 
-The model reads and compares text. Code decides what a line shows. A line is only ever struck through with a quote
-that code has found, word for word, in an earlier record.
+The model reads the text and finds candidates; code decides what each line shows. A line is only struck through with
+a quote that code has found word for word in an earlier record, naming the same kind of mark and, where both say,
+the same place. That stops most wrong strikes, not all of them (see the measurements below).
 
 ## Firebase AI Logic in this app
 
@@ -72,7 +73,7 @@ that code has found, word for word, in an earlier record.
 | 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE` | Every note and every check runs on the device, so a home's reports never leave it by default | [src/ai/firebase.ts](src/ai/firebase.ts), [src/core/review.ts](src/core/review.ts) |
 | 2 | Structured output with a JSON schema | Answers come back as marks from a closed list, so code can compare reports | [src/ai/text.ts](src/ai/text.ts), [src/core/vocabulary.ts](src/core/vocabulary.ts) |
 | 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time, through the Agent Platform (Vertex AI) backend at `global` | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx), [src/ai/firebase.ts](src/ai/firebase.ts) |
-| 4 | App Check: reCAPTCHA Enterprise on the web, App Attest on the iPhone | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
+| 4 | App Check: reCAPTCHA Enterprise on the web; on the iPhone, the debug provider in development builds (App Attest is wired in code but needs a paid Apple developer team, which this build doesn't have) | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
 | 5 | Firebase AI Logic for iOS (SDK 12.19.3): `.systemModel()`, Apple's on-device model with a typed answer, and `HybridModel(primary: systemModel, secondary: gemini-3.5-flash-lite)` built only after consent | The other party gets a second reading of each shared line on their own iPhone, put through the same quote check. On an iPhone without Apple Intelligence, a line can go to Gemini in the cloud once the party has seen the exact words; the ledger records where each answer came from | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/EarlierCheck.swift](ios/Handover/Core/EarlierCheck.swift) |
 | 6 | Firestore with rules | Lines are fixed once shared; a signature must carry its key and can never be changed; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
 
@@ -116,7 +117,7 @@ It reads what the clerk wrote.
 
 Signing writes a statement: the review code, the party, the time, and one row per line with the check-out's words,
 the verdict, the earlier quote, the proposed amount and that party's agree or dispute. The party's device signs it
-with ECDSA P-256: a non-extractable Web Crypto key kept in that browser, or a Secure Enclave key on the iPhone
+with ECDSA P-256: a non-extractable Web Crypto key kept in that browser, or on the iPhone a Secure Enclave key where the phone has one, otherwise a Keychain key that can't leave that phone
 ([src/core/statement.ts](src/core/statement.ts), [ios/Handover/Core/Statement.swift](ios/Handover/Core/Statement.swift)).
 `/verify/{code}` rebuilds both statements from the review as it stands and checks them in the browser; change one
 word, amount or view and the check fails. Both apps build the statement byte for byte the same way: a shared test

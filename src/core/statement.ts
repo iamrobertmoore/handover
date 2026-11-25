@@ -102,7 +102,7 @@ export async function publicKeyPem(publicKeyB64: string): Promise<string> {
 /** Where a signing key lives, in plain words. */
 export function keyPlace(s: Pick<SignedStatement, 'device' | 'keyStore'>): string {
   if (s.keyStore === 'secure-enclave') return 'iPhone, key held in the Secure Enclave';
-  if (s.keyStore === 'keychain') return 'iPhone, key held in the Keychain';
+  if (s.keyStore === 'keychain') return 'iPhone, key held in the Keychain on that phone only';
   if (s.keyStore === 'browser') return 'Web browser, key kept in that browser';
   return s.device === 'iphone' ? 'iPhone' : 'Web browser';
 }

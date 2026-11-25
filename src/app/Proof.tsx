@@ -179,7 +179,11 @@ export function Pack({ code }: { code: string }) {
   const onDevice = review.ledger.filter((c) => c.where === 'on_device').length;
   const cloud = review.ledger.filter((c) => c.where === 'cloud').length;
   const verifyUrl = `${location.origin}/verify/${code}`;
-  const view = (key: string, p: Party) => review.stances[key]?.[p] ?? 'no view';
+  const view = (key: string, kind: string, p: Party) => {
+    const v = review.stances[key]?.[p];
+    return !v ? 'no view' : v === 'dispute' ? 'disputes' : kind === 'already' ? 'drop' : 'charge';
+  };
+  const both = (key: string) => Object.values(review.stances[key] ?? {}).filter((x) => x === 'agree').length === 2;
   const split = depositSplit(review);
 
   return (
@@ -246,9 +250,9 @@ export function Pack({ code }: { code: string }) {
                       {s.kind === 'worse' ? <><br /><small>Kept open: {s.why}.</small></> : null}
                       {second ? <><br /><small>iPhone double-check{second.where === 'cloud' ? ' (in the cloud, with consent)' : ''}: {second.verdict}</small></> : null}
                     </td>
-                    <td>{l.amount ?? ''}</td>
-                    <td>{view(l.key, 'tenant')}</td>
-                    <td>{view(l.key, 'landlord')}</td>
+                    <td>{l.amount ? (s.kind === 'already' && both(l.key) ? <><s>{l.amount}</s> 0</> : l.amount) : ''}</td>
+                    <td>{view(l.key, s.kind, 'tenant')}</td>
+                    <td>{view(l.key, s.kind, 'landlord')}</td>
                   </tr>
                 );
               })}
@@ -273,7 +277,7 @@ export function Pack({ code }: { code: string }) {
                           <br />
                           {v?.ok ? (
                             <small>
-                              Signature checked. Key {v.fingerprint}. Statement SHA-256 <code>{v.digest}</code>
+                              Signature checked by this page on {when(new Date().toISOString())}. Key {v.fingerprint}. Statement SHA-256 <code>{v.digest}</code>
                             </small>
                           ) : (
                             <VerdictLine verdict={v} />

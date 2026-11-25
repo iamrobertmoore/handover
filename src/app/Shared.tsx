@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, depositSplit, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, depositSplit, money, stanceWords, theirView, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { useVerdicts, VerdictLine } from './Proof';
@@ -250,11 +250,11 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         <div className="seg" role="group" aria-label={`Your view as ${party}`}>
           {(['agree', 'dispute'] as const).map((k) => (
             <button key={k} aria-pressed={mine === k} disabled={closed || Boolean(review.signatures[party])} onClick={() => onTake(k)}>
-              {k === 'agree' ? 'Agree' : 'Dispute'}
+              {stanceWords(line.state.kind, k)}
             </button>
           ))}
         </div>
-        <small>{theirs ? `${other} ${theirs === 'agree' ? 'agrees' : 'disputes'}` : `waiting for ${other}`}</small>
+        <small>{theirView(line.state.kind, other, theirs)}</small>
       </div>
     </li>
   );

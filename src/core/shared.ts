@@ -144,3 +144,16 @@ export function newCode(random: (n: number) => Uint8Array = (n) => crypto.getRan
   const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
   return [...random(12)].map((b) => abc[b % abc.length]).join('');
 }
+
+/** The words on the two stance buttons. On a struck line, agreeing drops the charge, so the buttons say so. */
+export function stanceWords(kind: string, stance: Stance): string {
+  if (kind === 'already') return stance === 'agree' ? 'Agree: drop' : 'Dispute: charge';
+  return stance === 'agree' ? 'Agree: charge' : 'Dispute';
+}
+
+/** How the other party's view reads under a line. */
+export function theirView(kind: string, who: Party, stance: Stance | undefined): string {
+  if (!stance) return `waiting for ${who}`;
+  if (stance === 'dispute') return `${who} disputes`;
+  return `${who} says ${kind === 'already' ? 'drop' : 'charge'}`;
+}

@@ -21,11 +21,12 @@ export interface Check {
 
 export type LineState =
   | { kind: 'checking' }
-  | { kind: 'already'; source: string; quote: string; by: Where }
+  | { kind: 'already'; source: string; quote: string; by: Where; src?: string }
   /** An earlier record has the mark, but smaller, lighter or fewer: never struck, since it may have got worse. */
-  | { kind: 'worse'; source: string; quote: string; by: Where; why: string }
-  | { kind: 'new'; reason: string; by: Where | 'code' }
-  | { kind: 'look'; reason: string; by?: Where };
+  | { kind: 'worse'; source: string; quote: string; by: Where; why: string; src?: string }
+  | { kind: 'new'; reason: string; by: Where | 'code'; src?: string }
+  | { kind: 'look'; reason: string; by?: Where; src?: string };
+// `src` is where Firebase AI Logic says the answer came from (the response's inferenceSource), kept beside the line.
 
 export interface ClaimLine {
   id: string;
@@ -114,8 +115,18 @@ export async function linesForNote(
 /** Turns a checked answer into what the line shows. Anything the code could not confirm asks for a person. */
 export function stateFrom(
   v: Awaited<ReturnType<typeof checkClaim>>,
-  by: Where,
+  asked: Where,
 ): LineState {
+  // Where the answer really came from, as the SDK reports it, wins over where it was sent.
+  const said = 'answeredBy' in v && typeof v.answeredBy === 'string' ? v.answeredBy : undefined;
+  const by: Where = said?.startsWith('in_cloud') ? 'cloud' : said?.startsWith('on_device') ? 'on_device' : asked;
+  const src = said ? { src: said } : {};
+  return withSrc(stateOf(v, by), src);
+}
+
+const withSrc = (s: LineState, src: { src?: string }): LineState => (s.kind === 'checking' ? s : { ...s, ...src });
+
+function stateOf(v: Awaited<ReturnType<typeof checkClaim>>, by: Where): LineState {
   if (v.verdict === 'already recorded')
     return v.worse ? { kind: 'worse', source: v.source, quote: v.quote, by, why: v.worse } : { kind: 'already', source: v.source, quote: v.quote, by };
   if (v.verdict === 'not recorded') return { kind: 'new', reason: v.reason ?? 'not in any earlier record', by: v.reason ? 'code' : by };
@@ -137,9 +148,11 @@ export async function checkLine(model: TextModel, line: ClaimLine, where: Where,
   if (line.mark === null) return { kind: 'look', reason: UNREAD };
   if (noEarlierMention(line)) return { kind: 'new', reason: `no earlier record mentions a ${line.mark}`, by: 'code' };
   const v = await checkClaim(model, line.words, line.item.toLowerCase(), line.earlier, where === 'cloud' ? 30_000 : 20_000, line.mark);
-  const sent = where === 'cloud' && line.earlier.length ? claimText(line).length : 0;
+  const said = 'answeredBy' in v ? String(v.answeredBy) : '';
+  const ran: Where = said.startsWith('in_cloud') ? 'cloud' : said.startsWith('on_device') ? 'on_device' : where;
+  const sent = ran === 'cloud' && line.earlier.length ? claimText(line).length : 0;
   const outcome = 'worse' in v && v.worse ? 'recorded before, may be worse' : v.verdict;
-  if (line.earlier.length) log({ where, step: 'check earlier records', ms: v.ms, sent, outcome, consentBy, at: now() });
+  if (line.earlier.length) log({ where: ran, step: 'check earlier records', ms: v.ms, sent, outcome, consentBy: ran === 'cloud' ? consentBy : undefined, at: now() });
   const state = stateFrom(v, where);
   // Say when the cloud was asked too, so a line it could not settle does not look untouched.
   return state.kind === 'look' && where === 'cloud' ? { ...state, by: 'cloud' } : state;

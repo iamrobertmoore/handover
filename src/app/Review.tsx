@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import type { ImportedReport, ReportPhoto } from '../import/types';
 import { claimText, tally, type Check, type ClaimLine } from '../core/review';
-import { sharedText, toShared, type SharedReview } from '../core/shared';
+import { sharedText, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, onDevice } from './firebase-app';
 import { recording, replay, type RecordedCall } from '../ai/recorded';
 import { paced } from '../ai/paced';
@@ -107,8 +107,8 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           </p>
           {recorded ? (
             <p className="sub recorded-note">
-              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome over two runs and put through the same
-              checks.
+              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome and replayed through the same
+              checks. Recording took two runs, because a few notes timed out in the first.
             </p>
           ) : null}
           {mode === 'cloud' && onRecorded && checks.filter((c) => c.where === 'cloud' && !ANSWERED.test(c.outcome)).length >= 3 ? (
@@ -310,7 +310,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
             <blockquote>“{s.quote}”</blockquote>
             <p className="source">
               {s.source}
-              <By where={s.by} recorded={recorded} />
+              <By where={s.by} recorded={recorded} src={s.src} />
             </p>
             <Photos photos={earlierPhotos} label="earlier" />
           </>
@@ -321,7 +321,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
             <blockquote>“{s.quote}”</blockquote>
             <p className="source">
               {s.source}
-              <By where={s.by} recorded={recorded} />
+              <By where={s.by} recorded={recorded} src={s.src} />
             </p>
             <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
             <Photos photos={earlierPhotos} label="earlier" />
@@ -336,7 +336,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
                 : s.reason.startsWith('no earlier record mentions')
                   ? `None of the ${line.earlier.length} earlier records for this room mentions a ${line.mark}.`
                   : `Checked ${line.earlier.length} earlier records.`}
-              {s.by !== 'code' ? <By where={s.by} recorded={recorded} /> : null}
+              {s.by !== 'code' ? <By where={s.by} recorded={recorded} src={s.src} /> : null}
             </p>
             {s.by === 'on_device' && line.mark ? (
               <button className="ask-cloud quiet" onClick={onAsk}>
@@ -350,7 +350,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
             <p className="verdict">Needs a person to look</p>
             <p className="source">
               {s.by === 'cloud' ? 'Gemini in the cloud read it too and could not settle it either, so this one is for the two of you to decide.' : plain(s.reason)}
-              {s.by === 'cloud' ? <By where="cloud" recorded={recorded} /> : null}
+              {s.by === 'cloud' ? <By where="cloud" recorded={recorded} src={s.src} /> : null}
             </p>
             {line.mark && s.by !== 'cloud' ? (
               <button className="ask-cloud" onClick={onAsk}>
@@ -364,11 +364,11 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
         <div className="seg" role="group" aria-label={`Your view as ${party}`}>
           {(['agree', 'dispute'] as const).map((k) => (
             <button key={k} aria-pressed={mine === k} onClick={() => onTake(line.id, party, k)}>
-              {k === 'agree' ? 'Agree' : 'Dispute'}
+              {stanceWords(line.state.kind, k)}
             </button>
           ))}
         </div>
-        <small>{theirs ? `${other} ${theirs === 'agree' ? 'agrees' : 'disputes'}` : `waiting for ${other}`}</small>
+        <small>{theirView(line.state.kind, other, theirs)}</small>
       </div>
     </li>
   );
@@ -387,9 +387,15 @@ function plain(reason: string) {
   return reason;
 }
 
-function By({ where, recorded }: { where: 'on_device' | 'cloud'; recorded: boolean }) {
-  const label = where === 'cloud' ? 'checked in the cloud, with consent' : recorded ? 'recorded Gemini Nano answer' : 'checked on this device';
-  return <span className={`by ${where}`}>{label}</span>;
+/** Where an answer came from. `src` is what Firebase AI Logic reported for that answer (inferenceSource). */
+function By({ where, recorded, src }: { where: 'on_device' | 'cloud'; recorded: boolean; src?: string }) {
+  const label = where === 'cloud' ? `Gemini in the cloud (${CLOUD_MODEL}), with consent` : recorded ? 'recorded Gemini Nano answer' : 'Gemini Nano on this device';
+  return (
+    <span className={`by ${where}`}>
+      {label}
+      {src && !recorded ? <code className="src" title="inferenceSource reported by Firebase AI Logic for this answer">{src}</code> : null}
+    </span>
+  );
 }
 
 const urls = new Map<string, string>();

@@ -23,9 +23,9 @@ const now = report('2026-09-22', [
 ]);
 const before = report('2024-09-17', [room('12', 'Bedroom One', [['12.2', 'Walls', 'Good', 'Small dent behind door to high level']])]);
 
-const answers = (xs: string[]): TextModel => {
+const answers = (xs: string[], source = 'on_device'): TextModel => {
   const q = [...xs];
-  return { generate: async () => ({ text: q.shift()!, source: 'on_device' }) };
+  return { generate: async () => ({ text: q.shift()!, source }) };
 };
 
 describe('notesToRead', () => {
@@ -105,7 +105,7 @@ describe('checkLine', () => {
   it('strikes a line whose quote is really in an earlier record', async () => {
     const log: Check[] = [];
     const s = await checkLine(answers([JSON.stringify({ verdict: 'already recorded', source: '', quote: 'Small dent behind door' })]), line(), 'on_device', (c) => log.push(c));
-    expect(s).toEqual({ kind: 'already', source: "earlier tenancy (2024), bedroom one, walls", quote: 'Small dent behind door', by: 'on_device' });
+    expect(s).toEqual({ kind: 'already', source: "earlier tenancy (2024), bedroom one, walls", quote: 'Small dent behind door', by: 'on_device', src: 'on_device' });
     expect(log[0]).toMatchObject({ where: 'on_device', sent: 0 });
   });
   it('asks for a person when the quote is invented', async () => {
@@ -114,7 +114,7 @@ describe('checkLine', () => {
   });
   it('counts the characters a cloud check sends, and who consented', async () => {
     const log: Check[] = [];
-    await checkLine(answers([JSON.stringify({ verdict: 'not recorded', source: '', quote: '' })]), line(), 'cloud', (c) => log.push(c), 'tenant');
+    await checkLine(answers([JSON.stringify({ verdict: 'not recorded', source: '', quote: '' })], 'in_cloud'), line(), 'cloud', (c) => log.push(c), 'tenant');
     expect(log[0]).toMatchObject({ where: 'cloud', sent: claimText(line()).length, consentBy: 'tenant' });
   });
   it('lets a line stand, without asking any model, when no earlier record uses a word for that kind of defect', async () => {
@@ -153,6 +153,7 @@ describe('stateFrom and tally', () => {
       quote: 'q',
       by: 'on_device',
       why: 'the earlier record says "hairline"',
+      src: 'on_device',
     });
   });
 });
@@ -161,6 +162,13 @@ describe('checkLine in the cloud', () => {
   it('marks a line the cloud could not settle either, so it does not look untouched', async () => {
     const cloud: TextModel = { generate: async () => ({ text: JSON.stringify({ verdict: 'unclear', source: '', quote: '' }), source: 'cloud' }) };
     const l = line({ mark: 'stain', words: '3x brown stains to floor', earlier: [{ source: 'earlier tenancy (2024), living room, floor', text: 'Some marking throughout.' }] });
-    expect(await checkLine(cloud, l, 'cloud', () => {}, 'tenant')).toEqual({ kind: 'look', reason: 'an earlier record may cover it', by: 'cloud' });
+    expect(await checkLine(cloud, l, 'cloud', () => {}, 'tenant')).toMatchObject({ kind: 'look', reason: 'an earlier record may cover it', by: 'cloud' });
+  });
+});
+
+describe('where an answer came from', () => {
+  it('follows what Firebase AI Logic reports, not where it was sent', () => {
+    expect(stateFrom({ verdict: 'already recorded', source: 's', quote: 'q', ms: 1, answeredBy: 'in_cloud' }, 'on_device')).toMatchObject({ by: 'cloud', src: 'in_cloud' });
+    expect(stateFrom({ verdict: 'already recorded', source: 's', quote: 'q', ms: 1, answeredBy: 'on_device' }, 'cloud')).toMatchObject({ by: 'on_device', src: 'on_device' });
   });
 });
