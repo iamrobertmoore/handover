@@ -6,6 +6,7 @@ import { AgentPlatformBackend, getAI, getGenerativeModel, InferenceMode, type AI
 import { noteSchema } from '../core/note';
 import { PROMPT, type PhotoModel } from './read';
 import type { TextModel } from './text';
+import { photoSchema, type ImageModel } from './photo-check';
 
 export const CLOUD_MODEL = import.meta.env.VITE_CLOUD_MODEL ?? 'gemini-3.5-flash-lite';
 
@@ -101,4 +102,19 @@ export async function deviceStatus(): Promise<DeviceStatus> {
 /** Must run from a click: Chrome only downloads the model after a user gesture. */
 export async function prepareDevice(app: FirebaseApp, onProgress?: (fraction: number) => void) {
   await model(app, InferenceMode.ONLY_ON_DEVICE).initializeDeviceModel(onProgress);
+}
+
+/** One photo and one narrow question, for the photo check. On the device by default; never falls back to the cloud. */
+export function imageModel(app: FirebaseApp, mode: InferenceMode = InferenceMode.ONLY_ON_DEVICE, schema: () => Record<string, unknown> = photoSchema): ImageModel {
+  return {
+    async generate(prompt, image, signal) {
+      const m = getGenerativeModel(aiFor(app), {
+        mode,
+        onDeviceParams: { createOptions: EXPECTED, promptOptions: { responseConstraint: schema(), signal } as { responseConstraint: object } },
+        inCloudParams: { model: CLOUD_MODEL, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema() } },
+      });
+      const r = await m.generateContent([prompt, { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.base64 } }], { signal });
+      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+    },
+  };
 }

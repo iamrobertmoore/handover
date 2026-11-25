@@ -4,13 +4,14 @@ import type { ImportedReport, ReportPhoto } from '../import/types';
 import { checkClaim, earlierPrompt, notePrompt, quoteMentions, readNote, type EarlierRecord, type TextModel } from '../ai/text';
 import type { Mark } from './vocabulary';
 import { earlierRecordsFor } from './match';
+import type { PhotoCheck } from '../ai/photo-check';
 
 export type Where = 'on_device' | 'cloud';
 
 /** One model call, as both parties see it in the ledger. */
 export interface Check {
   where: Where;
-  step: 'read note' | 'check earlier records' | 'second opinion';
+  step: 'read note' | 'check earlier records' | 'second opinion' | 'photo check';
   ms: number;
   /** Characters of report text that left this device: 0 for every on-device call. */
   sent: number;
@@ -29,6 +30,8 @@ export type LineState =
 // `src` is where Firebase AI Logic says the answer came from (the response's inferenceSource), kept beside the line.
 
 export interface ClaimLine {
+  /** The photo check, when the check-out and an earlier report both have a photo of the item. A second signal only. */
+  photo?: PhotoCheck;
   id: string;
   roomRef: string;
   room: string;
@@ -177,4 +180,18 @@ export function tally(lines: ClaimLine[]): Tally {
     else t.checking++;
   }
   return t;
+}
+
+/** The check-out photo and an earlier photo of the same item, when both exist. The earlier record the text check
+ *  quoted comes first; otherwise the latest earlier record that has a photo. */
+export function photoPair(line: ClaimLine): { now: ReportPhoto; then: ReportPhoto; thenSource: string } | null {
+  const now = line.photos.find((p) => p.bytes);
+  if (!now || line.mark === null) return null;
+  const quoted = line.state.kind === 'already' || line.state.kind === 'worse' ? line.state.source : null;
+  const records = [...line.earlier].sort((a, b) => Number(b.source === quoted) - Number(a.source === quoted));
+  for (const r of records) {
+    const then = r.photos?.find((p) => p.bytes);
+    if (then) return { now, then, thenSource: r.source };
+  }
+  return null;
 }

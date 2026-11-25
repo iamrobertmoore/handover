@@ -20,6 +20,8 @@ export interface SharedLine {
   state: Exclude<LineState, { kind: 'checking' }>;
   /** The deduction proposed for this mark, in pounds. Absent when none was given. */
   amount?: number;
+  /** The photo check's verdict and where it ran (text only: the photos themselves are never shared). */
+  photo?: { verdict: string; src: string };
 }
 
 /** A second reading of a line by another device's own on-device model (the iPhone's). */
@@ -70,7 +72,7 @@ export function toShared(
   const at = opts.at ?? new Date().toISOString();
   const shared = lines
     .filter((l): l is ClaimLine & { state: SharedLine['state'] } => l.state.kind !== 'checking')
-    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}) }));
+    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}), ...(l.photo ? { photo: { verdict: l.photo.verdict, src: l.photo.src } } : {}) }));
   const stances: SharedReview['stances'] = {};
   for (const [id, s] of Object.entries(opts.stances)) stances[lineKey(id)] = s;
   const doc: SharedReview = {

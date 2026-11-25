@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { bothSigned, canSign, depositSplit, money, stanceWords, theirView, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
+import { photoNote, type PhotoCheck } from '../ai/photo-check';
 import { useVerdicts, VerdictLine } from './Proof';
 import { keyFingerprint } from '../core/statement';
 
@@ -239,6 +240,12 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         ) : (
           <p className="verdict">Needs a person to look</p>
         )}
+        {line.photo ? (
+          <p className={`photo-check ${photoNote(line.photo as Pick<PhotoCheck, 'verdict'>, s.kind).tone}`}>
+            <b>Photo check</b> {photoNote(line.photo as Pick<PhotoCheck, 'verdict'>, s.kind).text}
+            <span className={`by ${line.photo.src.includes('in_cloud') ? 'cloud' : 'on_device'}`}>{line.photo.src.includes('in_cloud') ? 'Gemini in the cloud, with consent' : 'Gemini Nano, on the device'}</span>
+          </p>
+        ) : null}
         {second ? (
           <p className="second">
             <span className={`by ${second.where === 'cloud' ? 'cloud' : 'on_device'}`}>{second.where === 'cloud' ? 'iPhone, via Gemini in the cloud with consent:' : 'iPhone, on the device:'}</span> {second.verdict}

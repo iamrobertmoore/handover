@@ -321,8 +321,9 @@ function SampleConsent({ onCancel, onSend }: { onCancel: () => void; onSend: () 
       <h3>Check the sample flat in the cloud?</h3>
       <p>
         This browser can’t run Gemini Nano. Instead, the sample’s report text below is sent through Firebase to <code>{CLOUD_MODEL}</code>, one clerk note
-        or one mark at a time, and every answer goes through the same checks. The flat is made up. Photos are never sent. With your own reports,
-        Handover only ever asks the cloud about one line, and only after you agree.
+        or one mark at a time, and every answer goes through the same checks. For the photo check, the sample’s photos are sent too, one at a
+        time; they are photos of ordinary wear taken for this demo. The flat is made up. With your own reports, Handover only ever asks the cloud
+        about one line, and only after you agree; your own photos are only ever read on this device.
       </p>
       <pre>{text}</pre>
       <p className="small">

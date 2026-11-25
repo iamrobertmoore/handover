@@ -2,6 +2,7 @@
 // Chrome on the sample flat; replaying feeds the same answers, with their real timings, through the same code that
 // decides each line. Nothing is invented: a prompt with no recorded answer gets no answer.
 import type { TextModel } from './text';
+import type { ImageModel } from './photo-check';
 
 export interface RecordedCall {
   /** Hash of the exact prompt, so an answer is only replayed for the prompt it was given. */
@@ -61,6 +62,24 @@ export function replay(calls: RecordedCall[], speed = 1) {
     skip: () => {
       pace = Infinity;
       for (const f of [...waiting]) f();
+    },
+  };
+}
+
+/** A photo question is recorded under its prompt plus a hash of the photo, so the same question about two photos
+ *  keeps two answers, and a replay of the sample answers photo questions from the same recorded run. */
+export const imageKeyPrompt = (prompt: string, base64: string) => `${prompt}\n[photo ${promptKey(base64)}]`;
+
+export const imagesFrom = (m: TextModel): ImageModel => ({ generate: (p, img, sig) => m.generate(imageKeyPrompt(p, img.base64), {}, sig) });
+
+/** Wraps a live image model and keeps each answer in `calls`, beside the text answers of the same run. */
+export function recordingImages(model: ImageModel, calls: RecordedCall[]): ImageModel {
+  return {
+    async generate(prompt, image, signal) {
+      const t = performance.now();
+      const r = await model.generate(prompt, image, signal);
+      calls.push({ key: promptKey(imageKeyPrompt(prompt, image.base64)), text: r.text, ms: Math.round(performance.now() - t) });
+      return r;
     },
   };
 }

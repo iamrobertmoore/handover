@@ -3,20 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ImportedReport } from '../import/types';
 import type { TextModel } from '../ai/text';
-import { checkLine, linesForNote, notesToRead, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
+import { checkLine, linesForNote, notesToRead, photoPair, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
+import { checkPhotos, photoPrompt, toBase64, type ImageModel } from '../ai/photo-check';
 
 export type Party = 'tenant' | 'landlord';
 export type Stance = 'agree' | 'dispute';
 export type Stances = Record<string, Partial<Record<Party, Stance>>>;
 
 export interface Progress {
-  phase: 'reading' | 'checking' | 'done' | 'stopped';
+  phase: 'reading' | 'checking' | 'photos' | 'done' | 'stopped';
   done: number;
   total: number;
 }
 
 /** `where` is where the first pass runs: on the device, or (for the sample, after one consent) in the cloud. */
-export function useReview(target: ImportedReport, earlier: ImportedReport[], device: TextModel, cloud: TextModel, run: boolean, where: Where = 'on_device', consentBy?: Party) {
+export function useReview(target: ImportedReport, earlier: ImportedReport[], device: TextModel, cloud: TextModel, run: boolean, where: Where = 'on_device', consentBy?: Party, images?: ImageModel, cloudImages?: ImageModel) {
   const [lines, setLines] = useState<ClaimLine[]>([]);
   const [checks, setChecks] = useState<Check[]>([]);
   const [progress, setProgress] = useState<Progress>({ phase: 'reading', done: 0, total: 0 });
@@ -25,6 +26,21 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
   const log = useCallback((c: Check) => setChecks((xs) => [...xs, c]), []);
   const setState = useCallback((id: string, state: LineState) => setLines((ls) => ls.map((l) => (l.id === id ? { ...l, state } : l))), []);
 
+  /** The photo check for one line. Only ever reaches the cloud after the party has seen the two photos and agreed. */
+  const photosFor = useCallback(
+    async (model: ImageModel, line: ClaimLine, by?: Party) => {
+      const pair = photoPair(line);
+      if (!pair || line.mark === null) return;
+      const img = (p: typeof pair.now) => ({ base64: toBase64(p.bytes!), mimeType: p.mimeType ?? 'image/jpeg' });
+      const c = await checkPhotos(model, img(pair.now), img(pair.then), line.mark, line.words, line.item);
+      setLines((ls) => ls.map((l) => (l.id === line.id ? { ...l, photo: c } : l)));
+      const ran: Where = c.src.includes('in_cloud') ? 'cloud' : 'on_device';
+      const photos = c.now.shows === 'yes' ? 2 : 1;
+      const sent = ran === 'cloud' ? photos * photoPrompt(line.mark, line.words, line.item).length : 0;
+      log({ where: ran, step: 'photo check', ms: c.ms, sent, outcome: ran === 'cloud' ? `${c.verdict} (${photos} photo${photos === 1 ? '' : 's'} sent)` : c.verdict, consentBy: ran === 'cloud' ? by : undefined, at: new Date().toISOString() });
+    },
+    [log],
+  );
   useEffect(() => {
     if (!run || started.current) return;
     started.current = true;
@@ -39,14 +55,24 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
         setProgress({ phase: 'reading', done: i + 1, total: notes.length });
       }
       setProgress({ phase: 'checking', done: 0, total: all.length });
+      const checked: ClaimLine[] = [];
       for (const [i, line] of all.entries()) {
-        if (line.state.kind !== 'checking') continue;
-        setState(line.id, await checkLine(device, line, where, log, consentBy));
+        const state = line.state.kind === 'checking' ? await checkLine(device, line, where, log, consentBy) : line.state;
+        setState(line.id, state);
+        checked.push({ ...line, state });
         setProgress({ phase: 'checking', done: i + 1, total: all.length });
+      }
+      // The photo check: a second signal for every line with a check-out photo and an earlier photo of the item.
+      const pairs = images ? checked.map((l) => [l, photoPair(l)] as const).filter(([, p]) => p) : [];
+      for (const [i, [line]] of pairs.entries()) {
+        setProgress({ phase: 'photos', done: i, total: pairs.length });
+        await photosFor(images!, line, consentBy);
       }
       setProgress((p) => ({ ...p, phase: 'done' }));
     })();
-  }, [run, target, earlier, device, log, setState, where, consentBy]);
+  }, [run, target, earlier, device, log, setState, where, consentBy, images, photosFor]);
+
+  const askPhotos = useCallback(async (line: ClaimLine, by: Party) => cloudImages && photosFor(cloudImages, line, by), [cloudImages, photosFor]);
 
   /** Only ever called after the party has seen the exact text and agreed to send it. */
   const askCloud = useCallback(
@@ -59,5 +85,5 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
 
   const take = useCallback((id: string, party: Party, stance: Stance) => setStances((s) => ({ ...s, [id]: { ...s[id], [party]: stance } })), []);
 
-  return { lines, checks, progress, stances, askCloud, take };
+  return { lines, checks, progress, stances, askCloud, askPhotos, take };
 }

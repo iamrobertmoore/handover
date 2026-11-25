@@ -535,3 +535,11 @@ label.money.deposit { margin-top: var(--s4); }
 .pack .deposit-split b { color: var(--paper-green); }
 
 .by .src { margin-left: var(--s2); font: 11px var(--mono); padding: 1px 6px; border-radius: var(--r-pill); border: 1px solid currentColor; opacity: 0.8; }
+
+.photo-check { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+.photo-check p { margin: 0; }
+.photo-check b { color: var(--ink); margin-right: var(--s1); }
+.photo-check.agrees b { color: var(--green-ink); }
+.photo-check.look b { color: var(--yellow-ink); }
+.photo-check .photos { margin-top: var(--s2); }
+.consent-photos { display: flex; gap: var(--s3); flex-wrap: wrap; margin: var(--s3) 0; }

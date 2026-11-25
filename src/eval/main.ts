@@ -6,6 +6,7 @@ import { CLOUD_MODEL, cloudModel, deviceModel, deviceStatus, prepareDevice } fro
 import { PROMPT, readPhoto } from '../ai/read';
 import { noteSchema } from '../core/note';
 import { pace, runText } from './text-run';
+import { runPhotoCheck } from './photo-check-run';
 
 declare global {
   interface Window {
@@ -77,5 +78,17 @@ $('runText').onclick = async () => {
   const name = `${set}/results-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
   await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify({ ...out, promptSha256: h }, null, 1) });
   window.evalRun = { state: 'done', done: out.notes.length + out.claims.length, total: out.notes.length + out.claims.length, saved: name };
+  log(`done, saved ${name}`);
+};
+
+$('runPhotoCheck').onclick = async () => {
+  const mode = $('mode').value as 'device' | 'cloud';
+  window.evalRun = { state: 'running', done: 0, total: 0 };
+  const set = $('set').value.trim();
+  const variant = (document.getElementById('variant') as HTMLSelectElement | null)?.value === 'describe' ? 'describe' : 'ask';
+  const out = await runPhotoCheck(app, mode, (s) => log(s), set, variant);
+  const name = `${set}/photo-check-${variant}-${mode}-${out.at.replace(/[:.]/g, '-')}.json`;
+  await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify(out, null, 1) });
+  window.evalRun = { state: 'done', done: out.results.length, total: out.results.length, saved: name };
   log(`done, saved ${name}`);
 };

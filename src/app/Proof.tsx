@@ -248,6 +248,7 @@ export function Pack({ code }: { code: string }) {
                         </>
                       ) : null}
                       {s.kind === 'worse' ? <><br /><small>Kept open: {s.why}.</small></> : null}
+                      {l.photo ? <><br /><small>Photo check: {l.photo.verdict}</small></> : null}
                       {second ? <><br /><small>iPhone double-check{second.where === 'cloud' ? ' (in the cloud, with consent)' : ''}: {second.verdict}</small></> : null}
                     </td>
                     <td>{l.amount ? (s.kind === 'already' && both(l.key) ? <><s>{l.amount}</s> 0</> : l.amount) : ''}</td>

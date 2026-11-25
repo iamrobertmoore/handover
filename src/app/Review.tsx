@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import type { ImportedReport, ReportPhoto } from '../import/types';
-import { claimText, tally, type Check, type ClaimLine } from '../core/review';
+import { claimText, photoPair, tally, type Check, type ClaimLine } from '../core/review';
 import { sharedText, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
-import { CLOUD_MODEL, inCloud, onDevice } from './firebase-app';
+import { CLOUD_MODEL, inCloud, inCloudImages, onDevice } from './firebase-app';
+import { photoNote, photoPrompt, type ImageModel } from '../ai/photo-check';
 import { recording, replay, type RecordedCall } from '../ai/recorded';
 import { paced } from '../ai/paced';
 import SAMPLE_RUN from './sample-run.json';
@@ -14,13 +15,15 @@ import type { TextModel } from '../ai/text';
 export type Mode = 'live' | 'recorded' | 'cloud';
 
 /** The model this review reads with. In development, ?record saves every live answer so a new sample run can be kept. */
-function firstPass(mode: Mode): { model: TextModel; replayed?: ReturnType<typeof replay> } {
+/** `images` is set only for the cloud sample, where one consent covered the made-up flat's photos too. Anywhere
+ *  else, the photo check runs one line at a time after its own consent: the on-device model can't do it (see README). */
+function firstPass(mode: Mode): { model: TextModel; images?: ImageModel; replayed?: ReturnType<typeof replay> } {
   if (mode === 'recorded') {
     const r = replay(SAMPLE_RUN as RecordedCall[]);
     return { model: r.model, replayed: r };
   }
   // The free tier allows about 15 calls a minute: space the sample's calls out.
-  if (mode === 'cloud') return { model: paced(inCloud, 1_200) };
+  if (mode === 'cloud') return { model: paced(inCloud, 1_200), images: inCloudImages };
   if (import.meta.env.DEV && location.search.includes('record')) {
     const r = recording(onDevice);
     // Dev only: the private evaluation folder keeps the run (EVAL_DIR), to be copied into sample-run.json.
@@ -57,7 +60,7 @@ const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
-  const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined);
+  const { lines, checks, progress, stances, askCloud, askPhotos, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages);
   const [edits, setEdits] = useState<Record<string, number>>({});
   const [deposit, setDeposit] = useState(givenDeposit ?? 0);
   const amount = (l: ClaimLine) => edits[l.id] ?? deductions[`${l.itemRef}:${l.mark}`] ?? deductions[`${l.itemRef}:*`] ?? 0;
@@ -65,6 +68,8 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
   const proposed = lines.reduce((n, l) => n + amount(l), 0);
   const struck = lines.filter((l) => l.state.kind === 'already').reduce((n, l) => n + amount(l), 0);
   const [asking, setAsking] = useState<ClaimLine | null>(null);
+  const [askingPhotos, setAskingPhotos] = useState<ClaimLine | null>(null);
+  const [photoBusy, setPhotoBusy] = useState<string | null>(null);
   const [sharing, setSharing] = useState<SharedReview | null>(null);
   const checkedAgainst = ["this tenancy's check-in", ...earlier.map((r) => `the earlier tenancy's report (${span(r)})`)];
   const t = tally(lines);
@@ -175,7 +180,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           </h2>
           <ul>
             {ls.map((l) => (
-              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} />
+              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} onAskPhotos={progress.phase === 'done' && !photoBusy ? () => setAskingPhotos(l) : undefined} photoBusy={photoBusy === l.id} />
             ))}
           </ul>
         </section>
@@ -209,6 +214,19 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           }}
         />
       ) : null}
+      {askingPhotos ? (
+        <PhotoConsent
+          line={askingPhotos}
+          party={party}
+          onCancel={() => setAskingPhotos(null)}
+          onSend={() => {
+            const l = askingPhotos;
+            setAskingPhotos(null);
+            setPhotoBusy(l.id);
+            askPhotos(l, party).finally(() => setPhotoBusy(null));
+          }}
+        />
+      ) : null}
       {asking ? (
         <Consent
           line={asking}
@@ -233,7 +251,7 @@ const title = (s: string) =>
 
 function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useReview>['progress']; mode: Mode; replayed?: ReturnType<typeof replay> }) {
   const [pace, setPace] = useState<'real' | 'fast' | 'skip'>('real');
-  const step = progress.phase === 'reading' ? 'note' : 'mark';
+  const step = progress.phase === 'reading' ? 'note' : progress.phase === 'photos' ? 'photo pair' : 'mark';
   const count = `${step} ${progress.done} of ${progress.total || '…'}`;
   if (mode === 'recorded') {
     if (progress.phase === 'done') return <p className="status recorded">Recorded run replayed</p>;
@@ -261,7 +279,7 @@ function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useR
   }
   const where = mode === 'cloud' ? 'in the cloud' : 'on this device';
   if (progress.phase === 'done') return <p className={`status done ${mode === 'cloud' ? 'cloud' : ''}`}>All checked {where}</p>;
-  const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : 'Looking for each mark in earlier records';
+  const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : progress.phase === 'photos' ? 'Comparing each mark’s photos with the earlier report’s' : 'Looking for each mark in earlier records';
   return (
     <p className={`status ${mode === 'cloud' ? 'cloud' : ''}`}>
       <span>
@@ -279,7 +297,7 @@ function Bar({ progress }: { progress: ReturnType<typeof useReview>['progress'] 
   return <span className="bar" style={{ '--p': p } as React.CSSProperties} aria-hidden="true" />;
 }
 
-function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
+function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk, onAskPhotos, photoBusy }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void; onAskPhotos?: () => void; photoBusy: boolean }) {
   const s = line.state;
   const mine = stances[line.id]?.[party];
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
@@ -359,6 +377,15 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
             ) : null}
           </>
         ) : null}
+        {line.photo ? (
+          <PhotoLine line={line} recorded={recorded} />
+        ) : photoPair(line) && line.state.kind !== 'checking' ? (
+          <div className="photo-check">
+            <button className="ask-cloud quiet" disabled={!onAskPhotos || photoBusy} onClick={onAskPhotos}>
+              {photoBusy ? 'Comparing the photos…' : 'Compare the photos with Gemini in the cloud'}
+            </button>
+          </div>
+        ) : null}
       </div>
       <div className="stance">
         <div className="seg" role="group" aria-label={`Your view as ${party}`}>
@@ -385,6 +412,24 @@ function plain(reason: string) {
   const place = reason.match(/^a different place: (.+)$/)?.[1];
   if (place) return `An earlier record has this kind of mark, but somewhere else: ${place}. A person should look.`;
   return reason;
+}
+
+/** The photo check's result: a second signal beside the text check, never a verdict of its own. */
+function PhotoLine({ line }: { line: ClaimLine; recorded?: boolean }) {
+  const c = line.photo!;
+  const note = photoNote(c, line.state.kind);
+  const where: 'on_device' | 'cloud' = c.src.includes('in_cloud') ? 'cloud' : 'on_device';
+  const shown = line.state.kind === 'already' || line.state.kind === 'worse';
+  const then = shown ? null : photoPair(line)?.then;
+  return (
+    <div className={`photo-check ${note.tone}`}>
+      <p>
+        <b>Photo check</b> {note.text}
+        <By where={where} recorded={false} src={c.src.split(', ')[0]} />
+      </p>
+      {then ? <Photos photos={[then]} label="earlier" /> : null}
+    </div>
+  );
 }
 
 /** Where an answer came from. `src` is what Firebase AI Logic reported for that answer (inferenceSource). */
@@ -422,6 +467,41 @@ function Photos({ photos, label }: { photos: ReportPhoto[]; label: string }) {
         </a>
       ))}
     </div>
+  );
+}
+
+/** Before the photo check: the two photos and the question, exactly as they would be sent. */
+function PhotoConsent({ line, party, onCancel, onSend }: { line: ClaimLine; party: Party; onCancel: () => void; onSend: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  const pair = photoPair(line)!;
+  const text = photoPrompt(line.mark!, line.words, line.item);
+  return (
+    <dialog ref={ref} className="consent" onCancel={onCancel}>
+      <h3>Send these two photos to the cloud?</h3>
+      <p>
+        Gemini Nano on this device can’t reliably tell whether a photo shows a mark: in my tests it said yes to most marks that weren’t there. Gemini in
+        the cloud (<code>{CLOUD_MODEL}</code>) is asked the question below about the check-out photo, then, if it sees the mark, about the earlier photo
+        ({pair.thenSource}). Code compares the two answers. The result is a note on this line; it never changes the line or the amount.
+      </p>
+      <div className="consent-photos">
+        <Photos photos={[pair.now]} label="at check-out" />
+        <Photos photos={[pair.then]} label="earlier" />
+      </div>
+      <pre>{text}</pre>
+      <p className="small">
+        <span>Up to 2 photos and {text.length} characters a photo</span>
+        <span>Recorded in the ledger as sent by the {party}</span>
+      </p>
+      <div className="row">
+        <button onClick={onCancel}>Keep them on this device</button>
+        <button className="primary" onClick={onSend}>
+          Send the photos
+        </button>
+      </div>
+    </dialog>
   );
 }
 
