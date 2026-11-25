@@ -9,51 +9,54 @@ struct CloudConsentSheet: View {
     let onKeep: () -> Void
     let onSend: () -> Void
 
+    /// The text scrolls in its own box, so both choices stay on screen however long the line's records are.
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Send this text to the cloud?")
-                    .font(.system(size: 24, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.ink)
-                    .accessibilityIdentifier("consentTitle")
-                Text(explanation)
-                    .font(.subheadline).foregroundStyle(Theme.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Send this text to the cloud?")
+                .font(.system(size: 24, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.ink)
+                .accessibilityIdentifier("consentTitle")
+            Text(explanation)
+                .font(.subheadline).foregroundStyle(Theme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView {
                 Text(request.prompt)
-                    .font(.system(.footnote, design: .monospaced)).foregroundStyle(Theme.ink)
+                    .font(.system(.caption, design: .monospaced)).foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
-                    .accessibilityIdentifier("consentText")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("\(request.characters) characters").fontWeight(.bold).foregroundStyle(Theme.blueInk)
-                        .accessibilityIdentifier("consentCount")
-                    Text("Recorded in the ledger as sent by the \(party.rawValue)").foregroundStyle(Theme.ink2)
-                }
-                .font(.footnote.monospacedDigit())
-                // Stacked full width so neither choice is cut short on a narrow screen; the send is the white one.
-                VStack(spacing: 12) {
-                    Button(action: onSend) {
-                        Text("Send these words").font(.body.weight(.bold))
-                            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Theme.hit)
-                            .primaryCapsule(true)
-                    }
-                    .buttonStyle(PressStyle())
-                    .accessibilityIdentifier("sendWords")
-                    Button(action: onKeep) {
-                        Text("Keep it on this iPhone").font(.body.weight(.bold))
-                            .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Theme.hit)
-                            .secondaryCapsule(true)
-                    }
-                    .buttonStyle(PressStyle())
-                    .accessibilityIdentifier("keepOnPhone")
-                }
-                .padding(.top, 4)
             }
-            .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 32)
+            .scrollIndicators(.visible)
+            .frame(maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
+            .accessibilityIdentifier("consentText")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(request.characters) characters").fontWeight(.bold).foregroundStyle(Theme.blueInk)
+                    .accessibilityIdentifier("consentCount")
+                Text("Recorded in the ledger as sent by the \(party.rawValue)").foregroundStyle(Theme.ink2)
+            }
+            .font(.footnote.monospacedDigit())
+            // Stacked full width so neither choice is cut short on a narrow screen; the send is the white one.
+            VStack(spacing: 12) {
+                Button(action: onSend) {
+                    Text("Send these words").font(.body.weight(.bold))
+                        .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Theme.hit)
+                        .primaryCapsule(true)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("sendWords")
+                Button(action: onKeep) {
+                    Text("Keep it on this iPhone").font(.body.weight(.bold))
+                        .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: Theme.hit)
+                        .secondaryCapsule(true)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("keepOnPhone")
+            }
+            .padding(.top, 4)
         }
+        .padding(.horizontal, 16).padding(.top, 28).padding(.bottom, 16)
         .background(Theme.wall2.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .presentationDetents([.large])

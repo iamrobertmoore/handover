@@ -23,7 +23,7 @@ nonisolated enum MarkWords {
         "adhesive residue": #"\btape|\bblu.?tac|\badhesive|\bglue|\bsticker"#,
         "scuff": #"\bscuff|\brub|\btransit mark|\bmarks?\b"#,
         "scratch": #"\bscratch"#,
-        "wear": #"\bwear|\bworn|\bshading|\bsoiling|\bloose|\bperish|\bflatten|\busage|\bbald"#,
+        "wear": #"\bwear|\bworn|\bshading|\bloose|\bperish|\bflatten|\busage|\bbald"#,
         "fixing hole": #"\bfit(ment|ting) hole|\bscrew hole|\bnail hole|\bpin hole|\brawl ?plug|\bplug|\bholes?\b|\bfixing"#,
         "fixing left on wall": #"\bhook|\bplug|\bbracket|\bfixture|\bfixing|\bnail"#,
     ]

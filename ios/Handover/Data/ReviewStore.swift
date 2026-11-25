@@ -82,10 +82,11 @@ final class ReviewStore {
     /// model is needed.
     func canCheckOnPhone(_ line: SharedLine) -> Bool { deviceStatus.isReady || !OnDeviceModel.needsModel(line) }
 
-    /// Whether to offer "Ask Gemini in the cloud" for a line: it needs a model, and Apple's model is not ready or gave
-    /// no answer for it.
+    /// Whether to offer "Ask Gemini in the cloud" for a line: it needs a model, Apple's model is not ready or gave no
+    /// answer for it, and the review is still open. A review both parties signed is closed and refuses new second
+    /// opinions, so no words are sent for an answer that could not be kept.
     func canAskCloud(_ line: SharedLine) -> Bool {
-        guard line.mark != nil, OnDeviceModel.needsModel(line) else { return false }
+        guard line.mark != nil, OnDeviceModel.needsModel(line), review?.bothSigned != true else { return false }
         return !deviceStatus.isReady || review?.secondOpinions[line.key]?.verdict == "invalid"
     }
 
@@ -100,7 +101,7 @@ final class ReviewStore {
 
     /// Opens the consent sheet with the exact words a cloud ask would send. Sends nothing.
     func askCloud(_ line: SharedLine) {
-        guard OnDeviceModel.needsModel(line), !checking.contains(line.key) else { return }
+        guard OnDeviceModel.needsModel(line), review?.bothSigned != true, !checking.contains(line.key) else { return }
         cloudRequest = CloudRequest(lineKey: line.key, prompt: OnDeviceModel.prompt(for: line))
     }
 
@@ -113,6 +114,7 @@ final class ReviewStore {
     func sendToCloud(_ line: SharedLine) async {
         guard let request = cloudRequest, request.lineKey == line.key, !checking.contains(line.key) else { return }
         cloudRequest = nil
+        guard review?.bothSigned != true else { return }
         // The words are rebuilt from the line and must be the ones shown; if the line changed, nothing is sent.
         guard request.prompt == OnDeviceModel.prompt(for: line) else { return }
         let consent = CloudConsent(request: request, by: party)

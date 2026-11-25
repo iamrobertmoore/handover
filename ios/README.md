@@ -25,17 +25,32 @@ disputes each line, and signs. When both parties have signed, the review is clos
   different place (a socket against a door, high level against the skirting), and that sentence does not describe
   the mark as smaller, lighter or fewer than the check-out does. A different place sends the line to a person. When no earlier record mentions that kind of mark at all,
   code settles the line and no model is asked. Both readings are shown side by side.
-- **Nothing leaves the phone.** There is no cloud fallback in this app. Each model call is written to the shared
-  ledger with 0 characters sent.
+- **Nothing leaves the phone without your yes.** "Double-check on my iPhone" uses Apple's model on its own (Firebase AI
+  Logic's on-device-only mode), so it can never reach the cloud; each call is written to the shared ledger with 0
+  characters sent. When Apple's model is not available, or gave no answer for a line, the line offers "Ask Gemini in
+  the cloud". That opens a consent sheet with the exact words that would be sent and their length, as the web app's
+  does: "Send these words" or "Keep it on this iPhone". Only after Send does the app build Firebase AI Logic's hybrid
+  model (Apple's model first, `gemini-3.5-flash-lite` on the Agent Platform backend at `global` second), so the SDK's
+  automatic fallback can only happen inside a consented ask. The response says which model answered: a cloud answer is
+  stored with `where: "cloud"` and shown in blue as "Your iPhone, via Gemini in the cloud with your consent", and its
+  ledger entry records the party who consented and the characters sent. A review both parties signed is closed, so it
+  offers no cloud ask.
 - **Agree, dispute and sign.** Signing needs a view on every line. A signature cannot be taken back.
 
 ## Run it
 
 You need a Mac with Xcode 26 or later, and for the on-device model an iPhone 15 Pro, any iPhone 16 or 17, or later,
 on iOS 26 with Apple Intelligence turned on (Settings, Apple Intelligence and Siri). On other phones the app still opens
-reviews, records views and signs; the check buttons are greyed out and the app says the on-device model is not
-available. In the simulator Apple's model reports ready but cannot answer, because the simulator lacks the model
-Apple uses for its safety check; the app then says the iPhone's model gave no answer. Check on a real iPhone.
+reviews, records views and signs; the on-device check is greyed out (except for lines code settles alone) and each line
+offers Gemini in the cloud with consent. In the simulator Apple's model reports ready but cannot answer, because the
+simulator lacks the model Apple uses for its safety check, so the app treats the simulator as having no on-device model.
+
+Cloud asks need App Check, which is enforced for Firebase AI Logic. The simulator uses App Check's debug provider: on
+first launch it prints `App Check debug token: '...'` in the console. Register that token for the iOS app (Firebase
+console, App Check, Apps, Manage debug tokens) and keep it out of git. A real iPhone uses App Attest, which needs a paid
+Apple Developer Program team, the App Attest capability on the target and App Attest registered for the app in App
+Check. On a Personal Team, a Debug build can instead use a registered debug token: set `AppCheckDebugToken` in the
+scheme's Run environment (your local scheme, not the shared one). Release builds always use App Attest.
 
 The app asks Apple's model with the permissive content-transformation guardrails. With the default guardrails,
 clerk notes about cracks, burns or mould are refused as possibly unsafe before any answer comes back. Code still
@@ -60,6 +75,9 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 - `EarlierCheckTests` repeats the cases from the web app's `text.test.ts` and `review.test.ts` that apply here.
+- `CloudConsentTests` drives the cloud ask with fake models: nothing is asked or written without consent, Send asks
+  once with exactly the words shown, and a cloud answer is recorded with `where`, `consentBy` and `sent`. No test
+  reaches the real cloud.
 - `ParityTests` compares the Swift port with answers the web app's TypeScript gave on the same inputs: the prompt
   byte for byte, the quote check (with and without the line's words), the words for each kind of mark (840 cases),
   the size check (`worseThan`, including "light switch" and counts like 3x against 2x), the earlier sentence it reads
@@ -80,7 +98,10 @@ TEST_RUNNER_REVIEW_CODE=<code> xcodebuild -scheme Handover -destination 'platfor
   needed to change the project (`xcodegen generate`).
 - `Handover/Core`: the ports of the web app's checks (`EarlierCheck.swift`, `MarkWords.swift`) and the shared
   review document (`SharedReview.swift`).
-- `Handover/AI/OnDeviceModel.swift`: the one place the app talks to a model.
+- `Handover/AI/OnDeviceModel.swift`: the one place the app talks to a model: on-device only, or the hybrid model
+  inside a consented cloud ask.
+- `Handover/AppCheckSetup.swift`: which App Check provider the app uses (debug in the simulator, App Attest on a phone).
+- `Handover/Views/CloudConsentSheet.swift`: the consent sheet.
 - `Handover/Data/ReviewStore.swift`: the Firestore listener and the four kinds of change.
 - `Handover/Views`: the screens, in the web app's colours: paper, pencil for what an earlier record already had, a
   red stamp for what still counts, amber for anything that left a device, green for what stayed on it.

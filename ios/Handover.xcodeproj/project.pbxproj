@@ -21,7 +21,6 @@
 		5A9EE692F9FC315BE6FC01DC /* SharedReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EA592D3E6D4B27CFBE11BC /* SharedReview.swift */; };
 		6B6EC25435DAD739D1D7FE5E /* HandoverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0018BC4D76E01C635903A016 /* HandoverApp.swift */; };
 		6C1BDCB8A81D540566132D00 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 4A9B4A56123E0878CF553C1E /* FirebaseAppCheck */; };
-		6FBE881D7AE26587B90B8835 /* ZZLiveCloudProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC33565973524EE6C100D1DA /* ZZLiveCloudProbe.swift */; };
 		70FC0764CFDCDC19E40A5AC3 /* CloudConsentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A1BA18BD17B143EC1B3781 /* CloudConsentSheet.swift */; };
 		732A05B70B07D04D2CB1FA54 /* OpenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2640C744C247F31F2FEC40C /* OpenView.swift */; };
 		7BCE5AF9C9FCDD7F7A37B43E /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 5D45729787E222E26C186B95 /* FirebaseAILogic */; };
@@ -32,6 +31,7 @@
 		AC0F88F73526FF531EEF5474 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 3EB4ED39E7C6993703A0083B /* FirebaseFirestore */; };
 		B7CD310E4A1367D5B9E6B62F /* LineRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66EEC4C31B8847DF72237E86 /* LineRow.swift */; };
 		CCBB1154FFA0F9B0AB4C7691 /* EarlierCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84E88A5DC3E220C1A6B5BB56 /* EarlierCheck.swift */; };
+		CFFBABF688D015DC7FDAD592 /* CloudConsentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9279C1C2AF20C0B2E508E06B /* CloudConsentTests.swift */; };
 		DC95052B41284281C187BD2F /* ReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B5A61AF77E034F5C87F0267 /* ReviewStore.swift */; };
 		E41F3385B308B4C68F1D9CBD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 48795CF169DF83D2D3CD5BAA /* Assets.xcassets */; };
 		EBF021757FCAB066DAA71325 /* MarkWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = E803CEB8760EE67E8BFB871A /* MarkWords.swift */; };
@@ -72,6 +72,7 @@
 		7C4CFDDE77AE87A3A7EA6C64 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
 		84E88A5DC3E220C1A6B5BB56 /* EarlierCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierCheck.swift; sourceTree = "<group>"; };
 		8F183BF7781392FA73243EE8 /* ParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParityTests.swift; sourceTree = "<group>"; };
+		9279C1C2AF20C0B2E508E06B /* CloudConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudConsentTests.swift; sourceTree = "<group>"; };
 		9A7EC47F5816FBB1F7F18704 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		9D523AD3CCEF6348F2714DDB /* Parity.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Parity.json; sourceTree = "<group>"; };
 		ABA78AF5E027E15D1EC658AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -83,7 +84,6 @@
 		E803CEB8760EE67E8BFB871A /* MarkWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkWords.swift; sourceTree = "<group>"; };
 		F2640C744C247F31F2FEC40C /* OpenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenView.swift; sourceTree = "<group>"; };
 		F889C7601E367B098D6C4A6C /* EarlierCheckTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierCheckTests.swift; sourceTree = "<group>"; };
-		FC33565973524EE6C100D1DA /* ZZLiveCloudProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZZLiveCloudProbe.swift; sourceTree = "<group>"; };
 		FCBCF5586F982D09CF4888A2 /* DeviceKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceKey.swift; sourceTree = "<group>"; };
 		FEA4F9EEF077CDDCD52F224E /* Statement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Statement.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -166,12 +166,12 @@
 		A0770B461D95F5EEE4E1BF28 /* HandoverTests */ = {
 			isa = PBXGroup;
 			children = (
+				9279C1C2AF20C0B2E508E06B /* CloudConsentTests.swift */,
 				F889C7601E367B098D6C4A6C /* EarlierCheckTests.swift */,
 				9D523AD3CCEF6348F2714DDB /* Parity.json */,
 				8F183BF7781392FA73243EE8 /* ParityTests.swift */,
 				E2F24B172BD01D3EEE14A5D9 /* SharedReviewTests.swift */,
 				6102D126F6568848084CED75 /* StatementTests.swift */,
-				FC33565973524EE6C100D1DA /* ZZLiveCloudProbe.swift */,
 			);
 			path = HandoverTests;
 			sourceTree = "<group>";
@@ -395,11 +395,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CFFBABF688D015DC7FDAD592 /* CloudConsentTests.swift in Sources */,
 				2A8A13358AE75F1421E79B6F /* EarlierCheckTests.swift in Sources */,
 				8DF1CBA589BD28C739324784 /* ParityTests.swift in Sources */,
 				3D08BF4E0E38C2B68B05B08E /* SharedReviewTests.swift in Sources */,
 				2C1D28AC5F791BD7FA94A410 /* StatementTests.swift in Sources */,
-				6FBE881D7AE26587B90B8835 /* ZZLiveCloudProbe.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
