@@ -18,3 +18,11 @@ describe('the different-place check', () => {
     expect(differentPlace('mark by window and radiator', 'mark beside the radiator')).toBeNull();
   });
 });
+
+describe('mark words', () => {
+  it('counts soiling as dirt, not wear', async () => {
+    const { quoteMentions } = await import('./text');
+    expect(quoteMentions('wear', 'Some finger soiling seen to the left hand side edge.')).toBe(false);
+    expect(quoteMentions('dirt', 'Some finger soiling seen to the left hand side edge.')).toBe(true);
+  });
+});

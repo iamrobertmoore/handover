@@ -401,6 +401,14 @@ extension View {
         }
     }
 
+    /// A button that leads to the cloud: a blue outline, since blue is only for what may leave a device.
+    func cloudCapsule(_ enabled: Bool) -> some View {
+        foregroundStyle(enabled ? Theme.blueInk : Theme.ink3)
+            .background(Capsule().fill(enabled ? Color.clear : Theme.wall3))
+            .overlay(Capsule().strokeBorder(enabled ? Theme.blue : Color.clear, lineWidth: 2))
+            .contentShape(Capsule())
+    }
+
     /// The secondary button: an ink outline on the ground. Disabled is a wall-3 capsule with ink-3 text.
     func secondaryCapsule(_ enabled: Bool) -> some View {
         foregroundStyle(enabled ? Theme.ink : Theme.ink3)

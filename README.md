@@ -89,10 +89,24 @@ before any run. The reports themselves stay private. Same prompts on both sides:
 | wrongly "already recorded" when it wasn't | 1 of 6 | 0 of 6 |
 | median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
 
-The cloud model is better on every measure, which is why it's offered on the lines the device can't settle. On the
-device it found half of them. Since this run I've added three code checks: a mark must be named in the clerk's words;
-a line stands without a model call when no earlier record names that kind of defect; and a line whose earlier record
-is milder or counts fewer is never struck. They haven't been measured on a fresh set yet.
+The cloud model is better on every measure, which is why it's offered on the lines the device can't settle.
+
+Since then I've added code checks that sit between the model and the screen: a mark must be named in the clerk's
+words; a line stands with no model call when no earlier record names that kind of mark; a line whose earlier record
+is milder or counts fewer is kept open, not struck; and a match in a different place goes to a person. On 25 Nov I
+ran the same 18 claims again with today's code. That set shaped these checks, so the numbers flatter them:
+
+| Same 18 claims, what the line shows | Nano, 17 Nov | Nano, today's code | Cloud, today's code |
+|---|---|---|---|
+| struck through, though no earlier record had it | 1 of 6 | 1 of 6 | 0 of 6 |
+| struck through on a maybe | 2 of 4 | 0 of 4 | 0 of 4 |
+| already recorded, found (struck, or kept open as smaller) | 4 of 8 | 7 of 8 | 6 of 8 |
+| median time per claim | 4.3 s | 4.1 s | 1.1 s |
+
+The one wrong strike on the device was "stitching loose" struck with an earlier "finger soiling": the code counted
+soiling as wear. It now counts it as dirt, after that run. A fresh set frozen before any run, the 2023 check-out
+against 2022, has only 4 claims: both marks already on record were found, the "no" stood, and the "maybe" was struck,
+because the place check doesn't know "left hand side" from "low levels throughout".
 
 I also tested Gemini Nano on reading damage straight from 40 unseen clerk photos. It found the right kind of defect in
 7 of 19 and gave 6 of 10 clean photos a false mark, so Handover doesn't let the model write the record from a photo.

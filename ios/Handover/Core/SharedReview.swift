@@ -40,6 +40,32 @@ nonisolated struct SecondOpinion: Equatable, Sendable {
     var reason: String?
     var ms: Int
     var at: String
+    /// "cloud" when Gemini in the cloud answered, with the party's consent. Absent (or "on_device") when the iPhone's
+    /// own model answered or code settled the line.
+    var `where`: String? = nil
+
+    var isCloud: Bool { `where` == ModelWhere.cloud.rawValue }
+}
+
+/// What one double-check writes: the line's second opinion and, when a model was asked, its ledger entry. A cloud
+/// answer is recorded with who consented and how many characters were sent.
+nonisolated struct SecondOpinionRecord: Equatable, Sendable {
+    var key: String
+    var opinion: SecondOpinion
+    var ledger: LedgerEntry?
+
+    init(key: String, _ check: DoubleCheck, at: String, consent: CloudConsent? = nil) {
+        self.key = key
+        let cloud = check.askedModel && check.where == .cloud
+        var opinion = SecondOpinion(check.verdict, ms: check.ms, at: at)
+        if cloud { opinion.where = ModelWhere.cloud.rawValue }
+        self.opinion = opinion
+        ledger = check.askedModel
+            ? LedgerEntry(where: cloud ? ModelWhere.cloud.rawValue : ModelWhere.onDevice.rawValue, step: "second opinion", ms: check.ms,
+                          sent: cloud ? consent?.request.characters ?? 0 : 0, outcome: check.verdict.outcome,
+                          consentBy: cloud ? consent?.by.rawValue : nil, at: at, device: "iphone")
+            : nil
+    }
 }
 
 nonisolated struct Signature: Equatable, Sendable {
@@ -202,7 +228,7 @@ nonisolated extension SecondOpinion {
     init?(data d: [String: Any]) {
         guard let verdict = d["verdict"] as? String else { return nil }
         self.init(device: d["device"] as? String ?? "iphone", verdict: verdict, source: d["source"] as? String, quote: d["quote"] as? String,
-                  reason: d["reason"] as? String, ms: int(d["ms"]), at: d["at"] as? String ?? "")
+                  reason: d["reason"] as? String, ms: int(d["ms"]), at: d["at"] as? String ?? "", where: d["where"] as? String)
     }
 
     init(_ v: EarlierVerdict, ms: Int, at: String) {
@@ -222,6 +248,7 @@ nonisolated extension SecondOpinion {
         if let source { d["source"] = source }
         if let quote { d["quote"] = quote }
         if let reason { d["reason"] = reason }
+        if let `where` { d["where"] = `where` }
         return d
     }
 }

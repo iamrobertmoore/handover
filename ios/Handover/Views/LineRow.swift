@@ -143,20 +143,20 @@ private struct Readings: View {
         let first = Plain.firstReading(line.state, whose: Plain.whose(review.shared.by, store.party))
         let second = review.secondOpinions[line.key]
         let busy = store.checking.contains(line.key)
-        let ready = store.deviceStatus.isReady
+        let ready = store.canCheckOnPhone(line)
         VStack(alignment: .leading, spacing: 8) {
             // Separated from the evidence above by a thin rule and space, not a box inside the row.
             Rectangle().fill(Theme.rule).frame(height: 1).padding(.bottom, 4)
             Text("\(Text("\(first.who): ").fontWeight(.bold).foregroundStyle(first.cloud ? Theme.blueInk : Theme.ink2))\(Text(first.verdict).fontWeight(.semibold).foregroundStyle(Theme.ink))")
                 .font(.footnote)
             if let second {
-                Text("\(Text("\(Plain.secondWho(second)): ").fontWeight(.bold).foregroundStyle(Theme.ink2))\(Text(Plain.secondVerdict(second)).fontWeight(.semibold).foregroundStyle(Theme.ink))")
+                Text("\(Text("\(Plain.secondWho(second)): ").fontWeight(.bold).foregroundStyle(second.isCloud ? Theme.blueInk : Theme.ink2))\(Text(Plain.secondVerdict(second)).fontWeight(.semibold).foregroundStyle(Theme.ink))")
                     .font(.footnote)
                     .accessibilityIdentifier("second-\(line.key)")
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.ink2) }
                 if second.verdict == "invalid" {
                     // A model error is not a reading: say so plainly, and never call it a disagreement.
-                    Text("Your iPhone gave no answer for this mark, so there is no double-check yet.").font(.footnote).foregroundStyle(Theme.ink2)
+                    Text(Plain.noAnswer(second)).font(.footnote).foregroundStyle(Theme.ink2)
                 } else if let reason = second.reason {
                     Text(second.isWorse ? Plain.worse(reason) : Plain.reason(reason)).font(.footnote)
                         .foregroundStyle(second.isWorse ? Theme.yellowInk : Theme.ink2)
@@ -166,12 +166,13 @@ private struct Readings: View {
                 }
             }
             if line.mark != nil {
+                let cloudBusy = busy && store.cloudSending == line.key
                 Button {
                     Task { await store.check(line) }
                 } label: {
                     HStack(spacing: 8) {
-                        if busy { ScanIndicator(size: 8) }
-                        Text(busy ? "Double-checking on my iPhone" : second == nil ? "Double-check on my iPhone" : "Double-check again")
+                        if busy && !cloudBusy { ScanIndicator(size: 8) }
+                        Text(busy && !cloudBusy ? "Double-checking on my iPhone" : second == nil ? "Double-check on my iPhone" : "Double-check again")
                     }
                     .font(.footnote.weight(.bold))
                     .padding(.horizontal, 16)
@@ -182,7 +183,34 @@ private struct Readings: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
-                .disabled(!store.deviceStatus.isReady || busy)
+                .disabled(!ready || busy)
+                .accessibilityIdentifier("check-\(line.key)")
+                if store.canAskCloud(line) || cloudBusy {
+                    // Never sends by itself: it opens the consent sheet, which shows the exact words first.
+                    Button {
+                        store.askCloud(line)
+                    } label: {
+                        HStack(spacing: 8) {
+                            if cloudBusy { ScanIndicator(size: 8) }
+                            Text(cloudBusy ? "Asking Gemini in the cloud" : "Ask Gemini in the cloud")
+                        }
+                        .font(.footnote.weight(.bold))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: Theme.hit - 8)
+                        .cloudCapsule(!busy)
+                        .padding(.vertical, 4)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(busy)
+                    .accessibilityIdentifier("askCloud-\(line.key)")
+                    if !busy {
+                        Text(store.deviceStatus.isReady
+                             ? "Your iPhone gave no answer here. With your consent, Gemini in the cloud can read this line."
+                             : "Apple\u{2019}s model is not available on this iPhone. With your consent, Gemini in the cloud can read this line.")
+                            .font(.footnote).foregroundStyle(Theme.ink2)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -235,5 +263,11 @@ enum Plain {
     /// The iPhone's verdict in the same words as the first check, so the two can be compared.
     static func secondVerdict(_ o: SecondOpinion) -> String { o.isWorse ? smaller : o.verdict }
 
-    static func secondWho(_ o: SecondOpinion) -> String { "Your iPhone" }
+    static func secondWho(_ o: SecondOpinion) -> String { o.isCloud ? "Your iPhone, via Gemini in the cloud with your consent" : "Your iPhone" }
+
+    /// A model error is not a reading: said plainly, and never called a disagreement.
+    static func noAnswer(_ o: SecondOpinion) -> String {
+        o.isCloud ? "Gemini in the cloud gave no answer for this mark, so there is no double-check yet."
+            : "Your iPhone gave no answer for this mark, so there is no double-check yet."
+    }
 }

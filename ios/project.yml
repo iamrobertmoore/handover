@@ -29,6 +29,8 @@ targets:
         product: FirebaseAILogic
       - package: Firebase
         product: FirebaseFirestore
+      - package: Firebase
+        product: FirebaseAppCheck
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.robertmoore.handover

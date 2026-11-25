@@ -41,6 +41,15 @@ struct ReviewView: View {
         .onAppear { store.start() }
         .onDisappear { store.stop() }
         .onChange(of: phase) { if phase == .active { store.refreshDeviceStatus() } }
+        // Swiping the sheet away is the same as "Keep it on this iPhone": nothing is sent.
+        .sheet(item: Binding(get: { store.cloudRequest }, set: { if $0 == nil { store.keepOnPhone() } })) { request in
+            CloudConsentSheet(request: request, party: store.party, deviceReady: store.deviceStatus.isReady,
+                              onKeep: { store.keepOnPhone() },
+                              onSend: {
+                                  guard let line = store.review?.lines.first(where: { $0.key == request.lineKey }) else { store.keepOnPhone(); return }
+                                  Task { await store.sendToCloud(line) }
+                              })
+        }
     }
 
     @ViewBuilder private func content(_ r: SharedReview) -> some View {
@@ -183,9 +192,11 @@ private struct DevicePanel: View {
 
     /// Why this iPhone cannot double-check, in the words of someone holding it.
     private static func plain(_ why: String) -> String {
-        if why.contains("Apple Intelligence") { return "To double-check on this iPhone, turn on Apple Intelligence in Settings." }
-        if why.contains("downloading") { return "Apple Intelligence is still downloading on this iPhone. You can double-check once it has finished." }
-        return "This iPhone cannot double-check marks itself. The first check is still here for every mark."
+        let cloud = " Until then you can ask Gemini in the cloud about a mark, with your consent: you see the exact words first."
+        if why.contains("Apple Intelligence") { return "To double-check on this iPhone, turn on Apple Intelligence in Settings." + cloud }
+        if why.contains("downloading") { return "Apple Intelligence is still downloading on this iPhone. You can double-check once it has finished." + cloud }
+        return "This iPhone cannot double-check marks itself. The first check is still here for every mark. You can ask Gemini in the cloud "
+            + "about a mark, with your consent: you see the exact words first."
     }
 }
 

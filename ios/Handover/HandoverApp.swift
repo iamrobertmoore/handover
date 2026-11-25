@@ -1,3 +1,4 @@
+import FirebaseAppCheck
 import FirebaseCore
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct HandoverApp: App {
 
     init() {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            // App Check first: Firebase AI Logic refuses cloud requests without its token.
+            AppCheck.setAppCheckProviderFactory(HandoverAppCheckFactory())
             FirebaseApp.configure()
             configured = true
         } else {
