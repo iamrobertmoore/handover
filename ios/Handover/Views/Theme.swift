@@ -1,57 +1,226 @@
-// The web app's light table (src/app/styles.css): paper, pencil for what is already recorded, one stamp colour for
-// what still counts, amber for anything that leaves a device, green for what stays on it.
+// Snag Dots, the web app's world (src/app/styles.css): a snagging walk-round. White walls, ink type, and a vinyl
+// dot sticker on every mark whose colour is the verdict: red still charged, green already recorded, yellow recorded
+// smaller or needs a look. Blue is kept for anything that leaves the device.
+import CoreText
 import SwiftUI
 import UIKit
 
 // nonisolated: SwiftUI resolves dynamic colours on its render thread, not the main actor.
 nonisolated enum Theme {
-    static let paper = pair(0xF7F3EA, 0x141311)
-    static let card = pair(0xFFFFFF, 0x23211C, alpha: 0.8)
-    static let ink = pair(0x1F1F1F, 0xF1EDE4)
-    static let soft = pair(0x55524B, 0xC3BDB0)
-    static let pencil = pair(0x8A8578, 0x8F8A7E)
-    static let rule = pair(0xE0D5BB, 0x38342B)
-    static let stamp = pair(0xC42700, 0xFF6A3D)
-    static let consent = pair(0xB37A00, 0xFFC400)
-    static let consentBg = pair(0xFFF4CC, 0x3A2F0C)
-    static let device = pair(0x1E7F3D, 0x5CCF7D)
+    // Walls and ink.
+    static let wall = pair(0xFFFFFF, 0x141414)
+    static let wall2 = pair(0xF3F3F1, 0x1C1C1C)
+    static let wall3 = pair(0xE8E8E4, 0x2A2A2A)
+    static let ink = pair(0x111111, 0xF4F4F2)
+    static let ink2 = pair(0x4A4A47, 0xC4C4BE)
+    static let ink3 = pair(0x75756F, 0x96968F)
+    static let rule = pair(0xE3E3DE, 0x2C2C2A)
+
+    // Sticker vinyl: the same in both modes, since a sticker is a physical thing.
+    static let red = fixed(0xFF3B1F)
+    static let green = fixed(0x12B76A)
+    static let yellow = fixed(0xFFC400)
+    static let onSticker = fixed(0xFFFFFF)
+    static let onYellow = fixed(0x111111)
+
+    // The verdict colours as text on a wall.
+    static let redInk = pair(0xD42A10, 0xFF7A63)
+    static let greenInk = pair(0x0B7A46, 0x4FD696)
+    static let yellowInk = pair(0x8A6200, 0xFFD34D)
+    /// A closed, signed review: green mixed 14% into the wall.
+    static let greenWash = pair(0xDEF5EA, 0x142B20)
+
+    // Blue: only for text leaving a device, and the consent behind it.
+    static let blue = pair(0x2F5BFF, 0x5B7CFF)
+    static let blueInk = pair(0x2448D6, 0x8AA2FF)
 
     /// Monospaced only where mono is the material: the 12-character review code.
     static let code = Font.system(.footnote, design: .monospaced)
 
-    /// One corner radius per nesting level: cards are 16, controls are capsules.
-    static let cardRadius: CGFloat = 16
+    /// Panels on the wall are 14; controls are capsules.
+    static let cardRadius: CGFloat = 14
     /// The smallest hit target for anything tappable.
     static let hit: CGFloat = 44
-
-    private static func pair(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
-        Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? ui(dark, alpha) : ui(light, alpha) })
+    /// Archivo, wide and heavy, for display moments only: the open headline, the review count, the figure still
+    /// claimed, the sticker counts and room names. Body, controls and labels stay in the system face.
+    static func display(size: CGFloat) -> Font {
+        _ = archivoRegistered
+        let axes: [NSNumber: NSNumber] = [0x77676874: 800, 0x77647468: 120] // 'wght', 'wdth'
+        let attributes: [CFString: Any] = [kCTFontFamilyNameAttribute: "Archivo", kCTFontVariationAttribute: axes]
+        let descriptor = CTFontDescriptorCreateWithAttributes(attributes as CFDictionary)
+        return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil) as UIFont)
     }
 
-    private static func ui(_ hex: UInt32, _ alpha: CGFloat) -> UIColor {
-        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
+    /// Display type is set a little tight: -0.02em.
+    static func displayTracking(_ size: CGFloat) -> CGFloat { -0.02 * size }
+
+    /// The bundled variable font, registered once for this process. Its licence, OFL.txt, ships beside it.
+    private static let archivoRegistered: Bool = {
+        guard let url = Bundle.main.url(forResource: "Archivo-Variable", withExtension: "ttf") else { return false }
+        return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }()
+
+    private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
+
+    private static func fixed(_ hex: UInt32) -> Color { Color(ui(hex)) }
+
+    private static func ui(_ hex: UInt32) -> UIColor {
+        UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
+
+// MARK: Stickers
+
+/// A verdict, as the colour of the sticker on the mark.
+nonisolated enum StickerKind: Sendable {
+    case checking, already, worse, new, look
+
+    init(_ state: LineState) {
+        switch state {
+        case .already: self = .already
+        case .worse: self = .worse
+        case .new: self = .new
+        case .look: self = .look
+        }
+    }
+
+    /// The vinyl colour for this verdict.
+    var fill: Color {
+        switch self {
+        case .checking: Theme.wall3
+        case .already: Theme.green
+        case .worse, .look: Theme.yellow
+        case .new: Theme.red
+        }
+    }
+}
+
+/// The verdict as a vinyl dot sticker, as a snagging inspector slaps one on each mark. Colour carries the verdict;
+/// the drawn mark inside says the same thing for anyone who cannot tell the colours apart. It is hidden from
+/// VoiceOver because the words beside every sticker already say the verdict.
+struct Sticker: View {
+    let kind: StickerKind
+    var size: CGFloat = 44
+    /// The angle it comes to rest at, in degrees.
+    var tilt: Double = 0
+    /// Seconds before it slaps on, to stagger a row of them.
+    var delay: Double = 0
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var landed = false
+
+    var body: some View {
+        let on = landed || reduceMotion || kind == .checking
+        ZStack {
+            Circle().fill(kind.fill)
+                .shadow(color: .black.opacity(kind == .checking ? 0 : 0.18), radius: 1.5, x: 0, y: 2)
+            if kind != .checking {
+                Image(systemName: symbol)
+                    .font(.system(size: size * 0.44, weight: .heavy))
+                    .foregroundStyle(kind == .worse || kind == .look ? Theme.onYellow : Theme.onSticker)
+            }
+        }
+        .frame(width: size, height: size)
+        .scaleEffect(on ? 1 : 1.45)
+        .rotationEffect(.degrees(on ? tilt : tilt - 14))
+        .opacity(on ? 1 : 0)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard !landed, !reduceMotion else { return }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.78).delay(delay)) { landed = true }
+        }
+    }
+
+    private var symbol: String {
+        switch kind {
+        case .checking: ""
+        case .already: "checkmark"
+        case .worse: "arrow.up"
+        case .new: "plus"
+        case .look: "exclamationmark"
+        }
+    }
+}
+
+// MARK: Type and controls
 
 /// A field or group label: the body face a step smaller, sentence case, untracked.
 struct FieldLabel: View {
     let text: String
-    var color = Theme.soft
+    var color = Theme.ink2
     var body: some View {
         Text(text).font(.footnote.weight(.semibold)).foregroundStyle(color)
     }
 }
 
-/// A room name, shown as a real section heading in whatever casing the data has.
+/// A room name: a large heavy heading on a 2pt ink rule, with the room's rows hanging below it. Beside the name,
+/// one small sticker per row, in row order, so a room can be scanned before reading. Each carries its drawn mark,
+/// so colour is never the only signal, and VoiceOver hears the cluster as one sentence of counts.
 struct RoomHeading: View {
     let text: String
+    var kinds: [StickerKind] = []
     var body: some View {
-        Text(text).font(.title3.weight(.semibold)).foregroundStyle(Theme.ink)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(text).font(Theme.display(size: 24)).tracking(Theme.displayTracking(24)).foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if !kinds.isEmpty {
+                    HStack(spacing: 4) {
+                        ForEach(Array(kinds.enumerated()), id: \.offset) { i, kind in
+                            Sticker(kind: kind, size: 18, delay: Double(i) * 0.04)
+                        }
+                    }
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(summary)
+                }
+            }
+            Rectangle().fill(Theme.ink).frame(height: 2)
+        }
+    }
+
+    /// The counts in words, like "2 still charged, 1 already recorded".
+    private var summary: String {
+        let names: [(StickerKind, String)] = [(.new, "still charged"), (.already, "already recorded"), (.worse, "recorded smaller"), (.look, "to look at")]
+        return names.compactMap { kind, name in
+            let n = kinds.filter { $0 == kind }.count
+            return n == 0 ? nil : "\(n) \(name)"
+        }.joined(separator: ", ")
     }
 }
 
-/// Agree or dispute, as the web app's pill-shaped segmented control.
+/// A button that presses in a little and never dims: a disabled button says so with its own fill and text colour.
+struct PressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+extension View {
+    /// The primary button: an ink capsule with wall-coloured text (inverted in dark mode). Disabled is a wall-3
+    /// capsule with ink-3 text.
+    func primaryCapsule(_ enabled: Bool) -> some View {
+        foregroundStyle(enabled ? Theme.wall : Theme.ink3)
+            .background(Capsule().fill(enabled ? Theme.ink : Theme.wall3))
+            .contentShape(Capsule())
+    }
+
+    /// The secondary button: an ink outline on the wall. Disabled is a wall-3 capsule with ink-3 text.
+    func secondaryCapsule(_ enabled: Bool) -> some View {
+        foregroundStyle(enabled ? Theme.ink : Theme.ink3)
+            .background(Capsule().fill(enabled ? Color.clear : Theme.wall3))
+            .overlay(Capsule().strokeBorder(enabled ? Theme.ink : Color.clear, lineWidth: 2))
+            .contentShape(Capsule())
+    }
+}
+
+/// Agree or dispute, as the web app's pill-shaped segmented control: the chosen side is filled with ink.
 struct Segmented<T: Hashable>: View {
     let options: [(T, String)]
     let selected: T?
@@ -65,27 +234,28 @@ struct Segmented<T: Hashable>: View {
             ForEach(options, id: \.0) { value, label in
                 let on = selected == value
                 Button { onPick(value) } label: {
-                    Text(label).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1).fixedSize()
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: Theme.hit - 8)
+                    Text(label).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: Theme.hit - 6)
                         .foregroundStyle(textColor(on))
-                        .background(Capsule().fill(on ? (disabled ? Theme.rule : Theme.ink) : .clear))
+                        .background(Capsule().fill(on ? (disabled ? Theme.wall3 : Theme.ink) : .clear))
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressStyle())
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier(idSuffix.map { "\(label.lowercased())-\($0)" } ?? label)
             }
         }
-        .padding(4)
-        .background(Capsule().fill(disabled ? Theme.paper : Theme.card))
-        .overlay(Capsule().stroke(Theme.rule))
+        .padding(3)
+        .background(Capsule().fill(disabled ? Theme.wall2 : Theme.wall))
+        .overlay(Capsule().strokeBorder(Theme.rule))
         .disabled(disabled)
     }
 
-    /// Disabled reads through three channels: a muted fill, pencil text and the disabled modifier.
+    /// Disabled reads through its own colours, not dimming: a wall-3 fill behind the locked choice, ink-3 text
+    /// elsewhere.
     private func textColor(_ on: Bool) -> Color {
-        if disabled { return on ? Theme.soft : Theme.pencil }
-        return on ? Theme.paper : Theme.soft
+        if disabled { return on ? Theme.ink2 : Theme.ink3 }
+        return on ? Theme.wall : Theme.ink2
     }
 }

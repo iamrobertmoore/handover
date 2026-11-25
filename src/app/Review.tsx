@@ -30,6 +30,7 @@ function firstPass(mode: Mode): { model: TextModel; replayed?: ReturnType<typeof
   return { model: onDevice };
 }
 import { formatDate } from './load';
+import { Cluster, Sticker } from './Sticker';
 import { span } from '../core/match';
 import { useReview, type Party, type Stance, type Stances } from './useReview';
 
@@ -101,18 +102,6 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
             ) : null}
             Checked against {checkedAgainst.join(' and ')}.
           </p>
-          {proposed > 0 ? (
-            <>
-              <p className="money-sum">
-                Proposed deductions <b>{pounds(proposed)}</b>
-              </p>
-              {struck > 0 ? (
-                <p className="money-note">
-                  <s>{pounds(struck)}</s> of it is for marks an earlier record already has
-                </p>
-              ) : null}
-            </>
-          ) : null}
           {recorded ? (
             <p className="sub recorded-note">
               This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome over two runs and put through the same
@@ -136,10 +125,44 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
         </div>
         <Status progress={progress} mode={mode} replayed={pass.replayed} />
       </header>
+      {proposed > 0 || (progress.phase !== 'reading' && t.listed) ? (
+        <section className="tally" aria-label="Where the deposit stands">
+          <div>
+          {proposed > 0 ? (
+              <>
+                <p className="money-sum">
+                  Still claimed <b>{pounds(proposed - struck)}</b> of {pounds(proposed)} proposed
+                </p>
+                {struck > 0 ? (
+                  <p className="money-note">
+                    <s>{pounds(struck)}</s> of it is for marks an earlier record already has
+                  </p>
+                ) : null}
+              </>
+            ) : null}
+            {progress.phase !== 'reading' && t.listed ? (
+              <ul className="sheet" aria-label="Lines by verdict">
+                <li>
+                  <Sticker kind="new" small /> <b>{t.stands}</b> still charged
+                </li>
+                <li>
+                  <Sticker kind="already" small /> <b>{t.already}</b> already recorded
+                </li>
+                <li>
+                  <Sticker kind="worse" small /> <b>{t.worse + t.look}</b> smaller before or to look at
+                </li>
+              </ul>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       {rooms.map(([room, ls]) => (
         <section key={room} className="room">
-          <h2>{title(room)}</h2>
+          <h2>
+            {title(room)}
+            <Cluster kinds={ls.map((l) => l.state.kind)} />
+          </h2>
           <ul>
             {ls.map((l) => (
               <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} />
@@ -254,6 +277,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
   const earlierPhotos = s.kind === 'already' || s.kind === 'worse' ? line.earlier.find((r) => r.source === s.source)?.photos ?? [] : [];
   return (
     <li className={`line ${s.kind}`}>
+      <Sticker kind={s.kind} />
       <div className="claim">
         <div className="meta">
           {line.mark ? <span className="mark">{line.mark}</span> : null}

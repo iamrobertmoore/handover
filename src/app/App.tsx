@@ -5,6 +5,7 @@ import { arrange, describe, formatDate, year, type Loaded } from './load';
 import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
 import { Shared } from './Shared';
+import { Sticker } from './Sticker';
 import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_EARLIER } from './sample';
 import { useRef } from 'react';
 import type { ImportedReport } from '../import/types';
@@ -118,12 +119,30 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
 
   return (
     <main className="start">
-      <h1>Was that mark already there?</h1>
-      <p className="lede">
-        When a tenant moves out, the check-out report lists damage as new, and new damage comes out of the deposit. Handover reads the earlier reports
-        for the same home and finds the marks that were already written down. Gemini Nano does the reading on this device: your reports are not uploaded
-        unless you choose to share a review or ask the cloud about one line.
-      </p>
+      <div className="intro">
+        <div>
+          <h1>Was that mark already there?</h1>
+          <p className="lede">
+            When a tenant moves out, the check-out report lists damage as new, and new damage comes out of the deposit. Handover reads the earlier reports
+            for the same home and finds the marks that were already written down. Gemini Nano does the reading on this device: your reports are not uploaded
+            unless you choose to share a review or ask the cloud about one line.
+          </p>
+        </div>
+        <ul className="legend" aria-label="What the stickers mean">
+          <li>
+            <Sticker kind="new" />
+            Still charged
+          </li>
+          <li>
+            <Sticker kind="already" />
+            Already recorded
+          </li>
+          <li>
+            <Sticker kind="worse" />
+            Recorded smaller
+          </li>
+        </ul>
+      </div>
 
       <div className="choices">
         <div className="actions">

@@ -52,3 +52,8 @@
   sentence case, no tracked capitals or middle-dot strings, progress lines instead of pulsing dots, one evidence
   column per line with larger photos, money facts on their own rows, focus, active and disabled states, a
   reduced-motion fallback, and on the iPhone no card inside a card and 44-point targets. README GIF remade.
+- Redesign, web and iPhone, visual and layout only: every mark gets a dot sticker whose colour is the verdict (red
+  still charged, green already recorded, yellow recorded smaller or to look at), with a drawn mark for anyone who
+  cannot tell the colours apart. White walls, an ink top bar, wide Archivo for headlines and money (self-hosted;
+  bundled in the iPhone app under its OFL licence), the money still claimed in a strip with sticker counts, each
+  room's stickers beside its name, and blue kept for anything that leaves the device.

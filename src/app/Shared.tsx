@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { bothSigned, canSign, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
+import { Cluster, Sticker } from './Sticker';
 
 type Store = typeof import('./share');
 
@@ -49,18 +50,6 @@ export function Shared({ code, party }: { code: string; party: Party }) {
             Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
             photos.
           </p>
-          {m.proposed > 0 ? (
-            <>
-              <p className="money-sum">
-                Proposed deductions <b>{pounds(m.proposed)}</b>
-              </p>
-              {m.alreadyRecorded > 0 ? (
-                <p className="money-note">
-                  <s>{pounds(m.alreadyRecorded)}</s> of it is for marks an earlier record already has
-                </p>
-              ) : null}
-            </>
-          ) : null}
         </div>
         <div className="sharebox">
           <p className="label">Code for the iPhone app</p>
@@ -73,12 +62,42 @@ export function Shared({ code, party }: { code: string; party: Party }) {
           </button>
         </div>
       </header>
+      <section className="tally" aria-label="Where the deposit stands">
+        <div>
+          {m.proposed > 0 ? (
+            <>
+              <p className="money-sum">
+                Still claimed <b>{pounds(m.proposed - m.alreadyRecorded)}</b> of {pounds(m.proposed)} proposed
+              </p>
+              {m.alreadyRecorded > 0 ? (
+                <p className="money-note">
+                  <s>{pounds(m.alreadyRecorded)}</s> of it is for marks an earlier record already has
+                </p>
+              ) : null}
+            </>
+          ) : null}
+          <ul className="sheet" aria-label="Lines by verdict">
+            <li>
+              <Sticker kind="new" small /> <b>{review.lines.filter((l) => l.state.kind === 'new').length}</b> still charged
+            </li>
+            <li>
+              <Sticker kind="already" small /> <b>{review.lines.filter((l) => l.state.kind === 'already').length}</b> already recorded
+            </li>
+            <li>
+              <Sticker kind="worse" small /> <b>{review.lines.filter((l) => l.state.kind === 'worse' || l.state.kind === 'look').length}</b> smaller before or to look at
+            </li>
+          </ul>
+        </div>
+      </section>
 
       <Signatures review={review} party={party} other={other} disputed={disputed} m={m} onSign={() => store && act(() => store.sign(code, party))} />
 
       {rooms.map(([room, ls]) => (
         <section key={room} className="room">
-          <h2>{room}</h2>
+          <h2>
+            {room}
+            <Cluster kinds={ls.map((l) => l.state.kind)} />
+          </h2>
           <ul>
             {ls.map((l) => (
               <SharedLineRow key={l.key} line={l} review={review} party={party} other={other} closed={closed}
@@ -164,6 +183,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
   const second = review.secondOpinions[line.key];
   return (
     <li className={`line ${s.kind}`}>
+      <Sticker kind={s.kind} />
       <div className="claim">
         <div className="meta">
           {line.mark ? <span className="mark">{line.mark}</span> : null}

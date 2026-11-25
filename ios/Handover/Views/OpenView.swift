@@ -12,29 +12,38 @@ struct OpenView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Handover").font(.headline)
+            VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 8) {
+                        Circle().fill(Theme.red).frame(width: 14, height: 14)
+                            .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 2)
+                            .accessibilityHidden(true)
+                        Text("Handover").font(Theme.display(size: 20)).tracking(Theme.displayTracking(20)).foregroundStyle(Theme.ink)
+                    }
                     Text("Review a check-out, on this iPhone.")
-                        .font(.system(size: 36, weight: .bold)).tracking(-0.8)
+                        .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
                         .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("The other party shared the review from Chrome. Enter its code or paste the link. Each line gets a second reading from this iPhone's own model, and nothing it reads leaves the phone.")
-                        .foregroundStyle(Theme.soft)
+                        .font(.body).foregroundStyle(Theme.ink2)
                 }
+
+                key
 
                 VStack(alignment: .leading, spacing: 8) {
                     FieldLabel(text: "Code or link")
                     TextField("e.g. k7m2q9xr4tpa", text: $code)
                         .font(.system(.title3, design: .monospaced))
+                        .foregroundStyle(Theme.ink)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                         .submitLabel(.go)
                         .onSubmit(open)
                         .padding(.horizontal, 20).padding(.vertical, 12)
-                        .frame(minHeight: Theme.hit)
-                        .background(Capsule().fill(Theme.card))
-                        .overlay(Capsule().stroke(Theme.rule))
+                        .frame(minHeight: Theme.hit + 8)
+                        .background(Capsule().fill(Theme.wall2))
+                        .overlay(Capsule().strokeBorder(Theme.rule))
                         .accessibilityIdentifier("code")
                 }
 
@@ -45,26 +54,44 @@ struct OpenView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     Button(action: open) {
-                        Text("Open the review").font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: Theme.hit + 8)
-                            .foregroundStyle(configured ? Theme.paper : Theme.pencil)
-                            .background(Capsule().fill(configured ? Theme.ink : Theme.rule))
+                        Text("Open the review").font(.system(size: 18, weight: .bold))
+                            .frame(maxWidth: .infinity, minHeight: Theme.hit + 16)
+                            .primaryCapsule(configured)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressStyle())
                     .disabled(!configured)
                     .accessibilityIdentifier("open")
 
-                    if let problem { Text(problem).foregroundStyle(Theme.stamp).font(.subheadline) }
+                    if let problem { Text(problem).foregroundStyle(Theme.redInk).font(.subheadline.weight(.semibold)) }
                     if !configured {
                         Text("This build has no GoogleService-Info.plist, so it cannot reach the shared review. See ios/README.md.")
-                            .foregroundStyle(Theme.consent).font(.subheadline)
+                            .foregroundStyle(Theme.yellowInk).font(.subheadline.weight(.semibold))
                     }
                 }
             }
             .padding(20)
         }
-        .background(Theme.paper.ignoresSafeArea())
+        .background(Theme.wall.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// The sticker key: the three verdicts every line will carry, slapped on one after another.
+    private var key: some View {
+        HStack(alignment: .top, spacing: 12) {
+            keyItem(.new, "Still charged", tilt: -8, delay: 0.12)
+            keyItem(.already, "Already recorded", tilt: 5, delay: 0.26)
+            keyItem(.worse, "Recorded smaller", tilt: -3, delay: 0.40)
+        }
+    }
+
+    private func keyItem(_ kind: StickerKind, _ label: String, tilt: Double, delay: Double) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Sticker(kind: kind, size: 72, tilt: tilt, delay: delay)
+            Text(label).font(.system(size: 16, weight: .heavy)).tracking(-0.2).foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func open() {

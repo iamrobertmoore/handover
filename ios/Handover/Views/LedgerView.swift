@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Every model call on either device, where it ran and how many characters left a device, plus the one upload
-/// that shared the review.
+/// that shared the review. Blue marks anything that left a device.
 struct LedgerView: View {
     let review: SharedReview
     @State private var open = false
@@ -13,39 +13,41 @@ struct LedgerView: View {
         let cloud = l.filter { $0.where == "cloud" }.count
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 0) {
-                row(device: "Chrome", whereText: "shared, consent: \(review.shared.by)", step: "share review", outcome: Format.time(review.shared.at), time: "", sent: "\(review.shared.chars)", color: Theme.consent)
+                Rectangle().fill(Theme.ink).frame(height: 2)
+                row(device: "Chrome", whereText: "shared, consent: \(review.shared.by)", step: "share review", outcome: Format.time(review.shared.at), time: "", sent: "\(review.shared.chars)", left: true)
                 ForEach(Array(l.enumerated()), id: \.offset) { _, c in
                     row(device: c.device == "iphone" ? "iPhone" : "Chrome",
                         whereText: c.where == "cloud" ? "cloud, consent: \(c.consentBy ?? "?")" : "on the device",
                         step: c.step, outcome: c.outcome, time: Format.seconds(c.ms), sent: "\(c.sent)",
-                        color: c.where == "cloud" ? Theme.consent : Theme.device)
+                        left: c.where == "cloud")
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Ledger: \(onDevice) model calls on a device (\(iphone) on the iPhone), \(cloud) in the cloud")
                 Text("Shared once: \(review.shared.chars) characters by the \(review.shared.by)")
             }
-            .font(.footnote.monospacedDigit()).foregroundStyle(Theme.soft).multilineTextAlignment(.leading)
+            .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink2).multilineTextAlignment(.leading)
             .frame(minHeight: Theme.hit)
         }
-        .tint(Theme.soft)
-        .padding(.top, 24)
+        .tint(Theme.ink2)
+        .padding(.top, 32)
         .accessibilityIdentifier("ledger")
     }
 
-    private func row(device: String, whereText: String, step: String, outcome: String, time: String, sent: String, color: Color) -> some View {
+    /// One call. `left` is true when text left a device for it, which is the only thing blue is for.
+    private func row(device: String, whereText: String, step: String, outcome: String, time: String, sent: String, left: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("\(device), \(whereText)").foregroundStyle(color)
+                Text("\(device), \(whereText)").fontWeight(.bold).foregroundStyle(left ? Theme.blueInk : Theme.ink)
                 Spacer()
-                Text("\(sent) sent").foregroundStyle(sent == "0" ? Theme.soft : Theme.consent)
+                Text("\(sent) sent").fontWeight(sent == "0" ? .regular : .bold).foregroundStyle(sent == "0" ? Theme.ink2 : Theme.blueInk)
             }
             HStack {
                 Text("\(step): \(outcome)").foregroundStyle(Theme.ink)
                 Spacer()
-                Text(time).foregroundStyle(Theme.soft)
+                Text(time).foregroundStyle(Theme.ink2)
             }
         }
         .font(.caption.monospacedDigit())
