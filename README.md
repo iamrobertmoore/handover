@@ -1,5 +1,119 @@
 # Handover
 
-Check-in and check-out inventories for landlords and tenants, read on your own device.
+**A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left.**
 
-Work in progress for #BuildHybridAI 2026. Licensed under Apache 2.0.
+[Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
+
+When a tenancy ends, a clerk walks the flat and writes a check-out report. Anything the check-in didn't mention is
+written up as new, and new marks come out of the deposit. But check-ins are often thin. The dent behind the bedroom
+door may be written down, word for word, in a report from two tenancies ago. Finding it means opening years of PDFs
+side by side and reading every room.
+
+I built Handover after doing that by hand with my own flat's reports. You give it the check-out and any earlier
+reports for the same home. Gemini Nano reads every clerk note in Chrome, on your computer, and checks each mark the
+check-out calls new against every earlier record of that room. A mark that was already there is struck through, with
+the earlier words quoted and the earlier photo beside it. Then the tenant and the landlord each agree or dispute every
+line that's left, on their own device, and sign.
+
+Deposit disputes are common: 46,950 went to adjudication in England and Wales in the year to March 2025, and damage
+was at issue in 49% of the disputes handled by TDS Insured
+([TDS Statistical Briefing 2024/25](https://www.tdsgroup.uk/statistical-briefing), tables 8 and 9).
+
+## Try it
+
+You need desktop Chrome on a computer that can run Chrome's built-in Gemini Nano
+([requirements](https://developer.chrome.com/docs/ai/get-started)). The first run may download the model.
+
+| Try this | Watch what happens |
+|---|---|
+| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device. 7 of 13 "new" marks are struck through, each with the 2024 wording quoted and the 2024 photo next to the 2026 one. The ledger shows every model call ran on the device and 0 characters left it. |
+| On the **3x screw holes** line, click **Ask Gemini in the cloud** | The device couldn't settle it, because 2024 mentions holes in a different spot. Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
+| Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
+
+The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
+To use your own reports, drop the PDFs on the start page. They're opened in the browser and never uploaded.
+
+## How it works
+
+```
+check-out PDF + earlier PDFs ──► read in the browser (pdf.js), never uploaded
+                                     │
+        every clerk note ──► Gemini Nano on the device: which marks does this note call new?
+                                     │      code: keep a mark only if the clerk's words name that kind of defect
+                                     ▼
+        each new mark ──► code: does any earlier record of this room use a word for that kind of defect?
+                                     │ no ─► stands as new, no model asked
+                                     │ yes
+                                     ▼
+                         Gemini Nano on the device: is it already recorded? quote it.
+                                     │      code: the quote must really be in that record and name the defect
+                                     ▼
+              struck through with the quote │ stands │ needs a person ─► Gemini in the cloud, only after consent
+                                     │
+        share (consent, text only) ──► Firestore ──► the other party in Chrome or on the iPhone ──► both sign
+```
+
+The model reads and compares text. Code decides what a line shows. A line is only ever struck through with a quote
+that code has found, word for word, in an earlier record.
+
+## Firebase AI Logic in this app
+
+| # | What | Why it matters | Where |
+|---|---|---|---|
+| 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE` | Every note and every check runs on the device, so a home's reports never leave it by default | [src/ai/firebase.ts](src/ai/firebase.ts), [src/core/review.ts](src/core/review.ts) |
+| 2 | Structured output with a JSON schema | Answers come back as marks from a closed list, so code can compare reports | [src/ai/text.ts](src/ai/text.ts), [src/core/vocabulary.ts](src/core/vocabulary.ts) |
+| 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx) |
+| 4 | App Check with reCAPTCHA Enterprise | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts) |
+| 5 | The iPhone's own on-device model through Firebase AI Logic | A second reading of each shared line, on the other party's phone | [ios/](ios/) |
+| 6 | Firestore with rules | Lines are fixed once shared; signatures can only be added; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
+
+## Measured accuracy
+
+I measured each model step on clerk reports from my own flat before building on it, with the answer key written
+before any run. The reports themselves stay private. Same prompts on both sides:
+
+| Clerk text: 45 notes and 18 claims, 2024 against 2023 and 2022 | On the device (Gemini Nano) | Cloud (gemini-3.5-flash-lite) |
+|---|---|---|
+| marks read from a note: precision / recall | 56% / 70% | 75% / 85% |
+| "already recorded" claims found | 4 of 8 | 6 of 8 |
+| right when it says "already recorded" | 4 of 7 | 6 of 6 |
+| wrongly "already recorded" when it wasn't | 1 of 6 | 0 of 6 |
+| median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
+
+The cloud model is better on every measure, which is why it's offered on the lines the device can't settle. On the
+device it found half of them, which is enough for a first pass that never leaves the computer. Since this run I've added two more code checks
+(a mark must be named in the clerk's words, and a line stands without a model call when no earlier record names that
+kind of defect). They haven't been measured on a fresh set yet.
+
+I also tested Gemini Nano on reading damage straight from 40 unseen clerk photos. It found the right kind of defect in
+7 of 19 and gave 6 of 10 clean photos a false mark, so Handover doesn't let the model write the record from a photo.
+It reads what the clerk wrote.
+
+## What leaves the device
+
+| When | What | Who decides |
+|---|---|---|
+| Reading and checking | Nothing | |
+| **Ask Gemini in the cloud** on one line | The clerk's words for that line and the earlier records of the same room, shown in full first | The party who clicks, recorded in the ledger |
+| **Share with the other party** | Each line, the earlier records it was checked against and what was found. No photos, PDF, names or address | The party who shares, recorded with the character count |
+
+## Run it yourself
+
+```bash
+npm ci
+cp .env.example .env.local   # your Firebase web config, reCAPTCHA Enterprise site key, App Check debug token
+npm run dev
+npm test
+```
+
+The iPhone app has its own [README](ios/README.md).
+
+## Limits
+
+- Gemini Nano answers differ a little from run to run. The quote check means a wrong answer leaves a line standing
+  rather than striking it, but which earlier report a match is quoted from can change.
+- Report import knows three clerk formats item by item or room by room. Anything else keeps every photo but may need
+  more reading.
+- A review is opened by its 12-character link; there are no accounts.
+
+Built for #BuildHybridAI 2026. Licensed under [Apache 2.0](LICENSE).
