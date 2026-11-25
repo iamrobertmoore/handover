@@ -122,11 +122,14 @@ private struct Readings: View {
                     .font(Theme.mono)
                     .accessibilityIdentifier("second-\(line.key)")
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.soft) }
-                if let reason = second.reason {
+                if second.verdict == "invalid" {
+                    // A model error is not a reading: say so plainly, and never call it a disagreement.
+                    Text("The iPhone's model gave no answer for this line, so there is no second reading yet.").font(.footnote).foregroundStyle(Theme.soft)
+                } else if let reason = second.reason {
                     Text(second.isWorse ? Plain.worse(reason) : Plain.reason(reason)).font(.footnote)
                         .foregroundStyle(second.isWorse ? Theme.consent : Theme.soft)
                 }
-                if Plain.secondVerdict(second) != first.verdict, first.verdict != "could not read" {
+                if second.verdict != "invalid", Plain.secondVerdict(second) != first.verdict, first.verdict != "could not read" {
                     Text("The two readings differ: worth talking through.").font(.footnote.weight(.semibold)).foregroundStyle(Theme.consent)
                 }
             }

@@ -34,8 +34,11 @@ nonisolated enum OnDeviceModel {
     }
 
     /// One question, one fresh session: the answer must not lean on an earlier line's.
+    /// The task copies words out of clerk notes. With Apple's default guardrails, notes about cracks, burns or mould
+    /// are refused as possibly unsafe before any answer comes back, so the permissive content-transformation setting
+    /// is used; code still checks every quote against the record before it counts.
     static func ask(_ prompt: String) async throws -> String {
-        let session = FirebaseAI.firebaseAI().generativeModelSession(model: .systemModel())
+        let session = FirebaseAI.firebaseAI().generativeModelSession(model: .systemModel(guardrails: .permissiveContentTransformations))
         let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
         return response.rawContent.jsonString
     }
@@ -50,7 +53,7 @@ nonisolated enum OnDeviceModel {
             let raw = try await withTimeout(ms: timeoutMs) { try await ask(prompt) }
             return (EarlierCheck.check(raw: raw, earlier: line.earlier, mark: line.mark, claim: line.words), ms(), true)
         } catch {
-            return (.invalid(error: (error as? TimeoutError)?.message ?? error.localizedDescription), ms(), true)
+            return (.invalid(error: (error as? TimeoutError)?.message ?? String(describing: error)), ms(), true)
         }
     }
 }

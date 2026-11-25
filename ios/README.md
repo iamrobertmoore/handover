@@ -29,9 +29,14 @@ disputes each line, and signs. When both parties have signed, the review is clos
 ## Run it
 
 You need a Mac with Xcode 26 or later, and for the on-device model an iPhone 15 Pro, any iPhone 16 or 17, or later,
-on iOS 26 with Apple Intelligence turned on (Settings, Apple Intelligence and Siri). On other phones and in the
-simulator the app still opens reviews, records views and signs; the check buttons are greyed out and the app says
-the on-device model is not available.
+on iOS 26 with Apple Intelligence turned on (Settings, Apple Intelligence and Siri). On other phones the app still opens
+reviews, records views and signs; the check buttons are greyed out and the app says the on-device model is not
+available. In the simulator Apple's model reports ready but cannot answer, because the simulator lacks the model
+Apple uses for its safety check; the app then says the iPhone's model gave no answer. Check on a real iPhone.
+
+The app asks Apple's model with the permissive content-transformation guardrails. With the default guardrails,
+clerk notes about cracks, burns or mould are refused as possibly unsafe before any answer comes back. Code still
+checks every quote against the earlier record before it counts.
 
 1. Open `ios/Handover.xcodeproj` in Xcode. Swift Package Manager fetches the Firebase SDK the first time.
 2. Add your Firebase config: in the Firebase console, register an iOS app with bundle id
