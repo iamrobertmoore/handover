@@ -244,7 +244,7 @@ export function Pack({ code }: { code: string }) {
                         </>
                       ) : null}
                       {s.kind === 'worse' ? <><br /><small>Kept open: {s.why}.</small></> : null}
-                      {second ? <><br /><small>iPhone double-check: {second.verdict}</small></> : null}
+                      {second ? <><br /><small>iPhone double-check{second.where === 'cloud' ? ' (in the cloud, with consent)' : ''}: {second.verdict}</small></> : null}
                     </td>
                     <td>{l.amount ?? ''}</td>
                     <td>{view(l.key, 'tenant')}</td>

@@ -31,6 +31,8 @@ export interface SecondOpinion {
   reason?: string;
   ms: number;
   at: string;
+  /** Where the second reading ran: on the iPhone (absent on older reviews), or in the cloud with that party's consent. */
+  where?: 'on_device' | 'cloud';
 }
 
 export interface SharedCheck extends Check {

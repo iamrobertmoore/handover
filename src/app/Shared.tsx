@@ -241,7 +241,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         )}
         {second ? (
           <p className="second">
-            <span className="by on_device">iPhone, on the device:</span> {second.verdict}
+            <span className={`by ${second.where === 'cloud' ? 'cloud' : 'on_device'}`}>{second.where === 'cloud' ? 'iPhone, via Gemini in the cloud with consent:' : 'iPhone, on the device:'}</span> {second.verdict}
             {second.quote ? <>, quoting “{second.quote}”</> : null}
           </p>
         ) : null}
