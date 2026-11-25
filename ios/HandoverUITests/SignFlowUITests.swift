@@ -1,5 +1,5 @@
 // Drives the app end to end against a real shared review: open by code, take a view on every line, sign, as the
-// tenant and then the landlord. Needs a review made by ios/scripts/make-test-review.py, passed in as
+// tenant and then the landlord. Needs a fresh review shared from the web app's sample flat, passed in as
 // TEST_RUNNER_REVIEW_CODE=<code>. Skipped without one, so a plain test run never writes to Firestore.
 import XCTest
 

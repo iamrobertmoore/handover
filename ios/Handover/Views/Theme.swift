@@ -436,8 +436,8 @@ struct Segmented<T: Hashable>: View {
             ForEach(options, id: \.0) { value, label in
                 let on = selected == value
                 Button { onPick(value) } label: {
-                    Text(label).font(.subheadline.weight(.semibold)).lineLimit(1).fixedSize()
-                        .padding(.horizontal, 18)
+                    Text(label).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                        .padding(.horizontal, 14)
                         .frame(minHeight: Theme.hit - 6)
                         .foregroundStyle(textColor(on))
                         .background {
@@ -447,7 +447,7 @@ struct Segmented<T: Hashable>: View {
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier(idSuffix.map { "\(label.lowercased())-\($0)" } ?? label)
+                .accessibilityIdentifier(idSuffix.map { "\(Self.idWord(value))-\($0)" } ?? label)
             }
         }
         .padding(3)
@@ -456,6 +456,12 @@ struct Segmented<T: Hashable>: View {
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8), value: selected)
         .sensoryFeedback(.selection, trigger: selected)
         .disabled(disabled)
+    }
+
+    /// The identifier word for an option: the stored value ("agree", "dispute") when it has one, so a label can
+    /// change without breaking UI tests.
+    private static func idWord(_ value: T) -> String {
+        (value as? any RawRepresentable<String>)?.rawValue ?? String(describing: value).lowercased()
     }
 
     /// Disabled reads through its own colours, not dimming: a wall-3 fill behind the locked choice, ink-3 text

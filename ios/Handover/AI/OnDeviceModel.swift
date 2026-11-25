@@ -39,10 +39,26 @@ nonisolated enum ModelWhere: String, Equatable, Sendable {
     case cloud
 }
 
-/// A model's raw JSON answer and where it came from.
+/// A model's raw JSON answer, where it ran and the model the SDK says answered, all from the SDK's response.
 nonisolated struct ModelAnswer: Equatable, Sendable {
     var raw: String
     var `where`: ModelWhere
+    /// The response's `modelVersion`, as reported: "apple-foundation-models-system-language-model" for Apple's model,
+    /// the Gemini model's name for the cloud. Nil only where no response came back.
+    var model: String? = nil
+
+    /// Where an answer ran, read from the response itself rather than from which mode the app asked in.
+    init(raw: String, modelVersion: String) {
+        self.raw = raw
+        `where` = CloudModel.answeredBy(modelVersion)
+        model = modelVersion
+    }
+
+    init(raw: String, where: ModelWhere, model: String? = nil) {
+        self.raw = raw
+        self.where = `where`
+        self.model = model
+    }
 }
 
 /// The words a cloud ask would send for one line, shown in full on the consent sheet before anything leaves.
@@ -94,7 +110,7 @@ nonisolated enum OnDeviceModel {
     static func ask(_ prompt: String) async throws -> ModelAnswer {
         let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
         let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
-        return ModelAnswer(raw: response.rawContent.jsonString, where: .onDevice)
+        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
     }
 
     /// Whether a line needs a model at all: when no earlier record mentions the kind of mark, code settles it.
@@ -109,7 +125,7 @@ nonisolated enum OnDeviceModel {
     static func secondOpinion(for line: SharedLine, timeoutMs: Int = timeoutMs, ifFailed: ModelWhere = .onDevice,
                               ask: @escaping DeviceAsk) async -> DoubleCheck {
         if let settled = EarlierCheck.settledByCode(mark: line.mark, earlier: line.earlier) {
-            return DoubleCheck(verdict: settled, ms: 0, askedModel: false, where: .onDevice)
+            return DoubleCheck(verdict: settled, ms: 0, askedModel: false, where: .onDevice, model: nil)
         }
         let prompt = prompt(for: line)
         let started = Date()
@@ -117,10 +133,10 @@ nonisolated enum OnDeviceModel {
         do {
             let answer = try await withTimeout(ms: timeoutMs) { try await ask(prompt) }
             let verdict = EarlierCheck.check(raw: answer.raw, earlier: line.earlier, mark: line.mark, claim: line.words)
-            return DoubleCheck(verdict: verdict, ms: ms(), askedModel: true, where: answer.where)
+            return DoubleCheck(verdict: verdict, ms: ms(), askedModel: true, where: answer.where, model: answer.model)
         } catch {
             return DoubleCheck(verdict: .invalid(error: (error as? TimeoutError)?.message ?? String(describing: error)), ms: ms(),
-                               askedModel: true, where: ifFailed)
+                               askedModel: true, where: ifFailed, model: nil)
         }
     }
 }
@@ -144,7 +160,7 @@ nonisolated enum CloudModel {
         let hybrid = HybridModelProvider.hybridModel(primary: OnDeviceModel.systemModel, secondary: GeminiModelProvider.geminiModel(name: name))
         let session = ai.generativeModelSession(model: hybrid)
         let response = try await session.respond(to: consent.request.prompt, generating: EarlierAnswer.self)
-        return ModelAnswer(raw: response.rawContent.jsonString, where: answeredBy(response.rawResponse.modelVersion))
+        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
     }
 
     /// Anything not reported as Apple's model is counted as the cloud, so a send is never under-recorded.
@@ -157,6 +173,8 @@ nonisolated struct DoubleCheck: Equatable, Sendable {
     var ms: Int
     var askedModel: Bool
     var `where`: ModelWhere
+    /// The model the SDK reported for the answer; nil when code settled the line or no answer came back.
+    var model: String?
 }
 
 nonisolated struct TimeoutError: Error { let message: String }

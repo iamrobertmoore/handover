@@ -18,6 +18,7 @@
 		4FDB12EBD247E84225428033 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7EC47F5816FBB1F7F18704 /* Theme.swift */; };
 		560647E3F7070D3F9E9E9D57 /* Statement.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA4F9EEF077CDDCD52F224E /* Statement.swift */; };
 		56F85F4137F7ECB5A7D84474 /* OnDeviceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403A4591CE1E582DC9510C89 /* OnDeviceModel.swift */; };
+		5A6B3D8E1B31F8356946A05B /* KeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12BA5E4B134252E5B54CF5D /* KeychainTests.swift */; };
 		5A9EE692F9FC315BE6FC01DC /* SharedReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EA592D3E6D4B27CFBE11BC /* SharedReview.swift */; };
 		6B6EC25435DAD739D1D7FE5E /* HandoverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0018BC4D76E01C635903A016 /* HandoverApp.swift */; };
 		6C1BDCB8A81D540566132D00 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 4A9B4A56123E0878CF553C1E /* FirebaseAppCheck */; };
@@ -77,6 +78,7 @@
 		9D523AD3CCEF6348F2714DDB /* Parity.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Parity.json; sourceTree = "<group>"; };
 		ABA78AF5E027E15D1EC658AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BD7C9D5B1ADF317ED07703B6 /* Handover.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Handover.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C12BA5E4B134252E5B54CF5D /* KeychainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTests.swift; sourceTree = "<group>"; };
 		C4582E63062A86C0BAFA0622 /* SignFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignFlowUITests.swift; sourceTree = "<group>"; };
 		D1EA592D3E6D4B27CFBE11BC /* SharedReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedReview.swift; sourceTree = "<group>"; };
 		E2410A142634107063239CE3 /* HandoverTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HandoverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -168,6 +170,7 @@
 			children = (
 				9279C1C2AF20C0B2E508E06B /* CloudConsentTests.swift */,
 				F889C7601E367B098D6C4A6C /* EarlierCheckTests.swift */,
+				C12BA5E4B134252E5B54CF5D /* KeychainTests.swift */,
 				9D523AD3CCEF6348F2714DDB /* Parity.json */,
 				8F183BF7781392FA73243EE8 /* ParityTests.swift */,
 				E2F24B172BD01D3EEE14A5D9 /* SharedReviewTests.swift */,
@@ -397,6 +400,7 @@
 			files = (
 				CFFBABF688D015DC7FDAD592 /* CloudConsentTests.swift in Sources */,
 				2A8A13358AE75F1421E79B6F /* EarlierCheckTests.swift in Sources */,
+				5A6B3D8E1B31F8356946A05B /* KeychainTests.swift in Sources */,
 				8DF1CBA589BD28C739324784 /* ParityTests.swift in Sources */,
 				3D08BF4E0E38C2B68B05B08E /* SharedReviewTests.swift in Sources */,
 				2C1D28AC5F791BD7FA94A410 /* StatementTests.swift in Sources */,

@@ -114,7 +114,7 @@ final class CloudConsentTests: XCTestCase {
         s.askCloud(line)
         await s.sendToCloud(line)
         let r = try XCTUnwrap(records.first)
-        XCTAssertNil(r.opinion.data["where"], "nothing left the iPhone")
+        XCTAssertEqual(r.opinion.data["where"] as? String, "on_device", "nothing left the iPhone")
         let ledger = try XCTUnwrap(r.ledger).data
         XCTAssertEqual(ledger["where"] as? String, "on_device")
         XCTAssertEqual(ledger["sent"] as? Int, 0)
@@ -146,7 +146,8 @@ final class CloudConsentTests: XCTestCase {
         XCTAssertEqual(prompts, 1, "asked Apple's model once")
         let r = try XCTUnwrap(records.first)
         XCTAssertEqual(r.opinion.verdict, "invalid", "the fake device model fails")
-        XCTAssertNil(r.opinion.where)
+        XCTAssertEqual(r.opinion.where, "on_device")
+        XCTAssertNil(r.opinion.model, "no response, so no model is named")
         XCTAssertEqual(r.ledger?.where, "on_device")
         XCTAssertEqual(r.ledger?.sent, 0)
         XCTAssertNil(r.ledger?.consentBy)
@@ -199,5 +200,94 @@ final class CloudConsentTests: XCTestCase {
             XCTAssertFalse(s.contains("\u{2014}"), "no em dashes")
             XCTAssertFalse(s.lowercased().contains("model"), "no talk of models in the row")
         }
+    }
+
+    // MARK: Where the SDK says it ran
+
+    /// A fake hybrid model that reports a given `modelVersion`, as the SDK's response would, and goes through the same
+    /// mapping as `CloudModel.ask`.
+    private func reporting(_ modelVersion: String, calls: Calls, saved: @escaping (SecondOpinionRecord) -> Void) -> ReviewStore {
+        let raw = cloudAnswer
+        return ReviewStore(
+            code: "testtesttest", party: .tenant,
+            deviceAsk: { prompt in await calls.add(prompt); return ModelAnswer(raw: raw, modelVersion: modelVersion) },
+            consentedAsk: { consent in await calls.add(consent); return ModelAnswer(raw: raw, modelVersion: modelVersion) },
+            readStatus: { .ready }, save: { saved($0) })
+    }
+
+    func testAConsentedAskAnsweredByGeminiIsStoredAsTheCloudWithTheReportedModel() async throws {
+        var records: [SecondOpinionRecord] = []
+        let s = reporting("gemini-3.5-flash-lite", calls: Calls()) { records.append($0) }
+        s.askCloud(line)
+        let chars = try XCTUnwrap(s.cloudRequest).characters
+        await s.sendToCloud(line)
+        let r = try XCTUnwrap(records.first)
+        XCTAssertEqual(r.opinion.data["where"] as? String, "cloud")
+        XCTAssertEqual(r.opinion.data["model"] as? String, "gemini-3.5-flash-lite")
+        XCTAssertEqual(r.ledger?.where, "cloud")
+        XCTAssertEqual(r.ledger?.sent, chars)
+        XCTAssertEqual(r.ledger?.consentBy, "tenant")
+        XCTAssertEqual(Plain.ranOn(r.opinion, line: line), "Gemini in the cloud (gemini-3.5-flash-lite)")
+    }
+
+    func testAConsentedAskAnsweredByApplesModelIsStoredAsOnDeviceWithNothingSent() async throws {
+        var records: [SecondOpinionRecord] = []
+        let s = reporting(CloudModel.onDeviceVersion, calls: Calls()) { records.append($0) }
+        s.askCloud(line)
+        await s.sendToCloud(line)
+        let r = try XCTUnwrap(records.first)
+        XCTAssertEqual(r.opinion.data["where"] as? String, "on_device")
+        XCTAssertEqual(r.opinion.data["model"] as? String, "apple-foundation-models-system-language-model")
+        XCTAssertEqual(r.ledger?.where, "on_device")
+        XCTAssertEqual(r.ledger?.sent, 0, "Apple's model answered, so no characters left the iPhone")
+        XCTAssertNil(r.ledger?.consentBy)
+        XCTAssertEqual(Plain.ranOn(r.opinion, line: line), "Apple on-device model")
+    }
+
+    func testAnOnDeviceCheckRecordsTheModelTheSDKReported() async throws {
+        var records: [SecondOpinionRecord] = []
+        let s = reporting(CloudModel.onDeviceVersion, calls: Calls()) { records.append($0) }
+        await s.check(line)
+        let r = try XCTUnwrap(records.first)
+        XCTAssertEqual(r.opinion.where, "on_device")
+        XCTAssertEqual(r.opinion.model, CloudModel.onDeviceVersion)
+        XCTAssertEqual(r.ledger?.sent, 0)
+    }
+
+    func testACodeSettledLineNamesNoModel() async throws {
+        var records: [SecondOpinionRecord] = []
+        let s = reporting("gemini-3.5-flash-lite", calls: Calls()) { records.append($0) }
+        await s.check(settled)
+        let r = try XCTUnwrap(records.first)
+        XCTAssertEqual(r.opinion.data["where"] as? String, "on_device")
+        XCTAssertNil(r.opinion.data["model"])
+        XCTAssertEqual(Plain.ranOn(r.opinion, line: settled), "Settled by code on this iPhone, no model asked")
+    }
+
+    func testReadsTheModelAndBadgesOlderSecondOpinions() throws {
+        let cloud = try XCTUnwrap(SecondOpinion(data: ["verdict": "not recorded", "ms": 1, "at": "x", "where": "cloud", "model": "gemini-3.5-flash-lite"]))
+        XCTAssertEqual(cloud.model, "gemini-3.5-flash-lite")
+        XCTAssertEqual(cloud.data["model"] as? String, "gemini-3.5-flash-lite")
+        let oldCloud = try XCTUnwrap(SecondOpinion(data: ["verdict": "not recorded", "ms": 1, "at": "x", "where": "cloud"]))
+        XCTAssertEqual(Plain.ranOn(oldCloud, line: line), "Gemini in the cloud")
+        let oldDevice = try XCTUnwrap(SecondOpinion(data: ["verdict": "not recorded", "ms": 1, "at": "x"]))
+        XCTAssertEqual(Plain.ranOn(oldDevice, line: line), "Apple on-device model")
+        for s in [Plain.ranOn(cloud, line: line), Plain.ranOn(oldDevice, line: line), Plain.ranOn(oldDevice, line: settled)] {
+            XCTAssertFalse(s.contains("\u{2014}"), "no em dashes")
+        }
+    }
+
+    // MARK: Agree / Dispute words
+
+    func testStanceWordsOnStruckAndOtherLines() {
+        XCTAssertEqual(StanceWords.options(struck: true).map(\.1), ["Agree: drop", "Dispute: charge"])
+        XCTAssertEqual(StanceWords.options(struck: false).map(\.1), ["Agree: charge", "Dispute"])
+        XCTAssertEqual(StanceWords.options(struck: true).map(\.0.rawValue), ["agree", "dispute"], "stored values unchanged")
+        XCTAssertEqual(StanceWords.options(struck: false).map(\.0.rawValue), ["agree", "dispute"])
+        XCTAssertEqual(StanceWords.status(.landlord, .agree, struck: true), "landlord says drop")
+        XCTAssertEqual(StanceWords.status(.tenant, .dispute, struck: true), "tenant says charge")
+        XCTAssertEqual(StanceWords.status(.tenant, .agree, struck: false), "tenant says charge")
+        XCTAssertEqual(StanceWords.status(.tenant, .dispute, struck: false), "tenant disputes")
+        XCTAssertEqual(StanceWords.status(.tenant, nil, struck: true), "waiting for tenant")
     }
 }

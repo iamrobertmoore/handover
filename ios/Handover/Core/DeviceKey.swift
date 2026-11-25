@@ -1,6 +1,6 @@
-// This iPhone's signing key. Made once and kept in the Keychain for this device only. Where the phone has a Secure
-// Enclave the private key is made inside it and never leaves it: the Keychain holds only the enclave's wrapped handle.
-// Elsewhere it is a plain P-256 key kept in the Keychain. The simulator always uses the plain key and says so, since
+// This iPhone's signing key. Made once and kept in the Keychain for this device only, never synchronised through
+// iCloud. Where the phone has a Secure Enclave the private key is made inside it and never leaves it: the Keychain holds
+// only the enclave's wrapped handle. Elsewhere it is a plain P-256 key kept in the Keychain. The simulator always uses the plain key and says so, since
 // whatever it reports as an enclave is not a phone's hardware.
 import CryptoKit
 import Foundation
@@ -61,23 +61,80 @@ nonisolated enum DeviceKey {
     }
 }
 
-nonisolated private enum Keychain {
+/// The key's Keychain items. Every item is kept for this device only and never synchronised, so it can never travel
+/// to another device through iCloud Keychain or an encrypted backup. An item stored by an earlier build without those
+/// attributes is moved to them the first time it is read: same bytes, so the same key.
+nonisolated enum Keychain {
     static let service = "dev.robertmoore.handover.signing-key"
+    /// Readable after the first unlock since the phone started, and only on this device.
+    static var accessible: CFString { kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly }
 
     struct Failure: Error { var status: OSStatus }
 
-    static func read(account: String) -> Data? {
-        let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account,
-                                  kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne]
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return nil }
-        return out as? Data
+    private static func base(_ account: String, _ service: String) -> [CFString: Any] {
+        [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account]
     }
 
-    static func save(_ data: Data, account: String) throws {
-        let q: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account,
-                                  kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+    /// The stored bytes, synchronised or not, after making sure the item is device-only and not synchronised.
+    static func read(account: String, service: String = service) -> Data? {
+        var q = base(account, service)
+        q[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        q[kSecReturnData] = true
+        q[kSecReturnAttributes] = true
+        q[kSecMatchLimit] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let item = out as? [String: Any],
+              let data = item[kSecValueData as String] as? Data else { return nil }
+        if !isDeviceOnly(item) { try? migrate(data, account: account, service: service) }
+        return data
+    }
+
+    static func save(_ data: Data, account: String, service: String = service) throws {
+        var q = base(account, service)
+        q[kSecValueData] = data
+        q[kSecAttrAccessible] = accessible
+        q[kSecAttrSynchronizable] = kCFBooleanFalse
         let status = SecItemAdd(q as CFDictionary, nil)
         guard status == errSecSuccess else { throw Failure(status: status) }
+    }
+
+    /// Whether an item's attributes keep it on this device: the device-only accessibility class and no sync.
+    static func isDeviceOnly(_ item: [String: Any]) -> Bool {
+        let synced = (item[kSecAttrSynchronizable as String] as? NSNumber)?.boolValue ?? false
+        return !synced && item[kSecAttrAccessible as String] as? String == accessible as String
+    }
+
+    /// Deletes every copy of the item, synchronised or not, and adds the same bytes back with the right attributes.
+    /// If the add fails the bytes are put back as they were found, so the key is never lost.
+    static func migrate(_ data: Data, account: String, service: String = service) throws {
+        var all = base(account, service)
+        all[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        let deleted = SecItemDelete(all as CFDictionary)
+        guard deleted == errSecSuccess || deleted == errSecItemNotFound else { throw Failure(status: deleted) }
+        do {
+            try save(data, account: account, service: service)
+        } catch {
+            var back = base(account, service)
+            back[kSecValueData] = data
+            SecItemAdd(back as CFDictionary, nil)
+            throw error
+        }
+    }
+
+    /// The stored item's attributes, for checking them. Matches synchronised and device-only copies alike.
+    static func attributes(account: String, service: String = service) -> [[String: Any]] {
+        var q = base(account, service)
+        q[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        q[kSecReturnAttributes] = true
+        q[kSecMatchLimit] = kSecMatchLimitAll
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess else { return [] }
+        return out as? [[String: Any]] ?? []
+    }
+
+    static func delete(account: String, service: String = service) {
+        var q = base(account, service)
+        q[kSecAttrSynchronizable] = kSecAttrSynchronizableAny
+        SecItemDelete(q as CFDictionary)
     }
 }

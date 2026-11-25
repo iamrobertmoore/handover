@@ -40,8 +40,8 @@ struct LineRow: View {
                 evidence
                 Readings(store: store, review: review, line: line)
                 VStack(alignment: .leading, spacing: 8) {
-                    Segmented(options: [(Stance.agree, "Agree"), (Stance.dispute, "Dispute")], selected: mine, disabled: locked, idSuffix: line.key) { store.take(line, $0) }
-                    Text(theirs.map { "\(party.other.rawValue) \($0 == .agree ? "agrees" : "disputes")" } ?? "waiting for \(party.other.rawValue)")
+                    Segmented(options: StanceWords.options(struck: isAlready), selected: mine, disabled: locked, idSuffix: line.key) { store.take(line, $0) }
+                    Text(StanceWords.status(party.other, theirs, struck: isAlready))
                         .font(.footnote).foregroundStyle(Theme.ink3)
                 }
                 .padding(.top, 4)
@@ -153,6 +153,8 @@ private struct Readings: View {
                 Text("\(Text("\(Plain.secondWho(second)): ").fontWeight(.bold).foregroundStyle(second.isCloud ? Theme.blueInk : Theme.ink2))\(Text(Plain.secondVerdict(second)).fontWeight(.semibold).foregroundStyle(Theme.ink))")
                     .font(.footnote)
                     .accessibilityIdentifier("second-\(line.key)")
+                SourceBadge(text: Plain.ranOn(second, line: line), cloud: second.isCloud)
+                    .accessibilityIdentifier("source-\(line.key)")
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.ink2) }
                 if second.verdict == "invalid" {
                     // A model error is not a reading: say so plainly, and never call it a disagreement.
@@ -217,8 +219,42 @@ private struct Readings: View {
     }
 }
 
-/// The check's reasons, in words a tenant or landlord would use. No talk of models or code here: the ledger at the
-/// foot of the review is where the technical record lives.
+/// Where a double-check ran, as the SDK reported it: green for this iPhone, blue for the cloud.
+private struct SourceBadge: View {
+    let text: String
+    let cloud: Bool
+
+    var body: some View {
+        let ink = cloud ? Theme.blueInk : Theme.greenInk
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(ink)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .padding(.horizontal, 8).padding(.vertical, 2)
+            .background(Capsule().fill(Theme.wall3))
+            .overlay(Capsule().strokeBorder(ink.opacity(0.5)))
+    }
+}
+
+/// The words on a line's Agree / Dispute control. On a struck line ("already recorded") agreeing drops the charge and
+/// disputing keeps it; on any other line agreeing accepts the charge. The stored values stay "agree" and "dispute".
+enum StanceWords {
+    static func options(struck: Bool) -> [(Stance, String)] {
+        struck ? [(.agree, "Agree: drop"), (.dispute, "Dispute: charge")] : [(.agree, "Agree: charge"), (.dispute, "Dispute")]
+    }
+
+    /// The other party's view in the same words, e.g. "landlord says drop" or "waiting for tenant".
+    static func status(_ other: Party, _ stance: Stance?, struck: Bool) -> String {
+        let who = other.rawValue
+        switch stance {
+        case nil: return "waiting for \(who)"
+        case .agree: return "\(who) says \(struck ? "drop" : "charge")"
+        case .dispute: return struck ? "\(who) says charge" : "\(who) disputes"
+        }
+    }
+}
+
+/// The check's reasons, in words a tenant or landlord would use. The verdicts here do not talk of models or code; the
+/// one exception is the small badge saying where a double-check ran, and the ledger at the foot of the review is
+/// where the full technical record lives.
 enum Plain {
     static func reason(_ reason: String) -> String {
         if reason == "an earlier record may cover it" { return "An earlier record may cover it, but not clearly." }
@@ -262,6 +298,17 @@ enum Plain {
 
     /// The iPhone's verdict in the same words as the first check, so the two can be compared.
     static func secondVerdict(_ o: SecondOpinion) -> String { o.isWorse ? smaller : o.verdict }
+
+    /// Where a double-check ran, from the `where` and `model` the SDK's response gave when it was written. A line
+    /// settled by code asked no model, so it says so rather than naming one.
+    static func ranOn(_ o: SecondOpinion, line: SharedLine) -> String {
+        if o.isCloud {
+            guard let model = o.model, !model.isEmpty else { return "Gemini in the cloud" }
+            return "Gemini in the cloud (\(model))"
+        }
+        if !OnDeviceModel.needsModel(line) { return "Settled by code on this iPhone, no model asked" }
+        return "Apple on-device model"
+    }
 
     static func secondWho(_ o: SecondOpinion) -> String { o.isCloud ? "Your iPhone, via Gemini in the cloud with your consent" : "Your iPhone" }
 

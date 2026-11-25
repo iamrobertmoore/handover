@@ -31,11 +31,24 @@ disputes each line, and signs. When both parties have signed, the review is clos
   the cloud". That opens a consent sheet with the exact words that would be sent and their length, as the web app's
   does: "Send these words" or "Keep it on this iPhone". Only after Send does the app build Firebase AI Logic's hybrid
   model (Apple's model first, `gemini-3.5-flash-lite` on the Agent Platform backend at `global` second), so the SDK's
-  automatic fallback can only happen inside a consented ask. The response says which model answered: a cloud answer is
-  stored with `where: "cloud"` and shown in blue as "Your iPhone, via Gemini in the cloud with your consent", and its
-  ledger entry records the party who consented and the characters sent. A review both parties signed is closed, so it
-  offers no cloud ask.
-- **Agree, dispute and sign.** Signing needs a view on every line. A signature cannot be taken back.
+  automatic fallback can only happen inside a consented ask.
+- **Where each double-check ran, as the SDK reported it.** Every second opinion stores `where` (`"on_device"` or
+  `"cloud"`) and `model`, both read from the SDK's response (`rawResponse.modelVersion`), never from which button was
+  pressed. Each line shows a small badge: "Apple on-device model", or "Gemini in the cloud (gemini-3.5-flash-lite)"
+  with the model name the response gave. A line code settled says "Settled by code on this iPhone, no model asked". A
+  cloud answer is also shown in blue as "Your iPhone, via Gemini in the cloud with your consent", and its ledger entry
+  records the party who consented and the characters sent. If Apple's model answers a consented ask after all, the
+  line is stored as on the device and the ledger records 0 characters sent. A review both parties signed is closed, so
+  it offers no cloud ask.
+- **Agree, dispute and sign.** Signing needs a view on every line. On a line already recorded (struck through) the
+  choice reads "Agree: drop" or "Dispute: charge"; on any other line "Agree: charge" or "Dispute". The other party's
+  view is said in the same words ("landlord says drop", "tenant disputes"). The stored values stay `agree` and
+  `dispute`. A signature cannot be taken back.
+- **The signing key stays on this iPhone.** On a real iPhone with a Secure Enclave the key is made inside it and
+  never leaves it. Where there is none, and always in the simulator, it is a P-256 key kept in the Keychain for this
+  device only (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never synchronised), so it cannot travel to
+  another device through iCloud Keychain or a backup. A key an earlier build stored without those settings is moved
+  to them the first time it is read, and stays the same key.
 
 ## Run it
 
@@ -45,12 +58,13 @@ reviews, records views and signs; the on-device check is greyed out (except for 
 offers Gemini in the cloud with consent. In the simulator Apple's model reports ready but cannot answer, because the
 simulator lacks the model Apple uses for its safety check, so the app treats the simulator as having no on-device model.
 
-Cloud asks need App Check, which is enforced for Firebase AI Logic. The simulator uses App Check's debug provider: on
-first launch it prints `App Check debug token: '...'` in the console. Register that token for the iOS app (Firebase
-console, App Check, Apps, Manage debug tokens) and keep it out of git. A real iPhone uses App Attest, which needs a paid
-Apple Developer Program team, the App Attest capability on the target and App Attest registered for the app in App
-Check. On a Personal Team, a Debug build can instead use a registered debug token: set `AppCheckDebugToken` in the
-scheme's Run environment (your local scheme, not the shared one). Release builds always use App Attest.
+Cloud asks need App Check, which is enforced for Firebase AI Logic. Development builds use App Check's debug provider,
+in the simulator and on a phone. On first launch it prints `App Check debug token: '...'` in the console; register that
+token for the iOS app (Firebase console, App Check, Apps, Manage debug tokens) and keep it out of git. To reuse a token
+you already registered, set `AppCheckDebugToken` in the scheme's Run environment (your local scheme, not the shared
+one). App Attest is wired in code for Release builds, but switching it on needs a paid Apple Developer Program team
+(the App Attest capability on the target, and App Attest registered for the app in App Check). This build does not have
+one, so App Attest is not active: the builds made for this entry all use the debug provider.
 
 The app asks Apple's model with the permissive content-transformation guardrails. With the default guardrails,
 clerk notes about cracks, burns or mould are refused as possibly unsafe before any answer comes back. Code still
@@ -76,8 +90,11 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
 
 - `EarlierCheckTests` repeats the cases from the web app's `text.test.ts` and `review.test.ts` that apply here.
 - `CloudConsentTests` drives the cloud ask with fake models: nothing is asked or written without consent, Send asks
-  once with exactly the words shown, and a cloud answer is recorded with `where`, `consentBy` and `sent`. No test
-  reaches the real cloud.
+  once with exactly the words shown, and a cloud answer is recorded with `where`, `model`, `consentBy` and `sent`. A
+  fake that reports Gemini's `modelVersion` is stored as the cloud; one that reports Apple's is stored as on the device
+  with 0 characters sent. It also checks the badge and the Agree / Dispute words. No test reaches the real cloud.
+- `KeychainTests` checks the signing key's Keychain item is device-only and not synchronised, and that an item stored
+  the old way (or synchronised) is moved to those settings with the same key.
 - `ParityTests` compares the Swift port with answers the web app's TypeScript gave on the same inputs: the prompt
   byte for byte, the quote check (with and without the line's words), the words for each kind of mark (840 cases),
   the size check (`worseThan`, including "light switch" and counts like 3x against 2x), the earlier sentence it reads
@@ -85,12 +102,23 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
   the answers after changing `src/ai/text.ts`, run `node ios/scripts/make-parity.mjs` from the repo folder.
 - `SignFlowUITests` drives the app against a real shared review: open by code, take a view on every line and sign,
   as the tenant and then the landlord, then open by link. It is skipped unless you pass a review code, so a plain
-  test run never writes to Firestore:
+  test run never writes to Firestore. Use a fresh review shared from the web app's sample flat (see Filming), since
+  the test signs it and closes it:
 
 ```sh
-python3 ios/scripts/make-test-review.py        # prints a new code, needs a gcloud login with access to the project
 TEST_RUNNER_REVIEW_CODE=<code> xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+## Filming
+
+Film only a review shared from the web app, never one written by hand. A hand-made review can put the check-out's own
+words in as the earlier record, which shows the opposite of what Handover does: the same mark found in an earlier
+record written in different words.
+
+1. In Chrome, open the web app and choose "Try a sample flat" (or "Or watch a recorded run").
+2. When the check finishes, press "Share with the other party", read the text, and press "Share these lines".
+3. Open the code or link it gives on the iPhone, as the other party.
+4. Make a new one for each take that signs, because a review both parties signed is closed.
 
 ## Project layout
 
@@ -100,7 +128,8 @@ TEST_RUNNER_REVIEW_CODE=<code> xcodebuild -scheme Handover -destination 'platfor
   review document (`SharedReview.swift`).
 - `Handover/AI/OnDeviceModel.swift`: the one place the app talks to a model: on-device only, or the hybrid model
   inside a consented cloud ask.
-- `Handover/AppCheckSetup.swift`: which App Check provider the app uses (debug in the simulator, App Attest on a phone).
+- `Handover/AppCheckSetup.swift`: which App Check provider the app uses (debug for development builds; App Attest, wired
+  but not switched on, for Release).
 - `Handover/Views/CloudConsentSheet.swift`: the consent sheet.
 - `Handover/Data/ReviewStore.swift`: the Firestore listener and the four kinds of change.
 - `Handover/Views`: the screens, in the web app's colours: paper, pencil for what an earlier record already had, a
