@@ -543,3 +543,4 @@ label.money.deposit { margin-top: var(--s4); }
 .photo-check.look b { color: var(--yellow-ink); }
 .photo-check .photos { margin-top: var(--s2); }
 .consent-photos { display: flex; gap: var(--s3); flex-wrap: wrap; margin: var(--s3) 0; }
+.photo-check .by { display: block; margin-top: 2px; }
