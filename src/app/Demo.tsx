@@ -46,14 +46,13 @@ export function Demo() {
     return () => (clearTimeout(land), clearTimeout(next));
   }, [i]);
   const c = CASES[i];
-  const claimed = 755 - (landed || i > 0 ? 45 : 0);
 
   return (
     <figure className="demo" aria-label="A check-out photo beside the earlier report's photo of the same spot, with the verdict">
       <div className="demo-head">
         <span>{c.room}</span>
         <span className="demo-claimed">
-          Still claimed <b key={claimed}>£{claimed}</b>
+          <b>£755</b> proposed in all
         </span>
       </div>
       <div className={`demo-pair ${landed ? 'is-landed' : 'is-scanning'}`} key={i}>
@@ -78,9 +77,10 @@ export function Demo() {
         </div>
       </div>
       <div className={`demo-verdict is-${c.kind} ${landed ? 'on' : ''}`}>
-        <span>{landed ? c.verdict : 'Looking in the earlier reports…'}</span>
+        <span>{landed ? c.verdict : 'Reading the report’s words…'}</span>
         <b className={c.kind === 'already' && landed ? 'gone' : ''}>£{c.amount}</b>
       </div>
+      <figcaption className="demo-cap">The sample flat: made-up reports, photos of real wear.</figcaption>
       <ol className="demo-pips" aria-hidden="true">
         {CASES.map((x, n) => (
           <li key={x.room} className={n === i ? 'on' : ''}>

@@ -119,7 +119,7 @@ private struct OpenHero: View {
                     .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Your landlord or tenant sent you a code. Open it to see every mark on the check-out, agree or dispute each one, and sign. Your iPhone double-checks each mark itself, and nothing leaves it.")
+                Text("Your landlord or tenant sent you a code. Open it to see every mark on the check-out, agree or dispute each one, and sign. Your iPhone double-checks each mark itself, and the double-check never leaves it.")
                     .font(.body).foregroundStyle(Theme.ink2)
             }
 

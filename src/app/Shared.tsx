@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { bothSigned, canSign, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
+import { useVerdicts, VerdictLine } from './Proof';
+import { keyFingerprint } from '../core/statement';
 
 type Store = typeof import('./share');
 
@@ -11,6 +13,11 @@ export function Shared({ code, party }: { code: string; party: Party }) {
   const [review, setReview] = useState<SharedReview | null | undefined>(undefined);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const verdicts = useVerdicts(review, code);
+  const [myKey, setMyKey] = useState('');
+  useEffect(() => {
+    store?.myPublicKey().then(keyFingerprint).then(setMyKey).catch(() => {});
+  }, [store]);
 
   useEffect(() => {
     let stop = () => {};
@@ -70,7 +77,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
               </p>
               {m.alreadyRecorded > 0 ? (
                 <p className="money-note">
-                  <s>{pounds(m.alreadyRecorded)}</s> of it is for marks an earlier record already has
+                  <b>{pounds(m.alreadyRecorded)}</b> of it is for marks an earlier record already has
                 </p>
               ) : null}
             </>
@@ -83,13 +90,16 @@ export function Shared({ code, party }: { code: string; party: Party }) {
               <Sticker kind="already" small /> <b>{review.lines.filter((l) => l.state.kind === 'already').length}</b> already recorded
             </li>
             <li>
-              <Sticker kind="worse" small /> <b>{review.lines.filter((l) => l.state.kind === 'worse' || l.state.kind === 'look').length}</b> smaller before or to look at
+              <Sticker kind="worse" small /> <b>{review.lines.filter((l) => l.state.kind === 'worse').length}</b> recorded smaller
+            </li>
+            <li>
+              <Sticker kind="look" small /> <b>{review.lines.filter((l) => l.state.kind === 'look').length}</b> to look at
             </li>
           </ul>
         </div>
       </section>
 
-      <Signatures review={review} party={party} other={other} disputed={disputed} m={m} onSign={() => store && act(() => store.sign(code, party))} />
+      <Signatures review={review} code={code} party={party} other={other} disputed={disputed} m={m} verdicts={verdicts} myKey={myKey} onSign={() => store && act(() => store.sign(code, party, review))} />
 
       {rooms.map(([room, ls]) => (
         <section key={room} className="room">
@@ -135,7 +145,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
-function Signatures({ review, party, other, disputed, m, onSign }: { review: SharedReview; party: Party; other: Party; disputed: number; m: ReturnType<typeof money>; onSign: () => void }) {
+function Signatures({ review, code, party, other, disputed, m, verdicts, myKey, onSign }: { review: SharedReview; code: string; party: Party; other: Party; disputed: number; m: ReturnType<typeof money>; verdicts: ReturnType<typeof useVerdicts>; myKey: string; onSign: () => void }) {
   const mine = review.signatures[party];
   const theirs = review.signatures[other];
   const ready = canSign(review, party);
@@ -158,7 +168,8 @@ function Signatures({ review, party, other, disputed, m, onSign }: { review: Sha
             const s = review.signatures[p];
             return (
               <span key={p} className="sig">
-                {p === 'tenant' ? 'Tenant' : 'Landlord'}: {s ? `signed on ${s.device === 'iphone' ? 'iPhone' : 'Chrome'}, ${new Date(s.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'not signed'}
+                {p === 'tenant' ? 'Tenant' : 'Landlord'}: {s ? `signed on ${s.device === 'iphone' ? 'iPhone' : 'the web'}, ${new Date(s.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'not signed'}
+                {s ? <VerdictLine verdict={verdicts[p]} /> : null}
               </span>
             );
           })}
@@ -170,7 +181,12 @@ function Signatures({ review, party, other, disputed, m, onSign }: { review: Sha
         </button>
       )}
       {!mine && !ready ? <small>Agree or dispute every line first.</small> : null}
+      {!mine && myKey ? <small>You sign with a key kept in this browser: {myKey}. Read it out to the {other} if they want to be sure the signature is yours.</small> : null}
       {mine && !theirs ? <small>Waiting for the {other} to sign.</small> : null}
+      <p className="sign-links">
+        <a href={`/verify/${code}`}>Check both signatures</a>
+        <a href={`/pack/${code}`}>Evidence pack for the deposit scheme</a>
+      </p>
     </section>
   );
 }
@@ -196,13 +212,13 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
           <>
             <p className="verdict">Already recorded</p>
             <blockquote>“{s.quote}”</blockquote>
-            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Chrome, Gemini Nano on the device'}</span></p>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Gemini Nano, on the device'}</span></p>
           </>
         ) : s.kind === 'worse' ? (
           <>
             <p className="verdict">Recorded before, but smaller</p>
             <blockquote>“{s.quote}”</blockquote>
-            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Chrome, Gemini Nano on the device'}</span></p>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Gemini Nano, on the device'}</span></p>
             <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
           </>
         ) : s.kind === 'new' ? (

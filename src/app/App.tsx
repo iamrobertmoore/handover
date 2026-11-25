@@ -5,6 +5,7 @@ import { arrange, describe, formatDate, year, type Loaded } from './load';
 import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
 import { Shared } from './Shared';
+import { Pack, Verify } from './Proof';
 import { Sticker } from './Sticker';
 import { Logo } from './Logo';
 import { Demo } from './Demo';
@@ -13,21 +14,23 @@ import { useRef } from 'react';
 import type { ImportedReport } from '../import/types';
 import type { Party } from './useReview';
 
-type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number> } | { at: 'shared'; code: string };
+type Stage =
+  | { at: 'start' }
+  | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number> }
+  | { at: 'shared' | 'verify' | 'pack'; code: string };
 
-const codeInPath = () => location.pathname.match(/^\/r\/([a-z0-9]{12})\/?$/)?.[1] ?? null;
+const PAGES = { r: 'shared', verify: 'verify', pack: 'pack' } as const;
+/** The page a path names: /r/{code} is the review, /verify/{code} the signature check, /pack/{code} the evidence pack. */
+const stageFromPath = (): Stage => {
+  const m = location.pathname.match(/^\/(r|verify|pack)\/([a-z0-9]{12})\/?$/);
+  return m ? { at: PAGES[m[1] as keyof typeof PAGES], code: m[2] } : { at: 'start' };
+};
 
 export function App() {
-  const [stage, setStage] = useState<Stage>(() => {
-    const code = codeInPath();
-    return code ? { at: 'shared', code } : { at: 'start' };
-  });
+  const [stage, setStage] = useState<Stage>(stageFromPath);
 
   useEffect(() => {
-    const back = () => {
-      const code = codeInPath();
-      setStage(code ? { at: 'shared', code } : { at: 'start' });
-    };
+    const back = () => setStage(stageFromPath());
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);
@@ -91,6 +94,10 @@ export function App() {
             setStage({ at: 'shared', code });
           }}
         />
+      ) : stage.at === 'verify' ? (
+        <Verify code={stage.code} />
+      ) : stage.at === 'pack' ? (
+        <Pack code={stage.code} />
       ) : (
         <Shared code={stage.code} party={party} />
       )}
@@ -138,6 +145,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
         <div className="hero-copy">
           <h1>Was that mark already there?</h1>
           <p className="lede">See which “new” damage was already there before you moved in.</p>
+          <p className="who">Whoever holds the reports runs the check, usually the landlord or letting agent. The other side gets a code to agree, dispute and sign.</p>
           <div className="actions">
             <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
               {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
@@ -211,7 +219,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
               </span>
             </div>
             <h3>It finds what was already there</h3>
-            <p>Gemini Nano, on your own computer, looks for each “new” mark in the earlier reports and quotes them.</p>
+            <p>Gemini Nano, on your own computer, reads the report’s words for each “new” mark and quotes the earlier report that already has it.</p>
           </li>
           <li>
             <div className="how-pic pic-sign" aria-hidden="true">
@@ -223,7 +231,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
               </span>
             </div>
             <h3>Both sides sign</h3>
-            <p>You and your landlord or tenant agree or dispute each mark on your own phones or computers, then sign.</p>
+            <p>You and your landlord or tenant agree or dispute each mark on your own phone or computer, then sign with a key that stays on it. Anyone can check the signatures.</p>
           </li>
         </ol>
       </section>

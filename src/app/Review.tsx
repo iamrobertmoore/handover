@@ -20,7 +20,7 @@ function firstPass(mode: Mode): { model: TextModel; replayed?: ReturnType<typeof
     return { model: r.model, replayed: r };
   }
   // The free tier allows about 15 calls a minute: space the sample's calls out.
-  if (mode === 'cloud') return { model: paced(inCloud, 4_200) };
+  if (mode === 'cloud') return { model: paced(inCloud, 1_200) };
   if (import.meta.env.DEV && location.search.includes('record')) {
     const r = recording(onDevice);
     // Dev only: the private evaluation folder keeps the run (EVAL_DIR), to be copied into sample-run.json.
@@ -135,7 +135,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
                 </p>
                 {struck > 0 ? (
                   <p className="money-note">
-                    <s>{pounds(struck)}</s> of it is for marks an earlier record already has
+                    <b>{pounds(struck)}</b> of it is for marks an earlier record already has
                   </p>
                 ) : null}
               </>
@@ -149,7 +149,10 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
                   <Sticker kind="already" small /> <b>{t.already}</b> already recorded
                 </li>
                 <li>
-                  <Sticker kind="worse" small /> <b>{t.worse + t.look}</b> smaller before or to look at
+                  <Sticker kind="worse" small /> <b>{t.worse}</b> recorded smaller
+                </li>
+                <li>
+                  <Sticker kind="look" small /> <b>{t.look}</b> to look at
                 </li>
               </ul>
             ) : null}

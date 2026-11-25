@@ -1,10 +1,20 @@
 rules_version = '2';
 // A shared review is readable by anyone holding its 12-character code, and nothing can be listed.
 // After it is created, the lines never change: parties can only add their stances, signatures, the iPhone's second
-// opinions and ledger entries. A signature, once given, cannot be removed, and a review both parties signed is closed.
+// opinions and ledger entries. A signature, once given, cannot be removed or changed, every new signature carries its
+// public key and signature so anyone can check it (src/core/statement.ts), and a review both parties signed is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /reviews/{code} {
+      // A party's signature is either unchanged, or new and complete: when, which device, the key and the signature.
+      function signatureKept(p) {
+        return (p in resource.data.signatures)
+          ? request.resource.data.signatures[p] == resource.data.signatures[p]
+          : !(p in request.resource.data.signatures)
+            || (request.resource.data.signatures[p].keys().hasAll(['at', 'device', 'publicKey', 'sig', 'digest'])
+                && request.resource.data.signatures[p].publicKey is string
+                && request.resource.data.signatures[p].sig is string);
+      }
       allow get: if code.size() == 12;
       allow list, delete: if false;
       allow create: if code.size() == 12
@@ -18,6 +28,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stances', 'signatures', 'secondOpinions', 'ledger'])
         && request.resource.data.signatures.keys().hasAll(resource.data.signatures.keys())
         && request.resource.data.signatures.keys().hasOnly(['tenant', 'landlord'])
+        && signatureKept('tenant') && signatureKept('landlord')
         && request.resource.data.ledger.size() >= resource.data.ledger.size()
         && request.resource.data.ledger.size() <= 2000;
     }

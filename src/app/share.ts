@@ -3,6 +3,8 @@
 import { arrayUnion, doc, getFirestore, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { app } from './firebase-app';
 import { newCode, type Party, type SharedCheck, type SharedReview, type Stance } from '../core/shared';
+import { signStatement, statementText } from '../core/statement';
+import { deviceKeys } from './keystore';
 
 const db = getFirestore(app);
 const ref = (code: string) => doc(db, 'reviews', code);
@@ -20,8 +22,22 @@ export function watch(code: string, onDoc: (r: SharedReview | null) => void, onE
 
 export const setStance = (code: string, key: string, party: Party, stance: Stance) => updateDoc(ref(code), { [`stances.${key}.${party}`]: stance });
 
-export const sign = (code: string, party: Party) => updateDoc(ref(code), { [`signatures.${party}`]: { at: new Date().toISOString(), device: 'chrome' } });
+/**
+ * Signs this party's view of the review with this browser's own key: the exact lines, the proposed amounts and this
+ * party's agree or dispute on each, as the statement text in core/statement.ts. Anyone can check it later.
+ */
+export async function sign(code: string, party: Party, review: SharedReview) {
+  const at = new Date().toISOString();
+  const signed = await signStatement(await deviceKeys(), statementText(review, code, party, at));
+  await updateDoc(ref(code), { [`signatures.${party}`]: { at, device: 'chrome', ...signed, keyStore: 'browser' } });
+}
+
+/** This browser's key, as stored on a signature, so a party can read out its fingerprint before signing. */
+export async function myPublicKey(): Promise<string> {
+  const { b64url } = await import('../core/statement');
+  return b64url(await crypto.subtle.exportKey('raw', (await deviceKeys()).publicKey));
+}
 
 export const addChecks = (code: string, checks: SharedCheck[]) => updateDoc(ref(code), { ledger: arrayUnion(...JSON.parse(JSON.stringify(checks))) });
 
-export const linkFor = (code: string) => `${location.origin}/r/${code}`;
+export const linkFor = (code: string, page: 'r' | 'verify' | 'pack' = 'r') => `${location.origin}/${page}/${code}`;

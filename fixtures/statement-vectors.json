@@ -1,0 +1,120 @@
+{
+  "note": "Made by the web app (src/core/statement.ts) with throwaway test keys; iphoneCases were signed by the iPhone app (ios/Handover/Core/Statement.swift). Each side builds the same text byte for byte and verifies the other side's signatures.",
+  "code": "y3majqk4t6hv",
+  "review": {
+    "v": 1,
+    "createdAt": "2026-11-26T09:00:00.000Z",
+    "sharedBy": "landlord",
+    "checkOutDate": "2026-11-20",
+    "checkedAgainst": [
+      "the 2024 report"
+    ],
+    "lines": [
+      {
+        "key": "2_1-0",
+        "room": "Front Door and Entrance Hall",
+        "item": "Walls",
+        "mark": "scuff",
+        "words": "scuffing to wall by socket",
+        "earlier": [],
+        "state": {
+          "kind": "already",
+          "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+          "quote": "Rub marks to paintwork beside power point.",
+          "by": "on_device"
+        },
+        "amount": 45
+      },
+      {
+        "key": "7_1-0",
+        "room": "Bedroom One (Front)",
+        "item": "Ceiling",
+        "mark": "crack",
+        "words": "Crack to ceiling\tat corner above window",
+        "earlier": [],
+        "state": {
+          "kind": "worse",
+          "source": "s",
+          "quote": "Hairline crack to ceiling at corner above window",
+          "by": "on_device",
+          "why": "w"
+        },
+        "amount": 90.5
+      },
+      {
+        "key": "3_1-0",
+        "room": "Stairs and Landing",
+        "item": "Walls",
+        "mark": "chip",
+        "words": "Chip to plaster",
+        "earlier": [],
+        "state": {
+          "kind": "new",
+          "reason": "r",
+          "by": "code"
+        }
+      },
+      {
+        "key": "4_1-0",
+        "room": "Kitchen",
+        "item": "Hob",
+        "mark": "stain",
+        "words": "  Stain   to hob\n",
+        "earlier": [],
+        "state": {
+          "kind": "look",
+          "reason": "an earlier record may cover it"
+        }
+      }
+    ],
+    "stances": {
+      "2_1-0": {
+        "tenant": "agree",
+        "landlord": "agree"
+      },
+      "7_1-0": {
+        "tenant": "dispute",
+        "landlord": "agree"
+      },
+      "3_1-0": {
+        "landlord": "agree"
+      }
+    },
+    "secondOpinions": {},
+    "signatures": {},
+    "ledger": [],
+    "shared": {
+      "chars": 1200,
+      "by": "landlord",
+      "at": "2026-11-26T09:00:00.000Z"
+    }
+  },
+  "cases": [
+    {
+      "party": "tenant",
+      "signedAt": "2026-11-26T10:00:00.000Z",
+      "text": "handover-statement-v1\nreview y3majqk4t6hv\nparty tenant\nsigned 2026-11-26T10:00:00.000Z\n2_1-0\tFront Door and Entrance Hall\tWalls\tscuffing to wall by socket\talready\tRub marks to paintwork beside power point.\t45\tagree\n7_1-0\tBedroom One (Front)\tCeiling\tCrack to ceiling at corner above window\tworse\tHairline crack to ceiling at corner above window\t90.5\tdispute\n3_1-0\tStairs and Landing\tWalls\tChip to plaster\tnew\t\t\t\n4_1-0\tKitchen\tHob\tStain   to hob\tlook\t\t\t\n",
+      "publicKey": "BMMn4dJSPKcdwBxzup4cfF5dTpFfeiylcO9cv1p9RYZUEHhyZ9ot8uoQzOUUureaxG_ImvdqnQFNHt1mYR1zDMs",
+      "sig": "oKnVu-wCrjZvo9Qm74dmHXwTzD5A5GiwAN3fa0kjaThOEIFpv9C7PMXPPri-ihInPz-ksl0bpLSkl-qORN8efQ",
+      "digest": "b1a82c0c2e2260bcdbf21101a70415091d811432e18b0ebe896de7230fd4dbf6"
+    },
+    {
+      "party": "landlord",
+      "signedAt": "2026-11-26T10:05:30.125Z",
+      "text": "handover-statement-v1\nreview y3majqk4t6hv\nparty landlord\nsigned 2026-11-26T10:05:30.125Z\n2_1-0\tFront Door and Entrance Hall\tWalls\tscuffing to wall by socket\talready\tRub marks to paintwork beside power point.\t45\tagree\n7_1-0\tBedroom One (Front)\tCeiling\tCrack to ceiling at corner above window\tworse\tHairline crack to ceiling at corner above window\t90.5\tagree\n3_1-0\tStairs and Landing\tWalls\tChip to plaster\tnew\t\t\tagree\n4_1-0\tKitchen\tHob\tStain   to hob\tlook\t\t\t\n",
+      "publicKey": "BDEazgPX9-GyB24Q_8-e1gKhoinVtBoFk3AaGhBWeTCv3QRyHtmBomYT_3PlvA7S0x4yggQk3wbCTqR20nqaeSs",
+      "sig": "R8aOmqJL8YR4VjDasiQlWHk5dv2MptWiaLAW2DsJPIkaXlYg1qo-yrclLR1M7EH1M6h2BNmPxiuoSuJU0rFwQg",
+      "digest": "af9a52e8e9c6b1ffa313031226e5f12e31910ba97da7a48985738440a43cde0c"
+    }
+  ],
+  "iphoneCases": [
+    {
+      "party": "tenant",
+      "signedAt": "2026-11-26T11:00:00.000Z",
+      "text": "handover-statement-v1\nreview y3majqk4t6hv\nparty tenant\nsigned 2026-11-26T11:00:00.000Z\n2_1-0\tFront Door and Entrance Hall\tWalls\tscuffing to wall by socket\talready\tRub marks to paintwork beside power point.\t45\tagree\n7_1-0\tBedroom One (Front)\tCeiling\tCrack to ceiling at corner above window\tworse\tHairline crack to ceiling at corner above window\t90.5\tdispute\n3_1-0\tStairs and Landing\tWalls\tChip to plaster\tnew\t\t\t\n4_1-0\tKitchen\tHob\tStain   to hob\tlook\t\t\t\n",
+      "publicKey": "BMs448mOOt1T6nx8T5Ho0vZBwHV-kh8aBEfwB0QACjqeB4JcElNr0M_0m7UBzmfOYIII_ThvjdOmnwCBUfEwBhw",
+      "sig": "uXVGafI8xYzlkjIfMBAV0NKatg0wManXKlTUKHsIhXjDUJHCRZIlhfyxFaIYHFgijAFmrMU-b9SpxCzrNhMHCQ",
+      "digest": "31e4fe98fcaed5106854615dc7d94f60fa1bbf6a1e97a8e56daafedf4ad4c29f"
+    }
+  ]
+}

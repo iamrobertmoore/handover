@@ -87,7 +87,8 @@ struct ReviewView: View {
         let m = r.money
         let new = r.lines.filter { if case .new = $0.state { true } else { false } }.count
         let already = r.lines.filter { if case .already = $0.state { true } else { false } }.count
-        let other = r.lines.count - new - already
+        let worse = r.lines.filter { if case .worse = $0.state { true } else { false } }.count
+        let look = r.lines.filter { if case .look = $0.state { true } else { false } }.count
         return VStack(alignment: .leading, spacing: 20) {
             if m.proposed > 0 {
                 VStack(alignment: .leading, spacing: 8) {
@@ -100,7 +101,7 @@ struct ReviewView: View {
                     }
                     .font(.system(size: 19, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.ink)
                     if m.alreadyRecorded > 0 {
-                        Text("\(Text(Format.pounds(m.alreadyRecorded)).fontWeight(.semibold).strikethrough(true, color: Theme.green.opacity(0.6))) of it is for marks an earlier record already has")
+                        Text("\(Text(Format.pounds(m.alreadyRecorded)).fontWeight(.semibold)) of it is for marks an earlier record already has")
                             .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.ink2)
                     }
                 }
@@ -110,7 +111,8 @@ struct ReviewView: View {
             VStack(alignment: .leading, spacing: 12) {
                 count(.new, new, "still charged")
                 count(.already, already, "already recorded")
-                count(.worse, other, "smaller before or to look at")
+                count(.worse, worse, "recorded smaller")
+                count(.look, look, "to look at")
             }
         }
         .padding(20)
@@ -150,7 +152,7 @@ private struct DevicePanel: View {
         VStack(alignment: .leading, spacing: 12) {
             switch store.deviceStatus {
             case .ready:
-                Text("Your iPhone can double-check every mark. Nothing leaves your phone.")
+                Text("Your iPhone can double-check every mark itself. The double-check never leaves your phone.")
                     .font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
             case let .unavailable(why):
                 Text(Self.plain(why)).font(.footnote).foregroundStyle(Theme.ink2)
@@ -229,14 +231,25 @@ private struct SignaturesView: View {
             if disputed > 0 { Text("\(disputed) line\(disputed == 1 ? "" : "s") disputed.").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.redInk) }
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Party.allCases) { p in
-                    HStack(spacing: 8) {
-                        Image(systemName: review.signature(p) == nil ? "circle" : "checkmark.circle.fill")
-                            .foregroundStyle(review.signature(p) == nil ? Theme.ink3 : Theme.green)
-                            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-                            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: review.signature(p) == nil)
-                        Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "the web"), \(Format.time($0.at))" } ?? "not signed")")
-                            .font(.footnote).foregroundStyle(Theme.ink2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 8) {
+                            Image(systemName: review.signature(p) == nil ? "circle" : "checkmark.circle.fill")
+                                .foregroundStyle(review.signature(p) == nil ? Theme.ink3 : Theme.green)
+                                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                                .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: review.signature(p) == nil)
+                            Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "the web"), \(Format.time($0.at))" } ?? "not signed")")
+                                .font(.footnote).foregroundStyle(Theme.ink2)
+                        }
+                        if review.signature(p) != nil { check(p).padding(.leading, 28) }
                     }
+                }
+                if signed > 0 {
+                    Link(destination: URL(string: "https://gethandover.vercel.app/verify/\(store.code)")!) {
+                        Text("Check it on the web").font(.footnote.weight(.semibold)).underline().foregroundStyle(Theme.ink)
+                            .frame(minHeight: Theme.hit, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("verifyOnWeb")
                 }
             }
             if mine == nil {
@@ -271,6 +284,22 @@ private struct SignaturesView: View {
             }
         }
         .sensoryFeedback(.success, trigger: signed) { old, new in new > old }
+    }
+
+    /// Whether a party's signature still matches the review as it stands, checked here on the phone.
+    private func check(_ p: Party) -> some View {
+        let verdict = Statement.verify(review, code: store.code, party: p, signature: review.signature(p))
+        return Group {
+            switch verdict {
+            case let .ok(fingerprint, _):
+                Text("Signature checked \u{00B7} key \(fingerprint)").foregroundStyle(Theme.greenInk)
+            case let .failed(reason):
+                Text(reason.prefix(1).uppercased() + reason.dropFirst() + ".").foregroundStyle(Theme.ink2)
+            }
+        }
+        .font(.footnote)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("signatureCheck-\(p.rawValue)")
     }
 }
 

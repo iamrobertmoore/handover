@@ -44,8 +44,19 @@ final class ReviewStore {
         write([FieldPath(["stances", line.key, party.rawValue]): stance.rawValue])
     }
 
+    /// Signs the review as it stands: this party's statement (Statement.swift) with this iPhone's own key. The time in
+    /// the statement is the same string stored as `at`, so anyone can rebuild the text and check it.
     func sign() {
-        write([FieldPath(["signatures", party.rawValue]): ["at": Clock.iso(), "device": "iphone"]])
+        guard let review else { return }
+        let at = Clock.iso()
+        do {
+            let key = try DeviceKey.current()
+            let s = try Statement.sign(Statement.text(review, code: code, party: party, signedAt: at), with: key)
+            write([FieldPath(["signatures", party.rawValue]): ["at": at, "device": "iphone", "publicKey": s.publicKey, "sig": s.sig,
+                                                                "digest": s.digest, "keyStore": key.keyStore]])
+        } catch {
+            self.error = "This iPhone could not sign the review. Try again."
+        }
     }
 
     func check(_ line: SharedLine) async {

@@ -45,6 +45,13 @@ nonisolated struct SecondOpinion: Equatable, Sendable {
 nonisolated struct Signature: Equatable, Sendable {
     var at: String
     var device: String
+    /// The signed statement (Statement.swift), all base64url without padding: the raw uncompressed public key, the
+    /// raw r||s signature, and the SHA-256 of the text in hex. Absent on signatures made before statements existed.
+    var publicKey: String? = nil
+    var sig: String? = nil
+    var digest: String? = nil
+    /// Where the key lives: "browser", "secure-enclave" or "keychain".
+    var keyStore: String? = nil
 }
 
 nonisolated struct LedgerEntry: Equatable, Sendable {
@@ -198,7 +205,8 @@ nonisolated extension SecondOpinion {
 nonisolated extension Signature {
     init?(data d: [String: Any]) {
         guard let at = d["at"] as? String else { return nil }
-        self.init(at: at, device: d["device"] as? String ?? "chrome")
+        self.init(at: at, device: d["device"] as? String ?? "chrome", publicKey: d["publicKey"] as? String, sig: d["sig"] as? String,
+                  digest: d["digest"] as? String, keyStore: d["keyStore"] as? String)
     }
 }
 

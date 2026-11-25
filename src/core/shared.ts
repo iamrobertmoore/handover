@@ -3,6 +3,7 @@
 // sees what will be sent: the clerk's words for each line, the earlier records it was checked against, and the
 // outcome. No photos, no PDF, no names or address. The iPhone app reads the same document (see ios/README.md).
 import type { Check, ClaimLine, LineState } from './review';
+import type { SignedStatement } from './statement';
 
 export type Party = 'tenant' | 'landlord';
 export type Stance = 'agree' | 'dispute';
@@ -46,7 +47,7 @@ export interface SharedReview {
   lines: SharedLine[];
   stances: Record<string, Partial<Record<Party, Stance>>>;
   secondOpinions: Record<string, SecondOpinion>;
-  signatures: Partial<Record<Party, { at: string; device: Device }>>;
+  signatures: Partial<Record<Party, SignedStatement>>;
   ledger: SharedCheck[];
   /** The one upload that made this document: how many characters of report text, and who agreed to send them. */
   shared: { chars: number; by: Party; at: string };

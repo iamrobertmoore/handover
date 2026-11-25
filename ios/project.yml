@@ -58,6 +58,9 @@ targets:
     platform: iOS
     sources:
       - path: HandoverTests
+      # The web app's signed-statement vectors, read in place so the two apps test against one file.
+      - path: ../fixtures/statement-vectors.json
+        buildPhase: resources
     dependencies:
       - target: Handover
     settings:
