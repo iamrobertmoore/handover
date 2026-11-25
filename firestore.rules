@@ -1,0 +1,25 @@
+rules_version = '2';
+// A shared review is readable by anyone holding its 12-character code, and nothing can be listed.
+// After it is created, the lines never change: parties can only add their stances, signatures, the iPhone's second
+// opinions and ledger entries. A signature, once given, cannot be removed, and a review both parties signed is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /reviews/{code} {
+      allow get: if code.size() == 12;
+      allow list, delete: if false;
+      allow create: if code.size() == 12
+        && request.resource.data.v == 1
+        && request.resource.data.lines is list
+        && request.resource.data.lines.size() <= 400
+        && request.resource.data.signatures.size() == 0
+        && request.resource.data.keys().hasOnly(['v', 'createdAt', 'sharedBy', 'checkOutDate', 'checkedAgainst', 'lines',
+             'stances', 'secondOpinions', 'signatures', 'ledger', 'shared']);
+      allow update: if !(('tenant' in resource.data.signatures) && ('landlord' in resource.data.signatures))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stances', 'signatures', 'secondOpinions', 'ledger'])
+        && request.resource.data.signatures.keys().hasAll(resource.data.signatures.keys())
+        && request.resource.data.signatures.keys().hasOnly(['tenant', 'landlord'])
+        && request.resource.data.ledger.size() >= resource.data.ledger.size()
+        && request.resource.data.ledger.size() <= 2000;
+    }
+  }
+}

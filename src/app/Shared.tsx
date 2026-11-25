@@ -1,0 +1,182 @@
+import { useEffect, useMemo, useState } from 'react';
+import { bothSigned, canSign, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { formatDate } from './load';
+
+type Store = typeof import('./share');
+
+/** A review both parties can open: by link in a browser, or by code in the iPhone app. Lives in Firestore. */
+export function Shared({ code, party }: { code: string; party: Party }) {
+  const [store, setStore] = useState<Store | null>(null);
+  const [review, setReview] = useState<SharedReview | null | undefined>(undefined);
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let stop = () => {};
+    import('./share').then((s) => {
+      setStore(s);
+      stop = s.watch(code, setReview, (e) => setError(e.message));
+    });
+    return () => stop();
+  }, [code]);
+
+  const rooms = useMemo(() => {
+    const m = new Map<string, SharedLine[]>();
+    for (const l of review?.lines ?? []) m.set(l.room, [...(m.get(l.room) ?? []), l]);
+    return [...m.entries()];
+  }, [review]);
+
+  if (error) return <p className="error">Could not open this review: {error}</p>;
+  if (review === undefined) return <p className="status"><span className="pulse" /> Opening the shared review…</p>;
+  if (review === null) return <p className="error">No review has the code {code}. Check the link.</p>;
+
+  const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
+  const stands = review.lines.filter((l) => l.state.kind !== 'already').length;
+  const disputed = review.lines.filter((l) => Object.values(review.stances[l.key] ?? {}).includes('dispute')).length;
+  const closed = bothSigned(review);
+  const link = store?.linkFor(code) ?? '';
+  const act = (f: () => Promise<void>) => f().catch((e: Error) => setError(e.message));
+
+  return (
+    <div className="review shared">
+      <header className="review-head">
+        <div>
+          <p className="eyebrow">Shared review · check-out of {formatDate(review.checkOutDate)}</p>
+          <h1>
+            <span className="num">{stands}</span> of {review.lines.length} new marks still to discuss
+          </h1>
+          <p className="sub">
+            Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
+            photos.
+          </p>
+        </div>
+        <div className="sharebox">
+          <p className="eyebrow">Code for the iPhone app</p>
+          <p className="code">{code}</p>
+          <button
+            className="link"
+            onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}
+          >
+            {copied ? 'Link copied' : 'Copy link for the other party'}
+          </button>
+        </div>
+      </header>
+
+      <Signatures review={review} party={party} other={other} disputed={disputed} onSign={() => store && act(() => store.sign(code, party))} />
+
+      {rooms.map(([room, ls]) => (
+        <section key={room} className="room">
+          <h2>{room}</h2>
+          <ul>
+            {ls.map((l) => (
+              <SharedLineRow key={l.key} line={l} review={review} party={party} other={other} closed={closed}
+                onTake={(s) => store && act(() => store.setStance(code, l.key, party, s))} />
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <details className="ledger">
+        <summary>
+          Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} model calls on a device ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
+          {review.ledger.filter((c) => c.where === 'cloud').length} in the cloud · shared once: {review.shared.chars} characters by the {review.shared.by}
+        </summary>
+        <table>
+          <thead>
+            <tr><th>Device</th><th>Where</th><th>Step</th><th>Answer</th><th>Time</th><th>Sent</th></tr>
+          </thead>
+          <tbody>
+            {review.ledger.map((c, i) => (
+              <tr key={i} className={c.where}>
+                <td>{c.device === 'iphone' ? 'iPhone' : 'Chrome'}</td>
+                <td>{c.where === 'cloud' ? `cloud, consent: ${c.consentBy}` : 'on the device'}</td>
+                <td>{c.step}</td>
+                <td>{c.outcome}</td>
+                <td>{(c.ms / 1000).toFixed(1)} s</td>
+                <td>{c.sent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  );
+}
+
+function Signatures({ review, party, other, disputed, onSign }: { review: SharedReview; party: Party; other: Party; disputed: number; onSign: () => void }) {
+  const mine = review.signatures[party];
+  const theirs = review.signatures[other];
+  const ready = canSign(review, party);
+  return (
+    <section className={`sign ${bothSigned(review) ? 'closed' : ''}`}>
+      <div>
+        <p className="verdict">{bothSigned(review) ? 'Signed by both parties' : 'Sign when every line has your view'}</p>
+        <p className="source">
+          {disputed ? `${disputed} line${disputed === 1 ? '' : 's'} disputed. ` : ''}
+          {(['tenant', 'landlord'] as const).map((p) => {
+            const s = review.signatures[p];
+            return (
+              <span key={p} className="sig">
+                {p}: {s ? `signed on ${s.device === 'iphone' ? 'iPhone' : 'Chrome'}, ${new Date(s.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'not signed'}
+              </span>
+            );
+          })}
+        </p>
+      </div>
+      {mine ? null : (
+        <button className="primary" disabled={!ready} onClick={onSign}>
+          Sign as {party}
+        </button>
+      )}
+      {!mine && !ready ? <small>Agree or dispute every line first.</small> : null}
+      {mine && !theirs ? <small>Waiting for the {other} to sign.</small> : null}
+    </section>
+  );
+}
+
+function SharedLineRow({ line, review, party, other, closed, onTake }: { line: SharedLine; review: SharedReview; party: Party; other: Party; closed: boolean; onTake: (s: 'agree' | 'dispute') => void }) {
+  const s = line.state;
+  const mine = review.stances[line.key]?.[party];
+  const theirs = review.stances[line.key]?.[other];
+  const second = review.secondOpinions[line.key];
+  return (
+    <li className={`line ${s.kind}`}>
+      <div className="claim">
+        <div className="meta">
+          {line.mark ? <span className="mark">{line.mark}</span> : null}
+          <span className="item">{line.item}</span>
+        </div>
+        <p className="words"><span className="what">{line.words}</span></p>
+      </div>
+      <div className="evidence">
+        {s.kind === 'already' ? (
+          <>
+            <p className="verdict">Already recorded</p>
+            <blockquote>“{s.quote}”</blockquote>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Chrome, Gemini Nano on the device'}</span></p>
+          </>
+        ) : s.kind === 'new' ? (
+          <p className="verdict">Not in any earlier record</p>
+        ) : (
+          <p className="verdict">Needs a person to look</p>
+        )}
+        {second ? (
+          <p className="second">
+            <span className="by on_device">iPhone, on the device:</span> {second.verdict}
+            {second.quote ? <> · “{second.quote}”</> : null}
+          </p>
+        ) : null}
+      </div>
+      <div className="stance">
+        <div className="seg" role="group" aria-label={`Your view as ${party}`}>
+          {(['agree', 'dispute'] as const).map((k) => (
+            <button key={k} aria-pressed={mine === k} disabled={closed || Boolean(review.signatures[party])} onClick={() => onTake(k)}>
+              {k === 'agree' ? 'Agree' : 'Dispute'}
+            </button>
+          ))}
+        </div>
+        <small>{theirs ? `${other} ${theirs === 'agree' ? 'agrees' : 'disputes'}` : `waiting for ${other}`}</small>
+      </div>
+    </li>
+  );
+}

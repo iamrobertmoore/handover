@@ -141,3 +141,17 @@ blockquote { margin: 0 0 4px; font-size: 15px; border-left: 2px solid var(--penc
 .ledger { overflow-x: auto; }
 
 .foot { margin-top: 48px; font-size: 13px; color: var(--pencil); }
+
+/* Shared review and signing */
+.sharebox { text-align: right; }
+@media (max-width: 760px) { .sharebox { text-align: left; } }
+.code { font: 600 22px var(--mono); letter-spacing: 0.08em; margin: 0 0 4px; }
+.sign { display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; align-items: center; margin: 18px 0; padding: 14px 16px;
+  border: 1px solid var(--rule); border-radius: 14px; background: var(--card); }
+@media (max-width: 640px) { .sign { grid-template-columns: 1fr; } }
+.sign small { grid-column: 1 / -1; font: 12px var(--mono); color: var(--pencil); }
+.sign.closed { border-color: var(--device); box-shadow: inset 3px 0 0 var(--device); }
+.sign.closed .verdict { color: var(--device); }
+.sig { text-transform: capitalize; }
+.second { margin: 8px 0 0; font-size: 13px; color: var(--soft); }
+.seg button:disabled { opacity: 0.6; }

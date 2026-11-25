@@ -43,5 +43,8 @@ function evalData(): Plugin {
 
 export default defineConfig({
   plugins: [react(), evalData()],
+  // The iPhone app's build folder holds thousands of package files: keep the web dev server out of it.
+  server: { watch: { ignored: ['**/ios/**'] } },
+  optimizeDeps: { entries: ['index.html', 'eval.html'], include: ['firebase/firestore'] },
   test: { globals: true, environment: 'node', include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.mjs'] },
 });

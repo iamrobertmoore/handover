@@ -10,7 +10,7 @@ export type Where = 'on_device' | 'cloud';
 /** One model call, as both parties see it in the ledger. */
 export interface Check {
   where: Where;
-  step: 'read note' | 'check earlier records';
+  step: 'read note' | 'check earlier records' | 'second opinion';
   ms: number;
   /** Characters of report text that left this device: 0 for every on-device call. */
   sent: number;

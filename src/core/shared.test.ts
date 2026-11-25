@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import type { ClaimLine } from './review';
+import { bothSigned, canSign, lineKey, newCode, sharedText, toShared } from './shared';
+
+const line = (over: Partial<ClaimLine> = {}): ClaimLine => ({
+  id: '7.1-0', roomRef: '7', room: 'Bedroom One (Front)', itemRef: '7.1', item: 'Ceiling', mark: 'crack', words: 'Crack to ceiling at corner above window.',
+  note: 'n', photos: [{ id: 'p', ref: '7.1', page: 0, bytes: new Uint8Array([1]) }],
+  earlier: [{ source: '2024 report, bedroom one, ceiling', text: 'Hairline crack to ceiling at corner above window.', photos: [] }],
+  state: { kind: 'already', source: '2024 report, bedroom one, ceiling', quote: 'Hairline crack to ceiling at corner above window', by: 'on_device' }, ...over,
+});
+
+describe('toShared', () => {
+  const doc = toShared([line(), line({ id: '2.1-1', state: { kind: 'checking' } })], { by: 'landlord', checkOutDate: '2026-09-18', checkedAgainst: ['the 2024 report'], stances: { '7.1-0': { landlord: 'agree' } }, checks: [], at: '2026-11-25T10:00:00Z' });
+  it('shares only settled lines, with Firestore-safe keys and no photos', () => {
+    expect(doc.lines).toHaveLength(1);
+    expect(doc.lines[0].key).toBe('7_1-0');
+    expect(JSON.stringify(doc)).not.toContain('photos');
+    expect(JSON.stringify(doc)).not.toContain('bytes');
+  });
+  it('carries stances already taken, keyed the same way', () => {
+    expect(doc.stances).toEqual({ '7_1-0': { landlord: 'agree' } });
+  });
+  it('records exactly how many characters it shares, and who agreed', () => {
+    expect(doc.shared).toEqual({ chars: sharedText(doc).length, by: 'landlord', at: '2026-11-25T10:00:00Z' });
+    expect(sharedText(doc)).toContain('found: "Hairline crack to ceiling at corner above window"');
+  });
+});
+
+describe('signing', () => {
+  const doc = toShared([line()], { by: 'tenant', checkOutDate: null, checkedAgainst: [], stances: {}, checks: [] });
+  it('lets a party sign only once every line has their view', () => {
+    expect(canSign(doc, 'tenant')).toBe(false);
+    expect(canSign({ ...doc, stances: { [lineKey('7.1-0')]: { tenant: 'dispute' } } }, 'tenant')).toBe(true);
+  });
+  it('closes when both have signed', () => {
+    expect(bothSigned({ ...doc, signatures: { tenant: { at: 'a', device: 'chrome' } } })).toBe(false);
+    expect(bothSigned({ ...doc, signatures: { tenant: { at: 'a', device: 'chrome' }, landlord: { at: 'b', device: 'iphone' } } })).toBe(true);
+  });
+});
+
+describe('newCode', () => {
+  it('makes 12 characters with no look-alike letters', () => {
+    const c = newCode();
+    expect(c).toMatch(/^[a-hjkmnp-z2-9]{12}$/);
+    expect(newCode(() => new Uint8Array(12).fill(0))).toBe('aaaaaaaaaaaa');
+  });
+});

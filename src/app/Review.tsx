@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ImportedReport, ReportPhoto } from '../import/types';
 import { claimText, tally, type Check, type ClaimLine } from '../core/review';
+import { sharedText, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, onDevice } from './firebase-app';
 import { formatDate, year } from './load';
 import { useReview, type Party, type Stance, type Stances } from './useReview';
@@ -10,11 +11,14 @@ interface Props {
   earlier: ImportedReport[];
   party: Party;
   onBack: () => void;
+  onShared: (code: string) => void;
 }
 
-export function Review({ target, earlier, party, onBack }: Props) {
+export function Review({ target, earlier, party, onBack, onShared }: Props) {
   const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, onDevice, inCloud, true);
   const [asking, setAsking] = useState<ClaimLine | null>(null);
+  const [sharing, setSharing] = useState<SharedReview | null>(null);
+  const checkedAgainst = [...earlier.map((r) => `the ${year(r)} report`), 'the check-in column'];
   const t = tally(lines);
   const rooms = useMemo(() => {
     const m = new Map<string, ClaimLine[]>();
@@ -57,7 +61,33 @@ export function Review({ target, earlier, party, onBack }: Props) {
       ))}
       {progress.phase === 'done' && !lines.length ? <p className="sub">The check-out lists nothing new.</p> : null}
 
+      {progress.phase === 'done' && lines.length && !t.checking ? (
+        <section className="sign">
+          <div>
+            <p className="verdict">Ready for the other party</p>
+            <p className="source">Share the lines so the {party === 'tenant' ? 'landlord' : 'tenant'} can check them on their own device, agree or dispute each one, and sign.</p>
+          </div>
+          <button
+            className="primary"
+            onClick={() => setSharing(toShared(lines, { by: party, checkOutDate: target.checkOutDate, checkedAgainst, stances, checks }))}
+          >
+            Share with the other party
+          </button>
+        </section>
+      ) : null}
+
       <Ledger checks={checks} />
+      {sharing ? (
+        <ShareConsent
+          review={sharing}
+          party={party}
+          onCancel={() => setSharing(null)}
+          onShared={(code) => {
+            setSharing(null);
+            onShared(code);
+          }}
+        />
+      ) : null}
       {asking ? (
         <Consent
           line={asking}
@@ -218,6 +248,46 @@ function Consent({ line, party, onCancel, onSend }: { line: ClaimLine; party: Pa
         <button onClick={onCancel}>Keep it on this device</button>
         <button className="primary" onClick={onSend}>
           Send these words
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function ShareConsent({ review, party, onCancel, onShared }: { review: SharedReview; party: Party; onCancel: () => void; onShared: (code: string) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  const text = sharedText(review);
+  async function send() {
+    setBusy(true);
+    try {
+      const { publish } = await import('./share');
+      onShared(await publish(review));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  }
+  return (
+    <dialog ref={ref} className="consent" onCancel={onCancel}>
+      <h3>Share this review?</h3>
+      <p>
+        To let the other party review and sign on their own phone or computer, exactly the text below is stored in Firebase under a private link: each
+        line, the earlier records it was checked against, and what was found. No photos, no PDF, no names or address.
+      </p>
+      <pre>{text}</pre>
+      <p className="small">
+        {text.length} characters · {review.lines.length} lines · recorded as shared by the {party}
+      </p>
+      {error ? <p className="error">{error}</p> : null}
+      <div className="row">
+        <button onClick={onCancel}>Keep it on this device</button>
+        <button className="primary" disabled={busy} onClick={send}>
+          {busy ? 'Sharing…' : 'Share these lines'}
         </button>
       </div>
     </dialog>

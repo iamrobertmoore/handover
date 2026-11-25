@@ -3,13 +3,28 @@ import type { DeviceStatus } from '../ai/firebase';
 import { app, prepareTextDevice, textDeviceStatus } from './firebase-app';
 import { arrange, describe, formatDate, year, type Loaded } from './load';
 import { Review } from './Review';
+import { Shared } from './Shared';
 import { loadSample } from './sample';
 import type { Party } from './useReview';
 
-type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[] };
+type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[] } | { at: 'shared'; code: string };
+
+const codeInPath = () => location.pathname.match(/^\/r\/([a-z0-9]{12})\/?$/)?.[1] ?? null;
 
 export function App() {
-  const [stage, setStage] = useState<Stage>({ at: 'start' });
+  const [stage, setStage] = useState<Stage>(() => {
+    const code = codeInPath();
+    return code ? { at: 'shared', code } : { at: 'start' };
+  });
+
+  useEffect(() => {
+    const back = () => {
+      const code = codeInPath();
+      setStage(code ? { at: 'shared', code } : { at: 'start' });
+    };
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, []);
   const [party, setParty] = useState<Party>('tenant');
   const [device, setDevice] = useState<DeviceStatus | 'checking' | 'preparing'>('checking');
   const [progress, setProgress] = useState(0);
@@ -42,8 +57,19 @@ export function App() {
       </nav>
       {stage.at === 'start' ? (
         <Start device={device} progress={progress} onBegin={begin} />
+      ) : stage.at === 'review' ? (
+        <Review
+          target={stage.target.report}
+          earlier={stage.earlier.map((l) => l.report)}
+          party={party}
+          onBack={() => setStage({ at: 'start' })}
+          onShared={(code) => {
+            history.pushState(null, '', `/r/${code}`);
+            setStage({ at: 'shared', code });
+          }}
+        />
       ) : (
-        <Review target={stage.target.report} earlier={stage.earlier.map((l) => l.report)} party={party} onBack={() => setStage({ at: 'start' })} />
+        <Shared code={stage.code} party={party} />
       )}
       <footer className="foot">
         Open source under the Apache 2.0 licence. Built with Firebase AI Logic: Gemini Nano on this device, Gemini in the cloud only with consent.

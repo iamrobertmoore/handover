@@ -1,0 +1,99 @@
+// The shared review: what one party sends so the other can review, dispute and sign on another device.
+// Stored in Firestore as reviews/{code}. Only text leaves the device that made the review, and only after the party
+// sees what will be sent: the clerk's words for each line, the earlier records it was checked against, and the
+// outcome. No photos, no PDF, no names or address. The iPhone app reads the same document (see ios/README.md).
+import type { Check, ClaimLine, LineState } from './review';
+
+export type Party = 'tenant' | 'landlord';
+export type Stance = 'agree' | 'dispute';
+export type Device = 'chrome' | 'iphone';
+
+export interface SharedLine {
+  /** Firestore-safe key: the line id with dots replaced, since dots split field paths. */
+  key: string;
+  room: string;
+  item: string;
+  mark: string | null;
+  words: string;
+  earlier: { source: string; text: string }[];
+  state: Exclude<LineState, { kind: 'checking' }>;
+}
+
+/** A second reading of a line by another device's own on-device model (the iPhone's). */
+export interface SecondOpinion {
+  device: Device;
+  verdict: 'already recorded' | 'not recorded' | 'unclear' | 'invalid';
+  source?: string;
+  quote?: string;
+  reason?: string;
+  ms: number;
+  at: string;
+}
+
+export interface SharedCheck extends Check {
+  device: Device;
+}
+
+export interface SharedReview {
+  v: 1;
+  createdAt: string;
+  sharedBy: Party;
+  checkOutDate: string | null;
+  /** Plain words for what each line was checked against, e.g. ["the 2024 report", "the check-in column"]. */
+  checkedAgainst: string[];
+  lines: SharedLine[];
+  stances: Record<string, Partial<Record<Party, Stance>>>;
+  secondOpinions: Record<string, SecondOpinion>;
+  signatures: Partial<Record<Party, { at: string; device: Device }>>;
+  ledger: SharedCheck[];
+  /** The one upload that made this document: how many characters of report text, and who agreed to send them. */
+  shared: { chars: number; by: Party; at: string };
+}
+
+export const lineKey = (id: string) => id.replace(/[.\s/]/g, '_');
+
+/** Builds the document a party shares. Lines still being checked are not shareable yet. */
+export function toShared(
+  lines: ClaimLine[],
+  opts: { by: Party; checkOutDate: string | null; checkedAgainst: string[]; stances: Record<string, Partial<Record<Party, Stance>>>; checks: Check[]; at?: string },
+): SharedReview {
+  const at = opts.at ?? new Date().toISOString();
+  const shared = lines
+    .filter((l): l is ClaimLine & { state: SharedLine['state'] } => l.state.kind !== 'checking')
+    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state }));
+  const stances: SharedReview['stances'] = {};
+  for (const [id, s] of Object.entries(opts.stances)) stances[lineKey(id)] = s;
+  const doc: SharedReview = {
+    v: 1,
+    createdAt: at,
+    sharedBy: opts.by,
+    checkOutDate: opts.checkOutDate,
+    checkedAgainst: opts.checkedAgainst,
+    lines: shared,
+    stances,
+    secondOpinions: {},
+    signatures: {},
+    ledger: opts.checks.map((c) => ({ ...c, device: 'chrome' as const })),
+    shared: { chars: 0, by: opts.by, at },
+  };
+  doc.shared.chars = sharedText(doc).length;
+  return doc;
+}
+
+/** Exactly the report text that leaves this device when a review is shared: what the consent dialog shows. */
+export function sharedText(doc: Pick<SharedReview, 'lines'>): string {
+  return doc.lines
+    .map((l) => [`${l.room}, ${l.item}: ${l.words}`, ...l.earlier.map((r) => `  ${r.source}: ${r.text}`), l.state.kind === 'already' ? `  found: "${l.state.quote}" (${l.state.source})` : ''].filter(Boolean).join('\n'))
+    .join('\n');
+}
+
+/** A party may sign once they have taken a view on every line. */
+export const canSign = (doc: SharedReview, party: Party) => doc.lines.length > 0 && doc.lines.every((l) => doc.stances[l.key]?.[party]);
+
+export const bothSigned = (doc: SharedReview) => Boolean(doc.signatures.tenant && doc.signatures.landlord);
+
+/** An unguessable code for the review link: 12 characters from a 31-letter alphabet with no look-alikes. */
+export function newCode(random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return [...random(12)].map((b) => abc[b % abc.length]).join('');
+}

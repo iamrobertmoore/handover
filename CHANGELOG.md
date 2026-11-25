@@ -25,3 +25,10 @@
   A line is struck only with a quote, so this cannot strike anything.
 - A note the device cannot read is tried twice, then kept as a line for a person; it never disappears.
 - The check-in column is labelled with the year the tenancy began.
+- Live at https://gethandover.vercel.app (Vercel), with App Check on cloud calls through reCAPTCHA Enterprise.
+- Sharing and signing: once every line is settled, a party can share the review. A consent dialog shows exactly the
+  text that will be stored (each line, the earlier records it was checked against, what was found; no photos, no PDF)
+  and its length. The other party opens it by link, or by code in the iPhone app, takes a view on every line and signs.
+  Firestore rules keep the lines fixed after sharing, let signatures only be added, close the review once both have
+  signed, and refuse listing.
+
