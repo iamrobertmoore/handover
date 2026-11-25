@@ -146,7 +146,7 @@ private struct Readings: View {
                     Task { await store.check(line) }
                 } label: {
                     HStack(spacing: 8) {
-                        if busy { ProgressView().controlSize(.mini).tint(Theme.ink3) }
+                        if busy { ScanIndicator(size: 8) }
                         Text(busy ? "Checking on this iPhone" : second == nil ? "Check on this iPhone" : "Check again on this iPhone")
                     }
                     .font(.footnote.weight(.bold))

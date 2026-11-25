@@ -13,22 +13,26 @@ struct OpenView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 8) {
-                        Circle().fill(Theme.red).frame(width: 14, height: 14)
-                            .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 2)
-                            .accessibilityHidden(true)
-                        Text("Handover").font(Theme.display(size: 20)).tracking(Theme.displayTracking(20)).foregroundStyle(Theme.ink)
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(spacing: 8) {
+                            Circle().fill(Theme.red).frame(width: 14, height: 14)
+                                .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 2)
+                                .accessibilityHidden(true)
+                            Text("Handover").font(Theme.display(size: 20)).tracking(Theme.displayTracking(20)).foregroundStyle(Theme.ink)
+                        }
+                        Text("Review a check-out, on this iPhone.")
+                            .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("The other party shared the review from Chrome. Enter its code or paste the link. Each line gets a second reading from this iPhone's own model, and nothing it reads leaves the phone.")
+                            .font(.body).foregroundStyle(Theme.ink2)
                     }
-                    Text("Review a check-out, on this iPhone.")
-                        .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("The other party shared the review from Chrome. Enter its code or paste the link. Each line gets a second reading from this iPhone's own model, and nothing it reads leaves the phone.")
-                        .font(.body).foregroundStyle(Theme.ink2)
-                }
 
-                key
+                    key
+                }
+                // The dot field sits behind the hero only, bleeding out to the screen edges and into the top margin.
+                .background { DotField().padding(.horizontal, -20).padding(.top, -48).padding(.bottom, -24) }
 
                 VStack(alignment: .leading, spacing: 8) {
                     FieldLabel(text: "Code or link")

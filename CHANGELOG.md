@@ -57,3 +57,7 @@
   cannot tell the colours apart. White walls, an ink top bar, wide Archivo for headlines and money (self-hosted;
   bundled in the iPhone app under its OFL licence), the money still claimed in a strip with sticker counts, each
   room's stickers beside its name, and blue kept for anything that leaves the device.
+- The start page is now a product page: a short headline and one sentence, the sample button, and beside them a live
+  demo of three sample lines being checked (scan, sticker, earlier words, the money still claimed). Below it, three
+  steps from PDF to a signed list, the deposit-dispute figure, and the drop zone for your own reports. A slow dot
+  field drifts behind the hero, on the web and the iPhone app, and lines being checked carry a turning scan ring.

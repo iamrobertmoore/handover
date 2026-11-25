@@ -141,7 +141,7 @@ private struct DevicePanel: View {
                 Task { await store.checkAll() }
             } label: {
                 HStack(spacing: 8) {
-                    if !store.checking.isEmpty { ProgressView().controlSize(.small).tint(Theme.ink3) }
+                    if !store.checking.isEmpty { ScanIndicator(size: 10) }
                     Text(pending == 0 ? "Every line checked on this iPhone" : "Check all on this iPhone (\(pending))")
                 }
                 .font(.subheadline.weight(.bold).monospacedDigit())

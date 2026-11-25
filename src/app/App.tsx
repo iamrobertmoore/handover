@@ -6,6 +6,7 @@ import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
 import { Shared } from './Shared';
 import { Sticker } from './Sticker';
+import { Demo } from './Demo';
 import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_EARLIER } from './sample';
 import { useRef } from 'react';
 import type { ImportedReport } from '../import/types';
@@ -119,50 +120,37 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
 
   return (
     <main className="start">
-      <div className="intro">
-        <div>
+      <section className="hero">
+        <div className="hero-copy">
           <h1>Was that mark already there?</h1>
-          <p className="lede">
-            When a tenant moves out, the check-out report lists damage as new, and new damage comes out of the deposit. Handover reads the earlier reports
-            for the same home and finds the marks that were already written down. Gemini Nano does the reading on this device: your reports are not uploaded
-            unless you choose to share a review or ask the cloud about one line.
-          </p>
-        </div>
-        <ul className="legend" aria-label="What the stickers mean">
-          <li>
-            <Sticker kind="new" />
-            Still charged
-          </li>
-          <li>
-            <Sticker kind="already" />
-            Already recorded
-          </li>
-          <li>
-            <Sticker kind="worse" />
-            Recorded smaller
-          </li>
-        </ul>
-      </div>
-
-      <div className="choices">
-        <div className="actions">
-          <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
-            {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
-          </button>
-          {!cannot && device !== 'checking' && device !== 'preparing' ? (
-            <button className="link" onClick={() => sample('recorded')}>
-              Or watch a recorded run, without the on-device model
+          <p className="lede">Handover checks a check-out report against the earlier ones, on your device.</p>
+          <div className="actions">
+            <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
+              {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
             </button>
-          ) : null}
+            {!cannot && device !== 'checking' && device !== 'preparing' ? (
+              <button className="link" onClick={() => sample('recorded')}>
+                Or watch a recorded run
+              </button>
+            ) : null}
+          </div>
+          <ul className="legend" aria-label="What the stickers mean">
+            <li>
+              <Sticker kind="new" small />
+              Still charged
+            </li>
+            <li>
+              <Sticker kind="already" small />
+              Already recorded
+            </li>
+            <li>
+              <Sticker kind="worse" small />
+              Recorded smaller
+            </li>
+          </ul>
         </div>
-        <label className={`drop ${cannot ? 'off' : ''}`}>
-          <input type="file" accept="application/pdf" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
-          <b>Add your own reports</b>
-          <span>The check-out PDF and any earlier check-in or check-out reports for the same home</span>
-        </label>
-      </div>
-      {busy ? <p className="status">{busy}</p> : null}
-      {error ? <p className="error">{error}</p> : null}
+        <Demo />
+      </section>
       {device === 'preparing' ? (
         <p className="status">
           <span>Getting the on-device model ready</span>
@@ -182,6 +170,66 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
         </div>
       ) : null}
       {asking ? <SampleConsent onCancel={() => setAsking(false)} onSend={() => (setAsking(false), sample('cloud'))} /> : null}
+
+      <section className="how" aria-labelledby="how-title">
+        <h2 id="how-title">From PDF to a signed list</h2>
+        <ol>
+          <li>
+            <div className="how-pic pic-reports" aria-hidden="true">
+              <span>2024</span>
+              <span>2026</span>
+            </div>
+            <h3>Drop the reports</h3>
+            <p>The check-out and any earlier reports for the home. Opened in your browser, never uploaded.</p>
+          </li>
+          <li>
+            <div className="how-pic pic-match" aria-hidden="true">
+              <span className="was">Rub marks to paintwork beside power point</span>
+              <span className="now">
+                <Sticker kind="already" small /> scuffing to wall by socket
+              </span>
+            </div>
+            <h3>Gemini Nano checks every mark</h3>
+            <p>Each mark called new is looked for in the earlier reports. Code checks every quote word for word.</p>
+          </li>
+          <li>
+            <div className="how-pic pic-sign" aria-hidden="true">
+              <span>
+                <Sticker kind="already" small /> Tenant signed on iPhone
+              </span>
+              <span>
+                <Sticker kind="already" small /> Landlord signed in Chrome
+              </span>
+            </div>
+            <h3>Both sides sign</h3>
+            <p>Tenant and landlord agree or dispute each line on their own device, then sign one list.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section className="band">
+        <div>
+          <b>46,950</b>
+          <p>deposit disputes went to adjudication in England and Wales in the year to March 2025.</p>
+          <small>TDS Statistical Briefing 2024/25</small>
+        </div>
+        <div>
+          <b>0 characters</b>
+          <p>of your reports leave this device, unless you share a review or ask the cloud about one line.</p>
+          <small>Every model call is in the ledger</small>
+        </div>
+      </section>
+
+      <section className="own" aria-labelledby="own-title">
+        <h2 id="own-title">Check your own reports</h2>
+        <label className={`drop ${cannot ? 'off' : ''}`}>
+          <input type="file" accept="application/pdf" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
+          <b>Add your own reports</b>
+          <span>The check-out PDF and any earlier check-in or check-out reports for the same home</span>
+        </label>
+        {busy ? <p className="status">{busy}</p> : null}
+        {error ? <p className="error">{error}</p> : null}
+      </section>
 
       {arranged ? (
         <section className="reports">

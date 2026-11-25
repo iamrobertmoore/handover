@@ -33,6 +33,8 @@ nonisolated enum Theme {
     // Blue: only for text leaving a device, and the consent behind it.
     static let blue = pair(0x2F5BFF, 0x5B7CFF)
     static let blueInk = pair(0x2448D6, 0x8AA2FF)
+    /// The scan ring that turns round a line still being checked: blue at 35%, the same in both modes.
+    static let scanRing = Color(ui(0x2F5BFF).withAlphaComponent(0.35))
 
     /// Monospaced only where mono is the material: the 12-character review code.
     static let code = Font.system(.footnote, design: .monospaced)
@@ -123,6 +125,10 @@ struct Sticker: View {
             }
         }
         .frame(width: size, height: size)
+        .overlay {
+            // A line still being checked carries a turning scan ring just outside its edge.
+            if kind == .checking { ScanRing(lineWidth: max(1.5, 0.18 * (size / 2 + 4))).frame(width: size + 8, height: size + 8) }
+        }
         .scaleEffect(on ? 1 : 1.45)
         .rotationEffect(.degrees(on ? tilt : tilt - 14))
         .opacity(on ? 1 : 0)
@@ -141,6 +147,90 @@ struct Sticker: View {
         case .new: "plus"
         case .look: "exclamationmark"
         }
+    }
+}
+
+// MARK: Motion
+
+/// A thin conic arc that turns once every 1.1 s round whatever it frames, the web app's scan ring. With Reduce
+/// Motion it holds still.
+struct ScanRing: View {
+    var lineWidth: CGFloat = 2
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { context in
+            let turn = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.1) / 1.1
+            Circle()
+                .strokeBorder(
+                    AngularGradient(stops: [.init(color: .clear, location: 0), .init(color: .clear, location: 0.7), .init(color: Theme.scanRing, location: 1)],
+                                    center: .center),
+                    lineWidth: lineWidth)
+                .rotationEffect(.degrees(turn * 360))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The small busy mark beside "Checking on this iPhone": a blank sticker with the scan ring turning round it, in
+/// place of the system spinner.
+struct ScanIndicator: View {
+    var size: CGFloat = 10
+    var body: some View {
+        Circle().fill(Theme.wall)
+            .frame(width: size, height: size)
+            .overlay { ScanRing(lineWidth: 2).frame(width: size + 8, height: size + 8) }
+            .frame(width: size + 8, height: size + 8)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The open screen's dot field: a 24pt grid of small ink dots, seen through a soft spotlight whose centre drifts
+/// between three points over 18 s each way, eased, back and forth (the web hero's `drift`). The grid is drawn once;
+/// only the mask moves. With Reduce Motion the spotlight stays put. It never takes a touch.
+struct DotField: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let stops: [UnitPoint] = [UnitPoint(x: 0.2, y: 0.3), UnitPoint(x: 0.7, y: 0.6), UnitPoint(x: 0.45, y: 0.2)]
+
+    var body: some View {
+        GeometryReader { geo in
+            let reach = 0.55 * max(geo.size.width, geo.size.height)
+            Canvas { context, size in
+                var dots = Path()
+                let r: CGFloat = 1.3
+                var y: CGFloat = 12
+                while y < size.height {
+                    var x: CGFloat = 12
+                    while x < size.width {
+                        dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+                        x += 24
+                    }
+                    y += 24
+                }
+                context.fill(dots, with: .color(scheme == .dark ? Color.white.opacity(0.14) : Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255).opacity(0.16)))
+            }
+            .mask {
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+                    let centre = reduceMotion ? UnitPoint(x: 0.45, y: 0.4) : Self.centre(at: context.date.timeIntervalSinceReferenceDate)
+                    RadialGradient(colors: [.black, .clear], center: centre, startRadius: 0, endRadius: reach)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Where the spotlight is at time `t`: 18 s from the first point through the second to the third, then back.
+    private static func centre(at t: TimeInterval) -> UnitPoint {
+        var p = t.truncatingRemainder(dividingBy: 36)
+        if p > 18 { p = 36 - p }
+        let (from, to, f) = p < 9 ? (stops[0], stops[1], p / 9) : (stops[1], stops[2], (p - 9) / 9)
+        let e = f * f * (3 - 2 * f) // ease-in-out
+        return UnitPoint(x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e)
     }
 }
 
