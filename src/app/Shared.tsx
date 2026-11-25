@@ -27,7 +27,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
   }, [review]);
 
   if (error) return <p className="error">Could not open this review: {error}</p>;
-  if (review === undefined) return <p className="status"><span className="pulse" /> Opening the shared review…</p>;
+  if (review === undefined) return <p className="status">Opening the shared review…</p>;
   if (review === null) return <p className="error">No review has the code {code}. Check the link.</p>;
 
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
@@ -42,27 +42,28 @@ export function Shared({ code, party }: { code: string; party: Party }) {
     <div className="review shared">
       <header className="review-head">
         <div>
-          <p className="eyebrow">Shared review · check-out of {formatDate(review.checkOutDate)}</p>
           <h1>
             <span className="num">{stands}</span> of {review.lines.length} new marks still to discuss
           </h1>
           <p className="sub">
-            Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
+            Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
             photos.
           </p>
           {m.proposed > 0 ? (
-            <p className="money-sum">
-              Proposed deductions <b>{pounds(m.proposed)}</b>
+            <>
+              <p className="money-sum">
+                Proposed deductions <b>{pounds(m.proposed)}</b>
+              </p>
               {m.alreadyRecorded > 0 ? (
-                <>
-                  {' '}· <b className="struck-sum">{pounds(m.alreadyRecorded)}</b> of it is for marks an earlier record already has
-                </>
+                <p className="money-note">
+                  <s>{pounds(m.alreadyRecorded)}</s> of it is for marks an earlier record already has
+                </p>
               ) : null}
-            </p>
+            </>
           ) : null}
         </div>
         <div className="sharebox">
-          <p className="eyebrow">Code for the iPhone app</p>
+          <p className="label">Code for the iPhone app</p>
           <p className="code">{code}</p>
           <button
             className="link"
@@ -90,7 +91,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
       <details className="ledger">
         <summary>
           Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} model calls on a device ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
-          {review.ledger.filter((c) => c.where === 'cloud').length} in the cloud · shared once: {review.shared.chars} characters by the {review.shared.by}
+          {review.ledger.filter((c) => c.where === 'cloud').length} in the cloud; shared once: {review.shared.chars} characters by the {review.shared.by}
         </summary>
         <table>
           <thead>
@@ -126,13 +127,15 @@ function Signatures({ review, party, other, disputed, m, onSign }: { review: Sha
         <p className="verdict">{bothSigned(review) ? 'Signed by both parties' : 'Sign when every line has your view'}</p>
         {m.proposed > 0 ? (
           <p className="money-result">
-            {bothSigned(review) ? 'Deduction agreed' : 'Agreed so far'}: <b>{pounds(m.agreed)}</b> of {pounds(m.proposed)} proposed
-            {m.dropped ? <> · {pounds(m.dropped)} dropped as already recorded</> : null}
-            {m.disputed ? <> · {pounds(m.disputed)} disputed, for the deposit scheme to decide</> : null}
+            <span className="lead">
+              {bothSigned(review) ? 'Deduction agreed' : 'Agreed so far'}: <b>{pounds(m.agreed)}</b> of {pounds(m.proposed)} proposed
+            </span>
+            {m.dropped ? <span>{pounds(m.dropped)} dropped as already recorded</span> : null}
+            {m.disputed ? <span>{pounds(m.disputed)} disputed, for the deposit scheme to decide</span> : null}
           </p>
         ) : null}
-        <p className="source">
-          {disputed ? `${disputed} line${disputed === 1 ? '' : 's'} disputed. ` : ''}
+        <p className="sigs">
+          {disputed ? <span>{`${disputed} line${disputed === 1 ? '' : 's'} disputed.`}</span> : null}
           {(['tenant', 'landlord'] as const).map((p) => {
             const s = review.signatures[p];
             return (
@@ -191,7 +194,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         {second ? (
           <p className="second">
             <span className="by on_device">iPhone, on the device:</span> {second.verdict}
-            {second.quote ? <> · “{second.quote}”</> : null}
+            {second.quote ? <>, quoting “{second.quote}”</> : null}
           </p>
         ) : null}
       </div>

@@ -126,18 +126,30 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       </p>
 
       <div className="choices">
-        <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
-          {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
-        </button>
+        <div className="actions">
+          <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
+            {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
+          </button>
+          {!cannot && device !== 'checking' && device !== 'preparing' ? (
+            <button className="link" onClick={() => sample('recorded')}>
+              Or watch a recorded run, without the on-device model
+            </button>
+          ) : null}
+        </div>
         <label className={`drop ${cannot ? 'off' : ''}`}>
           <input type="file" accept="application/pdf" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
           <b>Add your own reports</b>
           <span>The check-out PDF and any earlier check-in or check-out reports for the same home</span>
         </label>
       </div>
-      {busy ? <p className="status"><span className="pulse" /> {busy}</p> : null}
+      {busy ? <p className="status">{busy}</p> : null}
       {error ? <p className="error">{error}</p> : null}
-      {device === 'preparing' ? <p className="status"><span className="pulse" /> Getting the on-device model ready · {Math.round(progress * 100)}%</p> : null}
+      {device === 'preparing' ? (
+        <p className="status">
+          <span>Getting the on-device model ready</span>
+          <span className="count">{Math.round(progress * 100)}%</span>
+        </p>
+      ) : null}
       {cannot ? (
         <div className="sub">
           <p>
@@ -149,10 +161,6 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
             run Gemini Nano.
           </p>
         </div>
-      ) : device !== 'checking' && device !== 'preparing' ? (
-        <button className="link" onClick={() => sample('recorded')}>
-          Or watch a recorded run, without the on-device model
-        </button>
       ) : null}
       {asking ? <SampleConsent onCancel={() => setAsking(false)} onSend={() => (setAsking(false), sample('cloud'))} /> : null}
 
@@ -160,11 +168,11 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
         <section className="reports">
           <ul>
             <li className="target">
-              <b>{formatDate(arranged.target.report.checkOutDate)}</b> {arranged.target.name} · {describe(arranged.target.report)} <em>under review</em>
+              <b>{formatDate(arranged.target.report.checkOutDate)}</b> {arranged.target.name}, {describe(arranged.target.report)} <em>under review</em>
             </li>
             {arranged.earlier.map((l) => (
               <li key={l.name}>
-                <b>{year(l.report)}</b> {l.name} · {describe(l.report)} <em>earlier record</em>
+                <b>{year(l.report)}</b> {l.name}, {describe(l.report)} <em>earlier record</em>
               </li>
             ))}
           </ul>
@@ -199,7 +207,10 @@ function SampleConsent({ onCancel, onSend }: { onCancel: () => void; onSend: () 
         Handover only ever asks the cloud about one line, and only after you agree.
       </p>
       <pre>{text}</pre>
-      <p className="small">Report text from which each prompt is built · every call and its characters recorded in the ledger</p>
+      <p className="small">
+        <span>Report text from which each prompt is built</span>
+        <span>Every call and its characters recorded in the ledger</span>
+      </p>
       <div className="row">
         <button onClick={onCancel}>Cancel</button>
         <button className="primary" onClick={onSend}>

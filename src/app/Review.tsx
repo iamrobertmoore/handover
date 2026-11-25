@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
 import type { ImportedReport, ReportPhoto } from '../import/types';
 import { claimText, tally, type Check, type ClaimLine } from '../core/review';
 import { sharedText, toShared, type SharedReview } from '../core/shared';
@@ -75,7 +76,6 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
       <button className="link" onClick={onBack}>← other reports</button>
       <header className="review-head">
         <div>
-          <p className="eyebrow">Check-out of {formatDate(target.checkOutDate)}</p>
           <h1>
             {progress.phase === 'reading' ? (
               <>
@@ -88,6 +88,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
             )}
           </h1>
           <p className="sub">
+            Check-out of {formatDate(target.checkOutDate)}.{' '}
             {t.already > 0 ? (
               <>
                 <b>{t.already}</b> {t.already === 1 ? 'was' : 'were'} already written down before this tenancy began.{' '}
@@ -101,14 +102,16 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
             Checked against {checkedAgainst.join(' and ')}.
           </p>
           {proposed > 0 ? (
-            <p className="money-sum">
-              Proposed deductions <b>{pounds(proposed)}</b>
+            <>
+              <p className="money-sum">
+                Proposed deductions <b>{pounds(proposed)}</b>
+              </p>
               {struck > 0 ? (
-                <>
-                  {' '}· <b className="struck-sum">{pounds(struck)}</b> of it is for marks an earlier record already has
-                </>
+                <p className="money-note">
+                  <s>{pounds(struck)}</s> of it is for marks an earlier record already has
+                </p>
               ) : null}
-            </p>
+            </>
           ) : null}
           {recorded ? (
             <p className="sub recorded-note">
@@ -188,7 +191,12 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
   );
 }
 
-const title = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const SMALL = new Set(['and', 'of', 'the', 'to', 'by', 'on', 'in']);
+/** Room names as a clerk would write them: capitals on the words, not on "and" or "of". */
+const title = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/(^|[\s(/-])([a-z]+)/g, (_, a: string, w: string) => a + (a && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1)));
 
 function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useReview>['progress']; mode: Mode; replayed?: ReturnType<typeof replay> }) {
   const [pace, setPace] = useState<'real' | 'fast' | 'skip'>('real');
@@ -199,7 +207,9 @@ function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useR
     return (
       <div className="status-box">
         <p className="status recorded">
-          <span className="pulse" /> Replaying a recorded run · {count}
+          <span>Replaying a recorded run</span>
+          <span className="count">{count}</span>
+          <Bar progress={progress} />
         </p>
         {pace === 'skip' ? null : (
           <p className="pace">
@@ -221,9 +231,19 @@ function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useR
   const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : 'Looking for each mark in earlier records';
   return (
     <p className={`status ${mode === 'cloud' ? 'cloud' : ''}`}>
-      <span className="pulse" /> {what} {where} · {count}
+      <span>
+        {what} {where}
+      </span>
+      <span className="count">{count}</span>
+      <Bar progress={progress} />
     </p>
   );
+}
+
+/** How far through the notes or marks the run is: a line that fills, not a pulsing dot. */
+function Bar({ progress }: { progress: ReturnType<typeof useReview>['progress'] }) {
+  const p = progress.total ? progress.done / progress.total : 0;
+  return <span className="bar" style={{ '--p': p } as React.CSSProperties} aria-hidden="true" />;
 }
 
 function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
@@ -378,7 +398,8 @@ function Consent({ line, party, onCancel, onSend }: { line: ClaimLine; party: Pa
       </p>
       <pre>{text}</pre>
       <p className="small">
-        {text.length} characters · recorded in the ledger as sent by the {party}
+        <span>{text.length} characters</span>
+        <span>Recorded in the ledger as sent by the {party}</span>
       </p>
       <div className="row">
         <button onClick={onCancel}>Keep it on this device</button>
@@ -417,7 +438,10 @@ function ShareConsent({ review, party, onCancel, onShared }: { review: SharedRev
       </p>
       <pre>{text}</pre>
       <p className="small">
-        {text.length} characters · {review.lines.length} lines · recorded as shared by the {party}
+        <span>
+          {text.length} characters, {review.lines.length} lines
+        </span>
+        <span>Recorded as shared by the {party}</span>
       </p>
       {error ? <p className="error">{error}</p> : null}
       <div className="row">
@@ -437,7 +461,7 @@ function Ledger({ checks, recorded }: { checks: Check[]; recorded: boolean }) {
   return (
     <details className="ledger">
       <summary>
-        Ledger: {device.length} {recorded ? 'recorded on-device answers replayed' : 'model calls on this device'}, {cloud.length} in the cloud · {sent} characters sent
+        Ledger: {device.length} {recorded ? 'recorded on-device answers replayed' : 'model calls on this device'}, {cloud.length} in the cloud, {sent} characters sent
       </summary>
       <table>
         <thead>
