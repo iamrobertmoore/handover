@@ -13,6 +13,8 @@ nonisolated enum Stance: String, Sendable { case agree, dispute }
 
 nonisolated enum LineState: Equatable, Sendable {
     case already(source: String, quote: String, by: String)
+    /// An earlier record has the mark, but smaller, lighter or fewer: never struck, since it may have got worse.
+    case worse(source: String, quote: String, by: String, why: String)
     case new(reason: String, by: String)
     case look(reason: String)
 }
@@ -25,6 +27,8 @@ nonisolated struct SharedLine: Identifiable, Equatable, Sendable {
     var words: String
     var earlier: [EarlierRecord]
     var state: LineState
+    /// The deduction proposed for this mark, in pounds. Nil when none was given.
+    var amount: Double?
     var id: String { key }
 }
 
@@ -76,13 +80,36 @@ nonisolated struct SharedReview: Equatable, Sendable {
     func stance(_ key: String, _ party: Party) -> Stance? { stances[key]?[party.rawValue].flatMap(Stance.init) }
     func signature(_ party: Party) -> Signature? { signatures[party.rawValue] }
 
-    /// Lines the check-out still holds against the tenant: everything not struck by an earlier record.
+    /// Lines the check-out still holds against the tenant: everything not struck by an earlier record. A line an
+    /// earlier record has only in a smaller form is not struck, so it still counts.
     var stillToDiscuss: Int { lines.filter { if case .already = $0.state { false } else { true } }.count }
 
     /// A party may sign once they have taken a view on every line.
     func canSign(_ party: Party) -> Bool { !lines.isEmpty && lines.allSatisfy { stance($0.key, party) != nil } }
 
     var bothSigned: Bool { signature(.tenant) != nil && signature(.landlord) != nil }
+
+    /// The money, from the stances, as money() in shared.ts: a deduction stands where both agree with a line that
+    /// still counts; it falls where both agree a mark was already recorded; anything either party disputes is left
+    /// for the deposit scheme.
+    struct Money: Equatable, Sendable {
+        var proposed = 0.0, alreadyRecorded = 0.0, agreed = 0.0, dropped = 0.0, disputed = 0.0, open = 0.0
+    }
+
+    var money: Money {
+        var m = Money()
+        for l in lines {
+            let a = l.amount ?? 0
+            m.proposed += a
+            let struck = if case .already = l.state { true } else { false }
+            if struck { m.alreadyRecorded += a }
+            let s = Array((stances[l.key] ?? [:]).values)
+            if s.contains(Stance.dispute.rawValue) { m.disputed += a }
+            else if s.count == 2 { if struck { m.dropped += a } else { m.agreed += a } }
+            else { m.open += a }
+        }
+        return m
+    }
 
     var rooms: [(room: String, lines: [SharedLine])] {
         var order: [String] = []
@@ -124,9 +151,12 @@ nonisolated extension SharedLine {
         item = d["item"] as? String ?? ""
         mark = d["mark"] as? String
         words = d["words"] as? String ?? ""
+        amount = (d["amount"] as? NSNumber)?.doubleValue
         earlier = (d["earlier"] as? [[String: Any]] ?? []).map { EarlierRecord(source: $0["source"] as? String ?? "", text: $0["text"] as? String ?? "") }
         switch kind {
         case "already": state = .already(source: s["source"] as? String ?? "", quote: s["quote"] as? String ?? "", by: s["by"] as? String ?? "on_device")
+        case "worse": state = .worse(source: s["source"] as? String ?? "", quote: s["quote"] as? String ?? "", by: s["by"] as? String ?? "on_device",
+                                     why: s["why"] as? String ?? "")
         case "new": state = .new(reason: s["reason"] as? String ?? "", by: s["by"] as? String ?? "code")
         default: state = .look(reason: s["reason"] as? String ?? "")
         }
@@ -134,6 +164,10 @@ nonisolated extension SharedLine {
 }
 
 nonisolated extension SecondOpinion {
+    /// The iPhone found the mark in an earlier record, but smaller: the web app's verdict word stays "already
+    /// recorded" and the reason says why the line stays open.
+    var isWorse: Bool { verdict == "already recorded" && reason != nil }
+
     init?(data d: [String: Any]) {
         guard let verdict = d["verdict"] as? String else { return nil }
         self.init(device: d["device"] as? String ?? "iphone", verdict: verdict, source: d["source"] as? String, quote: d["quote"] as? String,
@@ -144,6 +178,7 @@ nonisolated extension SecondOpinion {
         var source: String?, quote: String?, reason: String?
         switch v {
         case let .already(s, q): source = s; quote = q
+        case let .worse(s, q, why): source = s; quote = q; reason = why
         case let .notRecorded(r), let .unclear(r): reason = r
         case let .invalid(e): reason = e
         }

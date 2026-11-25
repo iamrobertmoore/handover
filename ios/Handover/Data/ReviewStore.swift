@@ -56,7 +56,7 @@ final class ReviewStore {
         let at = Clock.iso()
         var change: [AnyHashable: Any] = [FieldPath(["secondOpinions", line.key]): SecondOpinion(verdict, ms: ms, at: at).data]
         if askedModel {
-            let entry = LedgerEntry(where: "on_device", step: "second opinion", ms: ms, sent: 0, outcome: verdict.word, consentBy: nil, at: at, device: "iphone")
+            let entry = LedgerEntry(where: "on_device", step: "second opinion", ms: ms, sent: 0, outcome: verdict.outcome, consentBy: nil, at: at, device: "iphone")
             change["ledger"] = FieldValue.arrayUnion([entry.data])
         }
         await writeAndWait(change)

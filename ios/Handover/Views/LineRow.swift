@@ -20,6 +20,13 @@ struct LineRow: View {
                 Text(line.item).font(.footnote).foregroundStyle(Theme.soft)
             }
             words
+            if let amount = line.amount, amount != 0 {
+                Text("Proposed deduction \(Format.pounds(amount, grouped: false))")
+                    .font(Theme.mono)
+                    .foregroundStyle(isAlready ? Theme.pencil : Theme.soft)
+                    .strikethrough(isAlready, color: Theme.pencil)
+                    .accessibilityIdentifier("amount-\(line.key)")
+            }
             evidence
             Readings(store: store, review: review, line: line)
             HStack(alignment: .center) {
@@ -43,7 +50,7 @@ struct LineRow: View {
     private var edge: Color? {
         switch line.state {
         case .new: Theme.stamp
-        case .look: Theme.consent
+        case .look, .worse: Theme.consent
         case .already: nil
         }
     }
@@ -54,7 +61,7 @@ struct LineRow: View {
             Text(line.words).font(.body).foregroundStyle(Theme.pencil).strikethrough(true, color: Theme.pencil)
         case .new:
             Text(line.words).font(.body.weight(.semibold)).foregroundStyle(Theme.stamp)
-        case .look:
+        case .look, .worse:
             Text(line.words).font(.body.weight(.semibold)).foregroundStyle(Theme.ink)
         }
     }
@@ -67,6 +74,15 @@ struct LineRow: View {
                 Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 10)
                     .overlay(alignment: .leading) { Rectangle().fill(Theme.pencil).frame(width: 2) }
                 Text(source).font(.footnote).foregroundStyle(Theme.soft)
+            }
+        case let .worse(source, quote, _, why):
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Recorded before, but smaller").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.consent)
+                Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 10)
+                    .overlay(alignment: .leading) { Rectangle().fill(Theme.pencil).frame(width: 2) }
+                Text(source).font(.footnote).foregroundStyle(Theme.soft)
+                Text(Plain.worse(why)).font(.footnote).foregroundStyle(Theme.ink).padding(.top, 2)
+                    .accessibilityIdentifier("why-\(line.key)")
             }
         case let .new(reason, _):
             VStack(alignment: .leading, spacing: 4) {
@@ -102,12 +118,15 @@ private struct Readings: View {
             Text("\(Text("\(first.who): ").foregroundStyle(first.cloud ? Theme.consent : Theme.soft))\(Text(first.verdict).foregroundStyle(Theme.ink))")
                 .font(Theme.mono)
             if let second {
-                Text("\(Text("\(Plain.secondWho(second)): ").foregroundStyle(Theme.device))\(Text(second.verdict).foregroundStyle(Theme.ink))")
+                Text("\(Text("\(Plain.secondWho(second)): ").foregroundStyle(Theme.device))\(Text(Plain.secondVerdict(second)).foregroundStyle(Theme.ink))")
                     .font(Theme.mono)
                     .accessibilityIdentifier("second-\(line.key)")
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.soft) }
-                if let reason = second.reason, second.verdict != "already recorded" { Text(Plain.reason(reason)).font(.footnote).foregroundStyle(Theme.soft) }
-                if second.verdict != first.verdict, first.verdict != "could not read" {
+                if let reason = second.reason {
+                    Text(second.isWorse ? Plain.worse(reason) : Plain.reason(reason)).font(.footnote)
+                        .foregroundStyle(second.isWorse ? Theme.consent : Theme.soft)
+                }
+                if Plain.secondVerdict(second) != first.verdict, first.verdict != "could not read" {
                     Text("The two readings differ: worth talking through.").font(.footnote.weight(.semibold)).foregroundStyle(Theme.consent)
                 }
             }
@@ -153,6 +172,7 @@ enum Plain {
     static func firstReading(_ s: LineState) -> (who: String, verdict: String, cloud: Bool) {
         switch s {
         case let .already(_, _, by): (who(by), "already recorded", by == "cloud")
+        case let .worse(_, _, by, _): (who(by), smaller, by == "cloud")
         case let .new(_, by): (who(by), "not recorded", by == "cloud")
         case let .look(reason): ("Chrome (Gemini Nano)", reason == "the on-device model could not read this note" ? "could not read" : "unclear", false)
         }
@@ -165,6 +185,14 @@ enum Plain {
         default: "Chrome (Gemini Nano)"
         }
     }
+
+    static let smaller = "recorded before, but smaller"
+
+    /// Why code kept a line open although an earlier record has the mark (the web app's wording).
+    static func worse(_ why: String) -> String { "Code kept this line open: \(why), so the mark may have got worse." }
+
+    /// The iPhone's verdict in the same words as the first reading, so the two can be compared.
+    static func secondVerdict(_ o: SecondOpinion) -> String { o.isWorse ? smaller : o.verdict }
 
     static func secondWho(_ o: SecondOpinion) -> String {
         let byCode = o.ms == 0 && (o.reason?.hasPrefix("no earlier record") ?? false)

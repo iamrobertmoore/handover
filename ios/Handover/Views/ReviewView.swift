@@ -54,6 +54,18 @@ struct ReviewView: View {
                 .font(.system(size: 30, weight: .semibold)).tracking(-0.6)
                 .accessibilityIdentifier("title")
             Text(subtitle(r)).font(.subheadline).foregroundStyle(Theme.soft)
+            let m = r.money
+            if m.proposed > 0 {
+                Group {
+                    if m.alreadyRecorded > 0 {
+                        Text("Proposed deductions \(Text(Format.pounds(m.proposed)).fontWeight(.semibold)) · \(Text(Format.pounds(m.alreadyRecorded)).fontWeight(.semibold).strikethrough(true, color: Theme.pencil).foregroundStyle(Theme.soft)) of it is for marks an earlier record already has")
+                    } else {
+                        Text("Proposed deductions \(Text(Format.pounds(m.proposed)).fontWeight(.semibold))")
+                    }
+                }
+                .font(.body).foregroundStyle(Theme.ink)
+                .accessibilityIdentifier("moneySum")
+            }
             Text("You are the \(store.party.rawValue) · code \(store.code)").font(Theme.mono).foregroundStyle(Theme.pencil)
         }
     }
@@ -118,6 +130,11 @@ private struct SignaturesView: View {
             Text(review.bothSigned ? "Signed by both parties. This review is closed." : "Sign when every line has your view")
                 .font(.headline).foregroundStyle(review.bothSigned ? Theme.device : Theme.ink)
                 .accessibilityIdentifier("signStatus")
+            let m = review.money
+            if m.proposed > 0 {
+                Text(moneyResult(m)).font(.body).foregroundStyle(Theme.ink)
+                    .accessibilityIdentifier("moneyResult")
+            }
             if disputed > 0 { Text("\(disputed) line\(disputed == 1 ? "" : "s") disputed.").font(.subheadline).foregroundStyle(Theme.stamp) }
             ForEach(Party.allCases) { p in
                 HStack(spacing: 6) {
@@ -147,6 +164,21 @@ private struct SignaturesView: View {
         .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(review.bothSigned ? Theme.device : Theme.rule, lineWidth: review.bothSigned ? 1.5 : 1))
     }
+
+    /// The same sentence as the web app's signing box: what both have agreed so far, what fell, what is left over.
+    private func moneyResult(_ m: SharedReview.Money) -> AttributedString {
+        func bold(_ s: String) -> AttributedString {
+            var a = AttributedString(s)
+            a.font = .body.weight(.semibold)
+            return a
+        }
+        var out = AttributedString("\(review.bothSigned ? "Deduction agreed" : "Agreed so far"): ")
+        out += bold(Format.pounds(m.agreed))
+        out += AttributedString(" of \(Format.pounds(m.proposed)) proposed")
+        if m.dropped != 0 { out += AttributedString(" · \(Format.pounds(m.dropped)) dropped as already recorded") }
+        if m.disputed != 0 { out += AttributedString(" · \(Format.pounds(m.disputed)) disputed, for the deposit scheme to decide") }
+        return out
+    }
 }
 
 enum Format {
@@ -158,6 +190,18 @@ enum Format {
     static func time(_ iso: String) -> String {
         guard let d = Clock.date(iso) else { return iso }
         return d.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Locale(identifier: "en_GB")))
+    }
+
+    /// Pounds as the web app prints them: grouped like toLocaleString('en-GB') in the totals, plain like a
+    /// JavaScript number on a line.
+    static func pounds(_ n: Double, grouped: Bool = true) -> String {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_GB")
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = grouped
+        f.minimumFractionDigits = 0
+        f.maximumFractionDigits = grouped ? 3 : 15
+        return "\u{00A3}" + (f.string(from: NSNumber(value: n)) ?? String(n))
     }
 
     static func seconds(_ ms: Int) -> String { String(format: "%.1f s", Double(ms) / 1000) }

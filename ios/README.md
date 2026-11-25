@@ -9,12 +9,19 @@ disputes each line, and signs. When both parties have signed, the review is clos
 - **Open a review** by its 12-character code, a `https://gethandover.vercel.app/r/CODE` link, or a
   `handover://r/CODE` link (add `?party=tenant` or `?party=landlord` to skip the choice).
 - **Read the review live.** Lines are grouped by room. A mark an earlier record already had is struck through in
-  pencil, with the earlier words and where they come from. Changes from the other party appear as they happen.
+  pencil, with the earlier words and where they come from. A mark an earlier record had only in a smaller form
+  ("hairline crack", "light grease", 2x holes where there are now 3x) is not struck: it shows as "Recorded before,
+  but smaller" in amber, with the reason code kept it open. Changes from the other party appear as they happen.
+- **See the money.** Where the review proposes a deduction for a line, the line shows it, struck through when an
+  earlier record already has the mark. The top of the review gives the total proposed and how much of it is for
+  marks already recorded; the signing box shows what both parties have agreed so far, what was dropped as already
+  recorded, and what is disputed and left for the deposit scheme.
 - **Check on this iPhone.** Each line is asked again on the phone, with the same prompt and the same answer shape
   as Chrome, through Firebase AI Logic's on-device model (Apple Foundation Models). Code then checks the answer the
   same way the web app does: a line only counts as already recorded if the quoted words really are in one of its
-  earlier records and name the same kind of mark. When no earlier record mentions that kind of mark at all, code
-  settles the line and no model is asked. Both readings are shown side by side.
+  earlier records and name the same kind of mark, and the earlier sentence it comes from does not describe the mark
+  as smaller, lighter or fewer than the check-out does. When no earlier record mentions that kind of mark at all,
+  code settles the line and no model is asked. Both readings are shown side by side.
 - **Nothing leaves the phone.** There is no cloud fallback in this app. Each model call is written to the shared
   ledger with 0 characters sent.
 - **Agree, dispute and sign.** Signing needs a view on every line. A signature cannot be taken back.
@@ -46,7 +53,9 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
 
 - `EarlierCheckTests` repeats the cases from the web app's `text.test.ts` and `review.test.ts` that apply here.
 - `ParityTests` compares the Swift port with answers the web app's TypeScript gave on the same inputs: the prompt
-  byte for byte, the quote check, the words for each kind of mark (840 cases) and the code pre-check. To refresh
+  byte for byte, the quote check (with and without the line's words), the words for each kind of mark (840 cases),
+  the size check (`worseThan`, including "light switch" and counts like 3x against 2x), the earlier sentence it reads
+  (`sentenceWith`) and the code pre-check. To refresh
   the answers after changing `src/ai/text.ts`, run `node ios/scripts/make-parity.mjs` from the repo folder.
 - `SignFlowUITests` drives the app against a real shared review: open by code, take a view on every line and sign,
   as the tenant and then the landlord, then open by link. It is skipped unless you pass a review code, so a plain

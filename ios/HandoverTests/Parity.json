@@ -58,6 +58,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 check-out, Bedroom One, Walls",
@@ -73,6 +74,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 check-out, Bedroom One, Walls",
@@ -88,6 +90,7 @@
     }
    ],
    "mark": "dent",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 check-out, Bedroom One, Walls",
@@ -103,6 +106,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "unclear",
     "reason": "the quoted words are not in any earlier record"
@@ -117,6 +121,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "not recorded"
    }
@@ -130,6 +135,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "unclear"
    }
@@ -143,6 +149,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "invalid",
     "error": "unknown verdict"
@@ -157,6 +164,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "invalid",
     "error": "not valid JSON"
@@ -171,6 +179,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "invalid",
     "error": "unknown verdict"
@@ -185,6 +194,7 @@
     }
    ],
    "mark": "wear",
+   "claim": null,
    "result": {
     "verdict": "unclear",
     "reason": "the quote does not mention a wear"
@@ -199,6 +209,7 @@
     }
    ],
    "mark": "fixing hole",
+   "claim": null,
    "result": {
     "verdict": "unclear",
     "reason": "the quote does not mention a fixing hole"
@@ -213,6 +224,7 @@
     }
    ],
    "mark": "scuff",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2023 report, hall, walls",
@@ -228,6 +240,7 @@
     }
    ],
    "mark": "dent",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 check-out, Bedroom One, Walls",
@@ -243,6 +256,7 @@
     }
    ],
    "mark": "dent",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 check-out, Bedroom One, Walls",
@@ -262,6 +276,7 @@
     }
    ],
    "mark": "hole",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "2024 report, entrance hall, walls",
@@ -281,6 +296,7 @@
     }
    ],
    "mark": "mould",
+   "claim": null,
    "result": {
     "verdict": "already recorded",
     "source": "Record B",
@@ -296,6 +312,7 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "unclear",
     "reason": "the quoted words are not in any earlier record"
@@ -310,9 +327,172 @@
     }
    ],
    "mark": null,
+   "claim": null,
    "result": {
     "verdict": "unclear",
     "reason": "the quoted words are not in any earlier record"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"crack to ceiling at corner above window\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Ceiling",
+     "text": "Good. | Hairline crack to ceiling at corner above window."
+    }
+   ],
+   "mark": "crack",
+   "claim": "Crack to ceiling at corner above window",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Ceiling",
+    "quote": "crack to ceiling at corner above window",
+    "worse": "the earlier record says \"hairline\""
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"crack to ceiling at corner above window\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Ceiling",
+     "text": "Good. | Hairline crack to ceiling at corner above window."
+    }
+   ],
+   "mark": "crack",
+   "claim": "Hairline crack to ceiling",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Ceiling",
+    "quote": "crack to ceiling at corner above window"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Small dent behind door\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": "dent",
+   "claim": "Large dent behind door",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "Small dent behind door",
+    "worse": "the earlier record says \"small\""
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Small dent behind door\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Walls",
+     "text": "Light scuffs. Small dent behind door to high level."
+    }
+   ],
+   "mark": "dent",
+   "claim": "small indent behind door",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 check-out, Bedroom One, Walls",
+    "quote": "Small dent behind door"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"2x plug holes at high level\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "hole",
+   "claim": "3x screw holes above skirting",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "2x plug holes at high level",
+    "worse": "the earlier record counts 2, the check-out 3"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Scuffing to wall by socket\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "scuff",
+   "claim": "Heavy scuffing to wall by socket",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "Scuffing to wall by socket",
+    "worse": "the check-out says \"heavy\""
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Scuffing to wall by socket\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "scuff",
+   "claim": "scuffing to wall by socket",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "Scuffing to wall by socket"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Scuffing to wall by socket\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "scuff",
+   "claim": "",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "Scuffing to wall by socket"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"not recorded\",\"source\":\"\",\"quote\":\"\"}",
+   "earlier": [
+    {
+     "source": "2024 check-out, Bedroom One, Ceiling",
+     "text": "Good. | Hairline crack to ceiling at corner above window."
+    }
+   ],
+   "mark": "crack",
+   "claim": "Crack to ceiling",
+   "result": {
+    "verdict": "not recorded"
    }
   }
  ],
@@ -4577,6 +4757,215 @@
     }
    ],
    "result": false
+  }
+ ],
+ "worse": [
+  {
+   "claim": "Crack to ceiling at corner above window",
+   "earlier": "Hairline crack to ceiling at corner above window",
+   "result": "the earlier record says \"hairline\""
+  },
+  {
+   "claim": "Grease to inner door glass",
+   "earlier": "Light grease to inner door glass",
+   "result": "the earlier record says \"light\""
+  },
+  {
+   "claim": "mould to sealant by bath",
+   "earlier": "Slight mould spotting to corner by bath",
+   "result": "the earlier record says \"slight\""
+  },
+  {
+   "claim": "light scratches by window",
+   "earlier": "Light scratches by window",
+   "result": null
+  },
+  {
+   "claim": "scuffing to wall by socket",
+   "earlier": "Rub marks to paintwork beside power point",
+   "result": null
+  },
+  {
+   "claim": "dirt marks to wall below switch",
+   "earlier": "Dirt marks to wall below light switch",
+   "result": null
+  },
+  {
+   "claim": "marks to light fitting",
+   "earlier": "Marks to light fitting",
+   "result": null
+  },
+  {
+   "claim": "marks around light bulb holder",
+   "earlier": "Marks around light bulb holder",
+   "result": null
+  },
+  {
+   "claim": "cord frayed",
+   "earlier": "Light pull cord slightly frayed",
+   "result": "the earlier record says \"slightly\""
+  },
+  {
+   "claim": "stain to lampshade",
+   "earlier": "Light shade stained",
+   "result": null
+  },
+  {
+   "claim": "dust to fixture",
+   "earlier": "Light fixture dusty",
+   "result": null
+  },
+  {
+   "claim": "marks to wall",
+   "earlier": "Light  switch, marks to wall",
+   "result": null
+  },
+  {
+   "claim": "marks to wall",
+   "earlier": "Lightly marked wall",
+   "result": "the earlier record says \"lightly\""
+  },
+  {
+   "claim": "marks to wall",
+   "earlier": "Lighting marks to wall",
+   "result": null
+  },
+  {
+   "claim": "Heavy staining to carpet",
+   "earlier": "Staining to carpet",
+   "result": "the check-out says \"heavy\""
+  },
+  {
+   "claim": "Heavily stained carpet",
+   "earlier": "Heavy staining to carpet",
+   "result": null
+  },
+  {
+   "claim": "deep scratch to worktop",
+   "earlier": "Minor scratch to worktop",
+   "result": "the earlier record says \"minor\""
+  },
+  {
+   "claim": "badly chipped bath",
+   "earlier": "Chipped bath",
+   "result": "the check-out says \"badly\""
+  },
+  {
+   "claim": "significant mould to ceiling",
+   "earlier": "Mould to ceiling",
+   "result": "the check-out says \"significant\""
+  },
+  {
+   "claim": "3x screw holes above skirting",
+   "earlier": "2x plug holes at high level",
+   "result": "the earlier record counts 2, the check-out 3"
+  },
+  {
+   "claim": "3 x screw holes above skirting",
+   "earlier": "2 x plug holes at high level",
+   "result": "the earlier record counts 2, the check-out 3"
+  },
+  {
+   "claim": "2x screw holes",
+   "earlier": "3x screw holes",
+   "result": null
+  },
+  {
+   "claim": "2x screw holes",
+   "earlier": "2x screw holes",
+   "result": null
+  },
+  {
+   "claim": "10x pin holes",
+   "earlier": "9x pin holes",
+   "result": "the earlier record counts 9, the check-out 10"
+  },
+  {
+   "claim": "3x holes",
+   "earlier": "holes at high level",
+   "result": null
+  },
+  {
+   "claim": "screw holes",
+   "earlier": "2x screw holes",
+   "result": null
+  },
+  {
+   "claim": "small dent behind door",
+   "earlier": "Small dent behind door to high level",
+   "result": null
+  },
+  {
+   "claim": "Faint marks to wall",
+   "earlier": "Faint marks to wall",
+   "result": null
+  },
+  {
+   "claim": "superficial scratches",
+   "earlier": "Superficial scratches",
+   "result": null
+  },
+  {
+   "claim": "scratches",
+   "earlier": "Minimal scratches",
+   "result": "the earlier record says \"minimal\""
+  },
+  {
+   "claim": "scratches",
+   "earlier": "Smaller scratches",
+   "result": null
+  },
+  {
+   "claim": "Burn mark to worktop right of hob",
+   "earlier": "Burn mark to worktop right of hob",
+   "result": null
+  },
+  {
+   "claim": "",
+   "earlier": "",
+   "result": null
+  }
+ ],
+ "sentences": [
+  {
+   "text": "Good. | Hairline crack to ceiling at corner above window.",
+   "quote": "crack to ceiling at corner above window",
+   "result": "Hairline crack to ceiling at corner above window"
+  },
+  {
+   "text": "Light scuffs. Small dent behind door to high level.",
+   "quote": "dent behind door",
+   "result": "Small dent behind door to high level"
+  },
+  {
+   "text": "Light scuffs. Small dent behind door to high level.",
+   "quote": "Light scuffs",
+   "result": "Light scuffs"
+  },
+  {
+   "text": "Light scuffs. Small dent behind door to high level.",
+   "quote": "scuffs. Small dent",
+   "result": "scuffs. Small dent"
+  },
+  {
+   "text": "Light scuffs. Small dent behind door to high level.",
+   "quote": "",
+   "result": ""
+  },
+  {
+   "text": "Light scuffs. Small dent behind door to high level.",
+   "quote": "...",
+   "result": "..."
+  },
+  {
+   "text": "Scuffing to wall by socket. 2x plug holes at high level.",
+   "quote": "2x plug holes",
+   "result": "2x plug holes at high level"
+  },
+  {
+   "text": "A | B. C",
+   "quote": "b",
+   "result": "B"
   }
  ]
 }

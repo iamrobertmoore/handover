@@ -48,7 +48,7 @@ nonisolated enum OnDeviceModel {
         let ms = { Int(Date().timeIntervalSince(started) * 1000) }
         do {
             let raw = try await withTimeout(ms: timeoutMs) { try await ask(prompt) }
-            return (EarlierCheck.check(raw: raw, earlier: line.earlier, mark: line.mark), ms(), true)
+            return (EarlierCheck.check(raw: raw, earlier: line.earlier, mark: line.mark, claim: line.words), ms(), true)
         } catch {
             return (.invalid(error: (error as? TimeoutError)?.message ?? error.localizedDescription), ms(), true)
         }

@@ -102,4 +102,49 @@ final class EarlierCheckTests: XCTestCase {
         let verdict = (s["properties"] as? [String: Any])?["verdict"] as? [String: Any]
         XCTAssertEqual(verdict?["enum"] as? [String], ["already recorded", "not recorded", "unclear"])
     }
+
+    // worseThan: an earlier record that names the mark smaller, lighter or fewer keeps a line open
+    func testFlagsAnEarlierRecordThatCalledTheMarkSmallLightOrSlight() {
+        XCTAssertEqual(EarlierCheck.worseThan("Crack to ceiling at corner above window", "Hairline crack to ceiling at corner above window"), #"the earlier record says "hairline""#)
+        XCTAssertEqual(EarlierCheck.worseThan("Grease to inner door glass", "Light grease to inner door glass"), #"the earlier record says "light""#)
+        XCTAssertEqual(EarlierCheck.worseThan("mould to sealant by bath", "Slight mould spotting to corner by bath"), #"the earlier record says "slight""#)
+    }
+
+    func testAcceptsTheSameSizeOnBothDates() {
+        XCTAssertNil(EarlierCheck.worseThan("light scratches by window", "Light scratches by window"))
+        XCTAssertNil(EarlierCheck.worseThan("scuffing to wall by socket", "Rub marks to paintwork beside power point"))
+        XCTAssertNil(EarlierCheck.worseThan("2x screw holes", "3x screw holes"))
+    }
+
+    func testDoesNotReadTheLightSwitchAsASize() {
+        XCTAssertNil(EarlierCheck.worseThan("dirt marks to wall below switch", "Dirt marks to wall below light switch"))
+        XCTAssertNil(EarlierCheck.worseThan("marks to light fitting", "Marks to light fitting"))
+    }
+
+    func testFlagsAHeavierWordOrAHigherCountAtCheckOut() {
+        XCTAssertEqual(EarlierCheck.worseThan("Heavy staining to carpet", "Staining to carpet"), #"the check-out says "heavy""#)
+        XCTAssertEqual(EarlierCheck.worseThan("3x screw holes above skirting", "2x plug holes at high level"), "the earlier record counts 2, the check-out 3")
+    }
+
+    func testReadsTheWholeEarlierSentenceSoAQuoteThatDropsHairlineStillCountsAsSmaller() {
+        let earlier = [EarlierRecord(source: "2024 check-out, Bedroom One, Ceiling", text: "Good. | Hairline crack to ceiling at corner above window.")]
+        let raw = json(["verdict": "already recorded", "source": earlier[0].source, "quote": "crack to ceiling at corner above window"])
+        XCTAssertEqual(EarlierCheck.sentenceWith(earlier[0].text, "crack to ceiling at corner above window"), "Hairline crack to ceiling at corner above window")
+        XCTAssertEqual(EarlierCheck.check(raw: raw, earlier: earlier, mark: "crack", claim: "Crack to ceiling at corner above window"),
+                       .worse(source: earlier[0].source, quote: "crack to ceiling at corner above window", why: #"the earlier record says "hairline""#))
+        XCTAssertEqual(EarlierCheck.check(raw: raw, earlier: earlier, mark: "crack", claim: "Hairline crack to ceiling"),
+                       .already(source: earlier[0].source, quote: "crack to ceiling at corner above window"))
+        XCTAssertEqual(EarlierCheck.check(raw: raw, earlier: earlier, mark: "crack"), .already(source: earlier[0].source, quote: "crack to ceiling at corner above window"), "no claim, no size check")
+    }
+
+    func testAWorseLineIsStoredAsAlreadyRecordedWithTheReason() {
+        let v = EarlierVerdict.worse(source: "s", quote: "q", why: #"the earlier record says "hairline""#)
+        XCTAssertEqual(v.word, "already recorded")
+        XCTAssertEqual(v.outcome, "recorded before, may be worse")
+        let o = SecondOpinion(v, ms: 900, at: "t")
+        XCTAssertEqual(o.data["verdict"] as? String, "already recorded")
+        XCTAssertEqual(o.data["reason"] as? String, #"the earlier record says "hairline""#)
+        XCTAssertTrue(o.isWorse)
+        XCTAssertFalse(SecondOpinion(.already(source: "s", quote: "q"), ms: 900, at: "t").isWorse)
+    }
 }

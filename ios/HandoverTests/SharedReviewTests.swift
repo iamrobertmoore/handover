@@ -69,4 +69,37 @@ final class SharedReviewTests: XCTestCase {
         let s = Clock.iso(Date(timeIntervalSince1970: 1_790_000_000.123))
         XCTAssertTrue(s.hasSuffix(".123Z"), s)
     }
+
+    // A line an earlier record has only in a smaller form, and the money from the stances (money() in shared.ts)
+    private let moneyDoc: [String: Any] = [
+        "createdAt": "x", "sharedBy": "landlord", "checkedAgainst": [],
+        "lines": [
+            ["key": "a", "room": "Hall", "item": "Walls", "mark": "scuff", "words": "scuffing", "earlier": [], "amount": 40,
+             "state": ["kind": "already", "source": "s", "quote": "Scuffing", "by": "on_device"]],
+            ["key": "b", "room": "Hall", "item": "Ceiling", "mark": "crack", "words": "Crack to ceiling", "earlier": [], "amount": 120,
+             "state": ["kind": "worse", "source": "2024 report", "quote": "crack to ceiling", "by": "on_device", "why": #"the earlier record says "hairline""#]],
+            ["key": "c", "room": "Kitchen", "item": "Worktops", "mark": "burn", "words": "burn mark", "earlier": [], "amount": 1250.5,
+             "state": ["kind": "new", "reason": "no earlier record for this item", "by": "code"]],
+            ["key": "d", "room": "Kitchen", "item": "Oven", "mark": "dirt", "words": "grease", "earlier": [], "amount": 60,
+             "state": ["kind": "new", "reason": "not in any earlier record", "by": "on_device"]],
+            ["key": "e", "room": "Kitchen", "item": "Floor", "mark": "stain", "words": "stain", "earlier": [],
+             "state": ["kind": "look", "reason": "an earlier record may cover it"]],
+        ],
+        "stances": ["a": ["tenant": "agree", "landlord": "agree"], "b": ["tenant": "agree", "landlord": "agree"],
+                    "c": ["tenant": "dispute", "landlord": "agree"], "d": ["landlord": "agree"]],
+    ]
+
+    func testReadsAWorseLineAndCountsItAsStillToDiscuss() throws {
+        let r = try XCTUnwrap(SharedReview(data: moneyDoc))
+        XCTAssertEqual(r.lines[1].state, .worse(source: "2024 report", quote: "crack to ceiling", by: "on_device", why: #"the earlier record says "hairline""#))
+        XCTAssertEqual(r.stillToDiscuss, 4, "only the plain already-recorded line is struck")
+        XCTAssertEqual(r.lines.map(\.amount), [40, 120, 1250.5, 60, nil])
+    }
+
+    @MainActor func testMoneyFollowsTheStances() throws {
+        let m = try XCTUnwrap(SharedReview(data: moneyDoc)).money
+        XCTAssertEqual(m, SharedReview.Money(proposed: 1470.5, alreadyRecorded: 40, agreed: 120, dropped: 40, disputed: 1250.5, open: 60))
+        XCTAssertEqual(Format.pounds(m.proposed), "\u{00A3}1,470.5")
+        XCTAssertEqual(Format.pounds(1250, grouped: false), "\u{00A3}1250")
+    }
 }

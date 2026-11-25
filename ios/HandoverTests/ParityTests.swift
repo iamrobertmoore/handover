@@ -17,7 +17,9 @@ final class ParityTests: XCTestCase {
 
     private func expected(_ r: [String: Any]) -> EarlierVerdict {
         switch r["verdict"] as! String {
-        case "already recorded": .already(source: r["source"] as! String, quote: r["quote"] as! String)
+        case "already recorded":
+            if let why = r["worse"] as? String { .worse(source: r["source"] as! String, quote: r["quote"] as! String, why: why) }
+            else { .already(source: r["source"] as! String, quote: r["quote"] as! String) }
         case "not recorded": .notRecorded(reason: r["reason"] as? String)
         case "unclear": .unclear(reason: r["reason"] as? String)
         default: .invalid(error: r["error"] as! String)
@@ -35,9 +37,9 @@ final class ParityTests: XCTestCase {
 
     func testCheckEarlierGivesTheWebAppsAnswer() {
         let cases = fixture["checks"] as! [[String: Any]]
-        XCTAssertEqual(cases.count, 18)
+        XCTAssertEqual(cases.count, 27)
         for c in cases {
-            let got = EarlierCheck.check(raw: c["raw"] as! String, earlier: records(c["earlier"]), mark: c["mark"] as? String)
+            let got = EarlierCheck.check(raw: c["raw"] as! String, earlier: records(c["earlier"]), mark: c["mark"] as? String, claim: c["claim"] as? String)
             XCTAssertEqual(got, expected(c["result"] as! [String: Any]), c["raw"] as! String)
         }
     }
@@ -54,6 +56,24 @@ final class ParityTests: XCTestCase {
     func testNoEarlierMentionAgrees() {
         for c in fixture["noMention"] as! [[String: Any]] {
             XCTAssertEqual(EarlierCheck.noEarlierMention(mark: c["mark"] as? String, earlier: records(c["earlier"])), c["result"] as! Bool)
+        }
+    }
+
+    func testWorseThanAgrees() {
+        let cases = fixture["worse"] as! [[String: Any]]
+        XCTAssertEqual(cases.count, 33)
+        for c in cases {
+            let claim = c["claim"] as! String, earlier = c["earlier"] as! String
+            XCTAssertEqual(EarlierCheck.worseThan(claim, earlier), c["result"] as? String, "\(claim) | \(earlier)")
+        }
+    }
+
+    func testSentenceWithAgrees() {
+        let cases = fixture["sentences"] as! [[String: Any]]
+        XCTAssertEqual(cases.count, 8)
+        for c in cases {
+            let text = c["text"] as! String, quote = c["quote"] as! String
+            XCTAssertEqual(EarlierCheck.sentenceWith(text, quote), c["result"] as! String, "\(text) | \(quote)")
         }
     }
 }

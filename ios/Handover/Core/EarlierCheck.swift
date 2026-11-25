@@ -1,4 +1,4 @@
-// The second reading, ported from src/ai/text.ts (earlierPrompt, earlierSchema, checkEarlier) and
+// The second reading, ported from src/ai/text.ts (earlierPrompt, earlierSchema, checkEarlier, worseThan) and
 // src/core/review.ts (noEarlierMention). The iPhone asks its model exactly what Chrome asked, and code checks the
 // answer the same way, so the two readings can be compared line by line.
 import Foundation
@@ -10,6 +10,9 @@ nonisolated struct EarlierRecord: Equatable, Sendable {
 
 nonisolated enum EarlierVerdict: Equatable, Sendable {
     case already(source: String, quote: String)
+    /// An earlier record has the mark, but smaller, lighter or fewer. The web app keeps this as "already recorded"
+    /// with a `worse` reason; it is never struck, since the mark may have got worse.
+    case worse(source: String, quote: String, why: String)
     case notRecorded(reason: String?)
     case unclear(reason: String?)
     case invalid(error: String)
@@ -17,11 +20,17 @@ nonisolated enum EarlierVerdict: Equatable, Sendable {
     /// The word the web app stores for this verdict.
     var word: String {
         switch self {
-        case .already: "already recorded"
+        case .already, .worse: "already recorded"
         case .notRecorded: "not recorded"
         case .unclear: "unclear"
         case .invalid: "invalid"
         }
+    }
+
+    /// What the ledger says, as checkLine in review.ts words it.
+    var outcome: String {
+        if case .worse = self { return "recorded before, may be worse" }
+        return word
     }
 }
 
@@ -71,8 +80,44 @@ nonisolated enum EarlierCheck {
 
     private static let wrapping = CharacterSet(charactersIn: "\"'\u{201C}\u{201D}")
 
+    /// Words a clerk uses to say a mark was small. "Light" in "light switch" or "light fitting" is the item, not a size.
+    static let mild = try! NSRegularExpression(pattern: #"\b(hairline|slight|slightly|minor|small|faint|minimal|superficial|lightly|light(?!\s+(?:switch|fitting|bulb|pull|shade|fixture)))\b"#)
+    /// Words a clerk uses to say a mark is large.
+    static let strong = try! NSRegularExpression(pattern: #"\b(heavy|heavily|large|significant|extensive|severe|deep|major|badly)\b"#)
+    /// "3x" or "3 x": how many. [0-9] rather than \d, since JavaScript's \d is ASCII only.
+    private static let counted = try! NSRegularExpression(pattern: #"\b([0-9]+)\s*x\b"#)
+
+    /// The first capture group of the first match, as JavaScript's `s.match(re)?.[1]`.
+    private static func group(_ re: NSRegularExpression, _ s: String) -> String? {
+        guard let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)), let r = Range(m.range(at: 1), in: s) else { return nil }
+        return String(s[r])
+    }
+
+    private static func count(_ s: String) -> Int? { group(counted, s).flatMap { Int($0) } }
+
+    /// The sentence of an earlier record that holds the quote: a quote can leave out the word that says how big it was.
+    static func sentenceWith(_ text: String, _ quote: String) -> String {
+        let q = squash(quote)
+        guard !q.isEmpty else { return quote }
+        return text.components(separatedBy: CharacterSet(charactersIn: ".|"))
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { squash($0).contains(q) } ?? quote
+    }
+
+    /// Code check: an earlier record that names the same mark but smaller, lighter or fewer does not settle a line.
+    /// Deterioration is what a deposit decision is about, so such a line is never struck. Returns why, or nil.
+    static func worseThan(_ claim: String, _ earlier: String) -> String? {
+        let c = claim.lowercased()
+        let e = earlier.lowercased()
+        if let m = group(mild, e), group(mild, c) == nil { return "the earlier record says \"\(m)\"" }
+        if let s = group(strong, c), group(strong, e) == nil { return "the check-out says \"\(s)\"" }
+        if let nc = count(c), let ne = count(e), nc > ne { return "the earlier record counts \(ne), the check-out \(nc)" }
+        return nil
+    }
+
     /// Code check: "already recorded" stands only if the quote really is in an earlier record and names the mark.
-    static func check(raw: String, earlier: [EarlierRecord], mark: String? = nil) -> EarlierVerdict {
+    /// With the claim (the line's words), an earlier sentence that says the mark was smaller makes it `.worse`.
+    static func check(raw: String, earlier: [EarlierRecord], mark: String? = nil, claim: String? = nil) -> EarlierVerdict {
         guard let data = raw.data(using: .utf8),
               let any = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
         else { return .invalid(error: "not valid JSON") }
@@ -91,6 +136,9 @@ nonisolated enum EarlierCheck {
         }
         if let mark, !MarkWords.quoteMentions(mark, quote) {
             return .unclear(reason: "the quote does not mention a \(mark)")
+        }
+        if let claim, !claim.isEmpty, let why = worseThan(claim, sentenceWith(hit.text, quote)) {
+            return .worse(source: hit.source, quote: quote, why: why)
         }
         return .already(source: hit.source, quote: quote)
     }
