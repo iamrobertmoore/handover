@@ -1,11 +1,14 @@
 import SwiftUI
 
-/// One claimed-new mark, as a row on the wall led by its sticker: the clerk's words, what Chrome found, what this
-/// iPhone found, and this party's view. Rows are separated by a 1pt rule, never boxed.
+/// One claimed-new mark, as a row on the wall led by its sticker: the clerk's words, the first check, this iPhone's
+/// double-check, and this party's view. Rows are separated by a 1pt rule, never boxed. The first time the review
+/// loads, the rows rise in one after another and each sticker slaps on as its row arrives.
 struct LineRow: View {
     let store: ReviewStore
     let review: SharedReview
     let line: SharedLine
+    /// The row's place in the whole review, for the staggered entrance.
+    var index = 0
 
     var body: some View {
         let party = store.party
@@ -13,7 +16,7 @@ struct LineRow: View {
         let theirs = review.stance(line.key, party.other)
         let locked = review.bothSigned || review.signature(party) != nil
         HStack(alignment: .top, spacing: 14) {
-            Sticker(kind: StickerKind(line.state), size: 44)
+            Sticker(kind: StickerKind(line.state), size: 44, delay: RiseIn.delay(index) + 0.1)
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
@@ -47,6 +50,7 @@ struct LineRow: View {
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.rule).frame(height: 1) }
+        .modifier(RiseIn(index: index))
     }
 
     private var isAlready: Bool { if case .already = line.state { true } else { false } }
@@ -73,19 +77,34 @@ struct LineRow: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Where the earlier record is from, and where it was found: on the device of whoever shared the review, or, said
+    /// plainly in blue, in the cloud with their consent.
+    private func found(_ source: String, _ by: String) -> some View {
+        let whose = Plain.whose(review.shared.by, store.party)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(source)
+            if by == "cloud" {
+                Text("Checked in the cloud, with \(whose) consent").foregroundStyle(Theme.blueInk)
+            } else {
+                Text("Found on \(whose) device")
+            }
+        }
+        .font(.footnote).foregroundStyle(Theme.ink2)
+    }
+
     @ViewBuilder private var evidence: some View {
         switch line.state {
-        case let .already(source, quote, _):
+        case let .already(source, quote, by):
             VStack(alignment: .leading, spacing: 6) {
                 verdict("Already recorded", Theme.greenInk)
                 self.quote(quote)
-                Text(source).font(.footnote).foregroundStyle(Theme.ink2)
+                found(source, by)
             }
-        case let .worse(source, quote, _, why):
+        case let .worse(source, quote, by, why):
             VStack(alignment: .leading, spacing: 6) {
                 verdict("Recorded before, but smaller", Theme.yellowInk)
                 self.quote(quote)
-                Text(source).font(.footnote).foregroundStyle(Theme.ink2)
+                found(source, by)
                 Text(Plain.worse(why)).font(.footnote).foregroundStyle(Theme.ink).padding(.top, 4)
                     .accessibilityIdentifier("why-\(line.key)")
             }
@@ -109,14 +128,14 @@ struct LineRow: View {
     }
 }
 
-/// Chrome's reading beside this iPhone's, and the button that asks for the iPhone's.
+/// The first check beside this iPhone's double-check, and the button that asks for the double-check.
 private struct Readings: View {
     let store: ReviewStore
     let review: SharedReview
     let line: SharedLine
 
     var body: some View {
-        let first = Plain.firstReading(line.state)
+        let first = Plain.firstReading(line.state, whose: Plain.whose(review.shared.by, store.party))
         let second = review.secondOpinions[line.key]
         let busy = store.checking.contains(line.key)
         let ready = store.deviceStatus.isReady
@@ -132,13 +151,13 @@ private struct Readings: View {
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.ink2) }
                 if second.verdict == "invalid" {
                     // A model error is not a reading: say so plainly, and never call it a disagreement.
-                    Text("The iPhone's model gave no answer for this line, so there is no second reading yet.").font(.footnote).foregroundStyle(Theme.ink2)
+                    Text("Your iPhone gave no answer for this mark, so there is no double-check yet.").font(.footnote).foregroundStyle(Theme.ink2)
                 } else if let reason = second.reason {
                     Text(second.isWorse ? Plain.worse(reason) : Plain.reason(reason)).font(.footnote)
                         .foregroundStyle(second.isWorse ? Theme.yellowInk : Theme.ink2)
                 }
                 if second.verdict != "invalid", Plain.secondVerdict(second) != first.verdict, first.verdict != "could not read" {
-                    Text("The two readings differ: worth talking through.").font(.footnote.weight(.bold)).foregroundStyle(Theme.yellowInk)
+                    Text("The two checks differ: worth talking through.").font(.footnote.weight(.bold)).foregroundStyle(Theme.yellowInk)
                 }
             }
             if line.mark != nil {
@@ -147,7 +166,7 @@ private struct Readings: View {
                 } label: {
                     HStack(spacing: 8) {
                         if busy { ScanIndicator(size: 8) }
-                        Text(busy ? "Checking on this iPhone" : second == nil ? "Check on this iPhone" : "Check again on this iPhone")
+                        Text(busy ? "Double-checking on my iPhone" : second == nil ? "Double-check on my iPhone" : "Double-check again")
                     }
                     .font(.footnote.weight(.bold))
                     .padding(.horizontal, 16)
@@ -165,49 +184,47 @@ private struct Readings: View {
     }
 }
 
-/// The code's reasons, in words a tenant or landlord would use (the same wording as the web app).
+/// The check's reasons, in words a tenant or landlord would use. No talk of models or code here: the ledger at the
+/// foot of the review is where the technical record lives.
 enum Plain {
     static func reason(_ reason: String) -> String {
         if reason == "an earlier record may cover it" { return "An earlier record may cover it, but not clearly." }
         if reason.hasPrefix("the quote does not mention a") {
             let kind = reason.replacingOccurrences(of: #"^the quote does not mention an? "#, with: "", options: .regularExpression)
-            return "The model pointed to an earlier record that does not mention \(kind), so its answer was set aside."
+            return "The check pointed to an earlier record that does not mention \(kind), so that answer was set aside."
         }
-        if reason.hasPrefix("the quoted words are not in") { return "The model quoted words that are not in any earlier record, so its answer was set aside." }
-        if reason == "the on-device model could not read this note" { return "The on-device model could not read this note in time. Read the clerk\u{2019}s words above." }
-        if reason.hasPrefix("no usable answer") || reason.hasPrefix("no answer within") { return "The on-device model gave no usable answer in time." }
-        if reason == "no earlier record for this item" { return "No earlier report covers this item, so code settled it without a model." }
-        if reason.hasPrefix("no earlier record mentions") { return "No earlier record uses a word for this kind of mark, so code settled it without a model." }
+        if reason.hasPrefix("the quoted words are not in") { return "The check quoted words that are not in any earlier record, so that answer was set aside." }
+        if reason == "the on-device model could not read this note" { return "This note could not be read in time. Read the clerk\u{2019}s words above." }
+        if reason.hasPrefix("no usable answer") || reason.hasPrefix("no answer within") { return "No clear answer came back in time." }
+        if reason == "no earlier record for this item" { return "No earlier report covers this item." }
+        if reason.hasPrefix("no earlier record mentions") { return "No earlier record uses a word for this kind of mark." }
         return reason
     }
 
-    static func firstReading(_ s: LineState) -> (who: String, verdict: String, cloud: Bool) {
+    /// "their" when the other party shared the review, "your" when this party did.
+    static func whose(_ sharedBy: String, _ party: Party) -> String { sharedBy == party.rawValue ? "your" : "their" }
+
+    static func firstReading(_ s: LineState, whose: String) -> (who: String, verdict: String, cloud: Bool) {
         switch s {
-        case let .already(_, _, by): (who(by), "already recorded", by == "cloud")
-        case let .worse(_, _, by, _): (who(by), smaller, by == "cloud")
-        case let .new(_, by): (who(by), "not recorded", by == "cloud")
-        case let .look(reason): ("Chrome (Gemini Nano)", reason == "the on-device model could not read this note" ? "could not read" : "unclear", false)
+        case let .already(_, _, by): (who(by, whose), "already recorded", by == "cloud")
+        case let .worse(_, _, by, _): (who(by, whose), smaller, by == "cloud")
+        case let .new(_, by): (who(by, whose), "not recorded", by == "cloud")
+        case let .look(reason): ("First check", reason == "the on-device model could not read this note" ? "could not read" : "unclear", false)
         }
     }
 
-    private static func who(_ by: String) -> String {
-        switch by {
-        case "cloud": "Gemini in the cloud, with consent"
-        case "code": "Chrome (code, no model needed)"
-        default: "Chrome (Gemini Nano)"
-        }
+    /// Who made the first check. Anything that went to the cloud says so.
+    private static func who(_ by: String, _ whose: String) -> String {
+        by == "cloud" ? "First check, in the cloud with \(whose) consent" : "First check"
     }
 
     static let smaller = "recorded before, but smaller"
 
-    /// Why code kept a line open although an earlier record has the mark (the web app's wording).
-    static func worse(_ why: String) -> String { "Code kept this line open: \(why), so the mark may have got worse." }
+    /// Why a line stays open although an earlier record has the mark.
+    static func worse(_ why: String) -> String { "Kept open because \(why), so the mark may have got worse." }
 
-    /// The iPhone's verdict in the same words as the first reading, so the two can be compared.
+    /// The iPhone's verdict in the same words as the first check, so the two can be compared.
     static func secondVerdict(_ o: SecondOpinion) -> String { o.isWorse ? smaller : o.verdict }
 
-    static func secondWho(_ o: SecondOpinion) -> String {
-        let byCode = o.ms == 0 && (o.reason?.hasPrefix("no earlier record") ?? false)
-        return byCode ? "iPhone (code, no model needed)" : "iPhone (\(OnDeviceModel.label))"
-    }
+    static func secondWho(_ o: SecondOpinion) -> String { "Your iPhone" }
 }

@@ -123,7 +123,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       <section className="hero">
         <div className="hero-copy">
           <h1>Was that mark already there?</h1>
-          <p className="lede">Handover checks a check-out report against the earlier ones, on your device.</p>
+          <p className="lede">See which “new” damage was already there before you moved in.</p>
           <div className="actions">
             <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
               {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
@@ -176,21 +176,28 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
         <ol>
           <li>
             <div className="how-pic pic-reports" aria-hidden="true">
-              <span>2024</span>
-              <span>2026</span>
-            </div>
-            <h3>Drop the reports</h3>
-            <p>The check-out and any earlier reports for the home. Opened in your browser, never uploaded.</p>
-          </li>
-          <li>
-            <div className="how-pic pic-match" aria-hidden="true">
-              <span className="was">Rub marks to paintwork beside power point</span>
-              <span className="now">
-                <Sticker kind="already" small /> scuffing to wall by socket
+              <span>
+                <img src="/sample/bed1-ceiling-2024.jpg" alt="" />
+                2024
+              </span>
+              <span>
+                <img src="/sample/bed1-ceiling-2026.jpg" alt="" />
+                2026
               </span>
             </div>
-            <h3>Gemini Nano checks every mark</h3>
-            <p>Each mark called new is looked for in the earlier reports. Code checks every quote word for word.</p>
+            <h3>Add your reports</h3>
+            <p>The check-out and any earlier ones for the same home. They stay on your computer.</p>
+          </li>
+          <li>
+            <div className="how-pic pic-photos" aria-hidden="true">
+              <img src="/sample/hall-walls-2024.jpg" alt="" />
+              <span className="with">
+                <img src="/sample/hall-walls-2026.jpg" alt="" />
+                <Sticker kind="already" small />
+              </span>
+            </div>
+            <h3>It finds what was already there</h3>
+            <p>Gemini Nano, on your own computer, looks for each “new” mark in the earlier reports and quotes them.</p>
           </li>
           <li>
             <div className="how-pic pic-sign" aria-hidden="true">
@@ -198,11 +205,11 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
                 <Sticker kind="already" small /> Tenant signed on iPhone
               </span>
               <span>
-                <Sticker kind="already" small /> Landlord signed in Chrome
+                <Sticker kind="already" small /> Landlord signed on a laptop
               </span>
             </div>
             <h3>Both sides sign</h3>
-            <p>Tenant and landlord agree or dispute each line on their own device, then sign one list.</p>
+            <p>You and your landlord or tenant agree or dispute each mark on your own phones or computers, then sign.</p>
           </li>
         </ol>
       </section>
@@ -214,9 +221,9 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
           <small>TDS Statistical Briefing 2024/25</small>
         </div>
         <div>
-          <b>0 characters</b>
-          <p>of your reports leave this device, unless you share a review or ask the cloud about one line.</p>
-          <small>Every model call is in the ledger</small>
+          <b>Nothing</b>
+          <p>leaves your computer, unless you choose to share a review or ask for a second opinion on one line.</p>
+          <small>Every check is listed, so you can see where it ran</small>
         </div>
       </section>
 

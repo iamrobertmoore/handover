@@ -174,7 +174,7 @@ struct ScanRing: View {
     }
 }
 
-/// The small busy mark beside "Checking on this iPhone": a blank sticker with the scan ring turning round it, in
+/// The small busy mark beside "Double-checking on my iPhone": a blank sticker with the scan ring turning round it, in
 /// place of the system spinner.
 struct ScanIndicator: View {
     var size: CGFloat = 10
@@ -231,6 +231,70 @@ struct DotField: View {
         let (from, to, f) = p < 9 ? (stops[0], stops[1], p / 9) : (stops[1], stops[2], (p - 9) / 9)
         let e = f * f * (3 - 2 * f) // ease-in-out
         return UnitPoint(x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e)
+    }
+}
+
+/// A row's first entrance: it rises 8pt and fades in, `index` steps of 40 ms after the first, once. With Reduce
+/// Motion it is simply there.
+struct RiseIn: ViewModifier {
+    let index: Int
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    /// The delay before row `index` starts to rise. Rows past the first screenful share the last step.
+    static func delay(_ index: Int) -> Double { 0.04 * Double(min(index, 14)) }
+
+    func body(content: Content) -> some View {
+        let on = shown || reduceMotion
+        content
+            .opacity(on ? 1 : 0)
+            .offset(y: on ? 0 : 8)
+            .onAppear {
+                guard !shown, !reduceMotion else { return }
+                withAnimation(.easeOut(duration: 0.32).delay(Self.delay(index))) { shown = true }
+            }
+    }
+}
+
+/// Marks the run of a `Text` that `PulseRenderer` swells, such as the red count in the review headline.
+nonisolated struct PulseRun: TextAttribute {}
+
+/// Draws text as usual, except the runs marked `PulseRun`, which swell and settle once each time `beat` animates
+/// up by one. At rest on a whole number nothing moves.
+nonisolated struct PulseRenderer: TextRenderer, Animatable {
+    var beat: Double
+
+    var animatableData: Double {
+        get { beat }
+        set { beat = newValue }
+    }
+
+    func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
+        let f = beat - beat.rounded(.down)
+        let s = 1 + 0.22 * sin(.pi * f)
+        for line in layout {
+            for run in line {
+                guard run[PulseRun.self] != nil, s > 1.0001 else {
+                    ctx.draw(run)
+                    continue
+                }
+                let b = run.typographicBounds.rect
+                var c = ctx
+                c.translateBy(x: b.midX, y: b.midY)
+                c.scaleBy(x: s, y: s)
+                c.translateBy(x: -b.midX, y: -b.midY)
+                c.draw(run)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Digits that roll to their new value on a spring when `value` changes. With Reduce Motion they just change.
+    func rollingNumber(_ value: Double, reduceMotion: Bool) -> some View {
+        contentTransition(reduceMotion ? .identity : .numericText(value: value))
+            .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.82), value: value)
     }
 }
 
@@ -310,7 +374,8 @@ extension View {
     }
 }
 
-/// Agree or dispute, as the web app's pill-shaped segmented control: the chosen side is filled with ink.
+/// Agree or dispute, as the web app's pill-shaped segmented control: the chosen side is filled with ink, and the
+/// ink pill slides across when the choice changes, with a light tick of haptics.
 struct Segmented<T: Hashable>: View {
     let options: [(T, String)]
     let selected: T?
@@ -318,6 +383,9 @@ struct Segmented<T: Hashable>: View {
     /// Gives each button an identifier like "agree-2_1-0" for UI tests.
     var idSuffix: String?
     let onPick: (T) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pill
 
     var body: some View {
         HStack(spacing: 0) {
@@ -328,7 +396,9 @@ struct Segmented<T: Hashable>: View {
                         .padding(.horizontal, 18)
                         .frame(minHeight: Theme.hit - 6)
                         .foregroundStyle(textColor(on))
-                        .background(Capsule().fill(on ? (disabled ? Theme.wall3 : Theme.ink) : .clear))
+                        .background {
+                            if on { Capsule().fill(disabled ? Theme.wall3 : Theme.ink).matchedGeometryEffect(id: "pill", in: pill) }
+                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -339,6 +409,8 @@ struct Segmented<T: Hashable>: View {
         .padding(3)
         .background(Capsule().fill(disabled ? Theme.wall2 : Theme.wall))
         .overlay(Capsule().strokeBorder(Theme.rule))
+        .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8), value: selected)
+        .sensoryFeedback(.selection, trigger: selected)
         .disabled(disabled)
     }
 

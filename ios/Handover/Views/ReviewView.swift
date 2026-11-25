@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Screen 2: the shared review, live from Firestore. Lines grouped by room, each with Chrome's reading, the
-/// iPhone's second reading, and this party's view. Sign once every line has a view.
+/// Screen 2: the shared review, live from Firestore. Lines grouped by room, each with the first check (made where the
+/// review was shared), this iPhone's double-check, and this party's view. Sign once every line has a view.
 struct ReviewView: View {
     @State private var store: ReviewStore
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Goes up by one each time the count still to discuss changes, which swells its red number once.
+    @State private var beat = 0.0
 
     init(route: Route) {
         _store = State(initialValue: ReviewStore(code: route.code, party: route.party))
@@ -38,10 +41,12 @@ struct ReviewView: View {
         header(r)
         DevicePanel(store: store, review: r)
         SignaturesView(store: store, review: r)
+        // Each row's place in the whole review, so the rows rise in one stagger from top to bottom.
+        let order = Dictionary(r.rooms.flatMap(\.lines).enumerated().map { ($1.key, $0) }, uniquingKeysWith: { a, _ in a })
         ForEach(r.rooms, id: \.room) { room in
             VStack(alignment: .leading, spacing: 0) {
                 RoomHeading(text: room.room, kinds: room.lines.map { StickerKind($0.state) }).padding(.top, 28)
-                ForEach(room.lines) { LineRow(store: store, review: r, line: $0) }
+                ForEach(room.lines) { LineRow(store: store, review: r, line: $0, index: order[$0.key] ?? 0) }
             }
         }
         LedgerView(review: r)
@@ -49,10 +54,16 @@ struct ReviewView: View {
 
     private func header(_ r: SharedReview) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("\(Text("\(r.stillToDiscuss)").foregroundStyle(Theme.redInk)) of \(r.lines.count) new marks still to discuss")
+            Text("\(Text("\(r.stillToDiscuss)").foregroundStyle(Theme.redInk).customAttribute(PulseRun())) of \(r.lines.count) new marks still to discuss")
                 .font(Theme.display(size: 36)).tracking(Theme.displayTracking(36))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .textRenderer(PulseRenderer(beat: beat))
+                .rollingNumber(Double(r.stillToDiscuss), reduceMotion: reduceMotion)
+                .onChange(of: r.stillToDiscuss) {
+                    guard !reduceMotion else { return }
+                    withAnimation(.easeOut(duration: 0.5)) { beat += 1 }
+                }
                 .padding(.top, 8)
                 .accessibilityIdentifier("title")
             Text(subtitle(r)).font(.subheadline).foregroundStyle(Theme.ink2)
@@ -79,6 +90,7 @@ struct ReviewView: View {
                         Text("Still claimed")
                         Text("\(Text(Format.pounds(m.proposed - m.alreadyRecorded)).font(Theme.display(size: 48).monospacedDigit()).tracking(Theme.displayTracking(48))) of \(Format.pounds(m.proposed)) proposed")
                             .fixedSize(horizontal: false, vertical: true)
+                            .rollingNumber(m.proposed - m.alreadyRecorded, reduceMotion: reduceMotion)
                     }
                     .font(.system(size: 19, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.ink)
                     if m.alreadyRecorded > 0 {
@@ -105,6 +117,7 @@ struct ReviewView: View {
         HStack(spacing: 12) {
             Sticker(kind: kind, size: 28)
             Text("\(n)").font(Theme.display(size: 28).monospacedDigit()).tracking(Theme.displayTracking(28)).foregroundStyle(Theme.ink)
+                .rollingNumber(Double(n), reduceMotion: reduceMotion)
                 .frame(minWidth: 22, alignment: .leading)
             Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink2)
         }
@@ -116,14 +129,15 @@ struct ReviewView: View {
         var s = "Shared review of the check-out of \(Format.day(r.checkOutDate)). "
         if struck > 0 { s += "\(struck) \(struck == 1 ? "was" : "were") already written down in an earlier record. " }
         if !r.checkedAgainst.isEmpty { s += "Checked against \(r.checkedAgainst.joined(separator: " and ")). " }
-        return s + "Shared by the \(r.shared.by): \(r.shared.chars) characters of report text, no photos."
+        return s + "Shared by the \(r.shared.by). Text only, no photos."
     }
 }
 
-/// What this iPhone's own model can do here, and the button that runs it on every line.
+/// Whether this iPhone can double-check the marks itself, and the button that does it for every line.
 private struct DevicePanel: View {
     let store: ReviewStore
     let review: SharedReview
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let pending = review.lines.filter { $0.mark != nil && review.secondOpinions[$0.key] == nil }.count
@@ -131,10 +145,10 @@ private struct DevicePanel: View {
         VStack(alignment: .leading, spacing: 12) {
             switch store.deviceStatus {
             case .ready:
-                Text("Apple on-device model ready. Checks stay on this iPhone: 0 characters sent.")
-                    .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink)
+                Text("Your iPhone can double-check every mark. Nothing leaves your phone.")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
             case let .unavailable(why):
-                Text(why).font(.footnote).foregroundStyle(Theme.ink2)
+                Text(Self.plain(why)).font(.footnote).foregroundStyle(Theme.ink2)
                     .accessibilityIdentifier("deviceUnavailable")
             }
             Button {
@@ -142,7 +156,8 @@ private struct DevicePanel: View {
             } label: {
                 HStack(spacing: 8) {
                     if !store.checking.isEmpty { ScanIndicator(size: 10) }
-                    Text(pending == 0 ? "Every line checked on this iPhone" : "Check all on this iPhone (\(pending))")
+                    Text(pending == 0 ? "Every mark double-checked" : "Double-check all \(pending)")
+                        .rollingNumber(Double(pending), reduceMotion: reduceMotion)
                 }
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .padding(.horizontal, 20)
@@ -156,16 +171,32 @@ private struct DevicePanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.wall2))
     }
+
+    /// Why this iPhone cannot double-check, in the words of someone holding it.
+    private static func plain(_ why: String) -> String {
+        if why.contains("Apple Intelligence") { return "To double-check on this iPhone, turn on Apple Intelligence in Settings." }
+        if why.contains("downloading") { return "Apple Intelligence is still downloading on this iPhone. You can double-check once it has finished." }
+        return "This iPhone cannot double-check marks itself. The first check is still here for every mark."
+    }
 }
 
+/// The signing box. Each signature that lands ticks its circle with a spring and a success haptic, and when both
+/// are in the box turns green with a small spring.
 private struct SignaturesView: View {
     let store: ReviewStore
     let review: SharedReview
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Pop {
+        var scale = 1.0
+        var tilt = 0.0
+    }
 
     var body: some View {
         let party = store.party
         let mine = review.signature(party)
         let ready = review.canSign(party)
+        let signed = Party.allCases.filter { review.signature($0) != nil }.count
         let disputed = review.lines.filter { l in Party.allCases.contains { review.stance(l.key, $0) == .dispute } }.count
         VStack(alignment: .leading, spacing: 12) {
             Text(review.bothSigned ? "Signed by both parties. This review is closed." : "Sign when every line has your view")
@@ -177,6 +208,7 @@ private struct SignaturesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(review.bothSigned ? "Deduction agreed" : "Agreed so far"): \(Text(Format.pounds(m.agreed)).fontWeight(.heavy)) of \(Format.pounds(m.proposed)) proposed")
                         .font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink)
+                        .rollingNumber(m.agreed, reduceMotion: reduceMotion)
                     if m.dropped != 0 {
                         Text("\(Format.pounds(m.dropped)) dropped as already recorded")
                             .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.ink2)
@@ -195,7 +227,9 @@ private struct SignaturesView: View {
                     HStack(spacing: 8) {
                         Image(systemName: review.signature(p) == nil ? "circle" : "checkmark.circle.fill")
                             .foregroundStyle(review.signature(p) == nil ? Theme.ink3 : Theme.green)
-                        Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "Chrome"), \(Format.time($0.at))" } ?? "not signed")")
+                            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.6), value: review.signature(p) == nil)
+                        Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "the web"), \(Format.time($0.at))" } ?? "not signed")")
                             .font(.footnote).foregroundStyle(Theme.ink2)
                     }
                 }
@@ -218,6 +252,20 @@ private struct SignaturesView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(review.bothSigned ? Theme.greenWash : Theme.wall2))
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: review.bothSigned)
+        .keyframeAnimator(initialValue: Pop(), trigger: reduceMotion ? 0 : signed) { box, pop in
+            box.scaleEffect(pop.scale).rotation3DEffect(.degrees(pop.tilt), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+        } keyframes: { _ in
+            KeyframeTrack(\.scale) {
+                SpringKeyframe(1.025, duration: 0.16, spring: .snappy)
+                SpringKeyframe(1, duration: 0.5, spring: .bouncy)
+            }
+            KeyframeTrack(\.tilt) {
+                SpringKeyframe(-8, duration: 0.16, spring: .snappy)
+                SpringKeyframe(0, duration: 0.5, spring: .bouncy)
+            }
+        }
+        .sensoryFeedback(.success, trigger: signed) { old, new in new > old }
     }
 }
 

@@ -61,3 +61,8 @@
   demo of three sample lines being checked (scan, sticker, earlier words, the money still claimed). Below it, three
   steps from PDF to a signed list, the deposit-dispute figure, and the drop zone for your own reports. A slow dot
   field drifts behind the hero, on the web and the iPhone app, and lines being checked carry a turning scan ring.
+- The landing demo now uses the sample flat's real photos: the earlier report's photo beside the check-out photo of
+  the same spot, with the sticker landing on the check-out photo and the money changing. Plainer wording for tenants
+  and landlords on the landing page and in the iPhone app (no browser or model names on the main screens), and more
+  motion in the iPhone app: rolling numbers, rows that rise in, floating stickers, a sliding agree/dispute pill and
+  haptics on signing.

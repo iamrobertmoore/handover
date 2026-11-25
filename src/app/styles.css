@@ -56,6 +56,7 @@
   --band-dot: rgb(255 255 255 / 0.07);
   --scan: rgb(47 91 255 / 0.10);
   --scan-ring: rgb(47 91 255 / 0.35);
+  --scan-glow: rgb(47 91 255 / 0.18);
   --sans: 'Archivo', system-ui, sans-serif;
   --mono: 'Google Sans Code', ui-monospace, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
@@ -181,32 +182,37 @@ button:disabled { cursor: not-allowed; }
 .legend { list-style: none; margin: var(--s8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
 .legend li { display: flex; align-items: center; gap: var(--s2); font-size: 14px; font-weight: 700; color: var(--ink-2); }
 
-/* The demo: a slice of the review, alive */
-.demo { margin: 0; background: var(--demo-bg); border-radius: 20px; box-shadow: var(--demo-drop); padding: var(--s5) var(--s6) var(--s4); position: relative; overflow: hidden; }
-.demo-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding-bottom: var(--s3); border-bottom: 2px solid var(--ink); font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.demo-claimed { font-size: 14px; color: var(--ink); }
-.demo-claimed b { font-size: 26px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.02em; margin-left: var(--s1); display: inline-block; animation: tick 420ms var(--ease-out); }
+/* The demo: the earlier photo beside the check-out photo, and the sticker that lands */
+.demo { margin: 0; background: var(--demo-bg); border-radius: 22px; box-shadow: var(--demo-drop); padding: var(--s5); position: relative; overflow: hidden; }
+.demo-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding-bottom: var(--s3); font-size: 14px; font-weight: 700; color: var(--ink); }
+.demo-claimed { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.demo-claimed b { font-size: 26px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.02em; margin-left: var(--s1); color: var(--ink); display: inline-block; animation: tick 420ms var(--ease-out); }
 @keyframes tick { from { transform: translateY(-40%); opacity: 0; } }
-.demo ul { list-style: none; margin: 0; padding: 0; }
-.demo-row { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); min-height: 92px; }
-.demo-row::after { content: ''; position: absolute; inset: 0 -24px; background: linear-gradient(90deg, transparent, var(--scan), transparent); opacity: 0; transform: translateX(-60%); pointer-events: none; }
-.demo-row.is-scanning::after { opacity: 1; animation: scan 1.1s var(--ease-out) forwards; }
-@keyframes scan { to { transform: translateX(60%); } }
-.demo-row.is-scanning .sticker.checking { box-shadow: 0 0 0 3px var(--scan-ring); }
-.demo-room { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); }
-.demo-words { display: flex; justify-content: space-between; gap: var(--s3); font-size: 17px; font-weight: 700; line-height: 1.3; }
-.demo-amt { font-weight: 800; white-space: nowrap; }
-.demo-row.is-already .what { color: var(--ink-2); background: linear-gradient(var(--strike), var(--strike)) no-repeat 0 60% / 100% 2px; animation: strike 0.5s var(--ease-out); }
-.demo-row.is-already .demo-amt { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--green); }
-.demo-row.is-new .demo-amt { color: var(--red-ink); }
-.demo-found { display: grid; gap: 2px; margin-top: var(--s1); font-size: 14px; min-height: 20px; }
-.demo-found q { color: var(--ink); animation: rise 420ms var(--ease-out); }
-.demo-found small { font-size: 12px; font-weight: 600; animation: rise 420ms var(--ease-out); }
-.demo-row.is-already small { color: var(--green-ink); }
-.demo-row.is-worse small { color: var(--yellow-ink); }
-.demo-row.is-new small { color: var(--red-ink); }
+.demo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); animation: rise 500ms var(--ease-out); }
+.demo-shot { position: relative; display: grid; gap: var(--s2); align-content: start; }
+.demo-shot img, .demo-none { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; display: block; background: var(--wall-2); }
+.demo-none { display: grid; place-items: center; text-align: center; padding: var(--s4); border: 2px dashed var(--wall-3); background: none; color: var(--ink-3); font-size: 14px; font-weight: 700; }
+.demo-label { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.demo-shot.now .demo-label { color: var(--red-ink); }
+.demo-shot q { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.demo-shot.now img { transition: filter var(--dur-short); }
+.demo-pair.is-scanning .demo-shot.now::after { content: ''; position: absolute; left: 0; right: 0; top: 26px; aspect-ratio: 4 / 5; border-radius: 14px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0 44%, var(--scan-glow) 49%, var(--blue) 50%, var(--scan-glow) 51%, transparent 56%) 0 100% / 100% 300% no-repeat;
+  animation: sweep 1.25s var(--ease-out) forwards; }
+@keyframes sweep { to { background-position: 0 0; } }
+.demo-stamp { position: absolute; right: -6px; top: 18px; }
+.demo-stamp .sticker { width: 64px; height: 64px; --tilt: -10deg; }
+.demo-stamp .sticker svg { width: 30px; height: 30px; }
+.demo-verdict { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: 12px; background: var(--wall-2); font-size: 15px; font-weight: 700; color: var(--ink-2); transition: background-color var(--dur-short), color var(--dur-short); }
+.demo-verdict b { font-size: 20px; font-weight: 800; font-stretch: 120%; color: var(--ink); }
+.demo-verdict b.gone { text-decoration: line-through; text-decoration-color: var(--green); color: var(--ink-3); }
+.demo-verdict.on.is-already { background: color-mix(in srgb, var(--green) 16%, var(--demo-bg)); color: var(--green-ink); }
+.demo-verdict.on.is-worse { background: color-mix(in srgb, var(--yellow) 22%, var(--demo-bg)); color: var(--yellow-ink); }
+.demo-verdict.on.is-new { background: color-mix(in srgb, var(--red) 14%, var(--demo-bg)); color: var(--red-ink); }
+.demo-pips { list-style: none; margin: var(--s4) 0 0; padding: 0; display: flex; gap: var(--s2); justify-content: center; }
+.demo-pips li { opacity: 0.35; transition: opacity var(--dur-short), transform var(--dur-short); }
+.demo-pips li.on { opacity: 1; transform: scale(1.15); }
 @keyframes rise { from { transform: translateY(6px); opacity: 0; } }
-.demo figcaption { margin-top: var(--s3); font-size: 12px; color: var(--ink-3); }
 
 /* How it works */
 .how { padding: var(--s12) 0; border-top: 2px solid var(--ink); }
@@ -219,10 +225,15 @@ button:disabled { cursor: not-allowed; }
 .how p { margin: 0; color: var(--ink-2); max-width: 34ch; }
 .how-pic { height: 132px; border-radius: var(--r-row); background: var(--wall-2); display: flex; align-items: center; justify-content: center; gap: var(--s3); padding: var(--s4); overflow: hidden; }
 .pic-reports span { width: 64px; height: 84px; border-radius: 6px; background: var(--wall); box-shadow: var(--sticker-drop); display: grid; place-items: end center; padding-bottom: var(--s2); font-size: 13px; font-weight: 800; position: relative; }
-.pic-reports span::before { content: ''; position: absolute; top: 12px; left: 10px; right: 10px; height: 30px; background: repeating-linear-gradient(var(--wall-3) 0 3px, transparent 3px 8px); }
 .pic-reports span:last-child { transform: rotate(4deg); }
 .pic-reports span:first-child { transform: rotate(-4deg); }
-.pic-match, .pic-sign { flex-direction: column; align-items: flex-start; justify-content: center; }
+.pic-sign { flex-direction: column; align-items: flex-start; justify-content: center; }
+.pic-photos { gap: var(--s2); }
+.pic-photos img { height: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.pic-photos .with { position: relative; height: 100%; }
+.pic-photos .with .sticker { position: absolute; right: -10px; top: -6px; }
+.pic-reports span { overflow: hidden; }
+.pic-reports img { position: absolute; top: 10px; left: 8px; right: 8px; width: calc(100% - 16px); height: 44px; object-fit: cover; border-radius: 3px; }
 .pic-match span, .pic-sign span { display: flex; align-items: center; gap: var(--s2); font-size: 14px; font-weight: 700; }
 .pic-match .was { color: var(--ink-2); font-weight: 500; padding-left: var(--s3); border-left: 3px solid var(--wall-3); font-size: 13px; }
 .pic-match .now .what, .pic-match .now { text-decoration: line-through; text-decoration-color: var(--strike); text-decoration-thickness: 2px; }
