@@ -48,3 +48,7 @@
   - Earlier records are labelled by tenancy ("this tenancy's check-in", "earlier tenancy (2022 to 2024)").
   - A line the device called "not recorded" can be checked again in the cloud, with consent.
   - The sample's earlier report words its marks differently from the check-out, so finding them needs the model.
+- Design pass on every web and iPhone screen, visual and layout only: labels and room names in the body face and
+  sentence case, no tracked capitals or middle-dot strings, progress lines instead of pulsing dots, one evidence
+  column per line with larger photos, money facts on their own rows, focus, active and disabled states, a
+  reduced-motion fallback, and on the iPhone no card inside a card and 44-point targets. README GIF remade.
