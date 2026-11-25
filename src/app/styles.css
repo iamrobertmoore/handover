@@ -182,3 +182,4 @@ label.money input { width: 64px; font: 13px var(--mono); padding: 2px 4px; borde
 .status.done.cloud { color: var(--consent); }
 .status.cloud { color: var(--consent); }
 .status.cloud .pulse { background: var(--consent); }
+.busy-note { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--consent); background: var(--consent-bg); border-radius: 10px; font-size: 14px; }

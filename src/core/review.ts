@@ -25,7 +25,7 @@ export type LineState =
   /** An earlier record has the mark, but smaller, lighter or fewer: never struck, since it may have got worse. */
   | { kind: 'worse'; source: string; quote: string; by: Where; why: string }
   | { kind: 'new'; reason: string; by: Where | 'code' }
-  | { kind: 'look'; reason: string };
+  | { kind: 'look'; reason: string; by?: Where };
 
 export interface ClaimLine {
   id: string;
@@ -140,7 +140,9 @@ export async function checkLine(model: TextModel, line: ClaimLine, where: Where,
   const sent = where === 'cloud' && line.earlier.length ? claimText(line).length : 0;
   const outcome = 'worse' in v && v.worse ? 'recorded before, may be worse' : v.verdict;
   if (line.earlier.length) log({ where, step: 'check earlier records', ms: v.ms, sent, outcome, consentBy, at: now() });
-  return stateFrom(v, where);
+  const state = stateFrom(v, where);
+  // Say when the cloud was asked too, so a line it could not settle does not look untouched.
+  return state.kind === 'look' && where === 'cloud' ? { ...state, by: 'cloud' } : state;
 }
 
 export interface Tally {

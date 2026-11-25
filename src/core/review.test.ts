@@ -156,3 +156,11 @@ describe('stateFrom and tally', () => {
     });
   });
 });
+
+describe('checkLine in the cloud', () => {
+  it('marks a line the cloud could not settle either, so it does not look untouched', async () => {
+    const cloud: TextModel = { generate: async () => ({ text: JSON.stringify({ verdict: 'unclear', source: '', quote: '' }), source: 'cloud' }) };
+    const l = line({ mark: 'stain', words: '3x brown stains to floor', earlier: [{ source: 'earlier tenancy (2024), living room, floor', text: 'Some marking throughout.' }] });
+    expect(await checkLine(cloud, l, 'cloud', () => {}, 'tenant')).toEqual({ kind: 'look', reason: 'an earlier record may cover it', by: 'cloud' });
+  });
+});

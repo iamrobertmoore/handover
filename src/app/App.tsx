@@ -66,8 +66,10 @@ export function App() {
           target={stage.target.report}
           earlier={stage.earlier.map((l) => l.report)}
           party={party}
+          key={stage.mode}
           mode={stage.mode}
           deductions={stage.deductions}
+          onRecorded={() => setStage({ ...stage, mode: 'recorded' })}
           onBack={() => setStage({ at: 'start' })}
           onShared={(code) => {
             history.pushState(null, '', `/r/${code}`);

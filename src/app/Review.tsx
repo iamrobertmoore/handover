@@ -41,11 +41,16 @@ interface Props {
   mode?: Mode;
   /** Proposed deductions from the landlord or agent, by "itemRef:mark" or "itemRef:*". */
   deductions?: Record<string, number>;
+  /** Switches the sample to the recorded run, offered when the cloud keeps refusing. */
+  onRecorded?: () => void;
 }
+
+/** Outcomes a model call gives when it answered; anything else in the ledger is a failure. */
+const ANSWERED = /marks$|recorded|unclear|worse/;
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
-export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {} }: Props) {
+export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
   const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined);
@@ -109,6 +114,14 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
             <p className="sub recorded-note">
               This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome over two runs and put through the same
               checks.
+            </p>
+          ) : null}
+          {mode === 'cloud' && onRecorded && checks.filter((c) => c.where === 'cloud' && !ANSWERED.test(c.outcome)).length >= 3 ? (
+            <p className="busy-note">
+              Gemini in the cloud is refusing calls right now, probably because many people are trying the sample at once.{' '}
+              <button className="link inline" onClick={onRecorded}>
+                Watch the recorded run instead
+              </button>
             </p>
           ) : null}
           {mode === 'cloud' ? (
@@ -281,8 +294,11 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk 
         {s.kind === 'look' ? (
           <>
             <p className="verdict">Needs a person to look</p>
-            <p className="source">{plain(s.reason)}</p>
-            {line.mark ? (
+            <p className="source">
+              {s.by === 'cloud' ? 'Gemini in the cloud read it too and could not settle it either, so this one is for the two of you to decide.' : plain(s.reason)}
+              {s.by === 'cloud' ? <By where="cloud" recorded={recorded} /> : null}
+            </p>
+            {line.mark && s.by !== 'cloud' ? (
               <button className="ask-cloud" onClick={onAsk}>
                 Ask Gemini in the cloud
               </button>
