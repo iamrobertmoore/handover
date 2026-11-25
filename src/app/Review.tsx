@@ -79,7 +79,7 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
           <h2>{title(room)}</h2>
           <ul>
             {ls.map((l) => (
-              <Line key={l.id} line={l} party={party} stances={stances} onTake={take} onAsk={() => setAsking(l)} />
+              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} onTake={take} onAsk={() => setAsking(l)} />
             ))}
           </ul>
         </section>
@@ -148,7 +148,7 @@ function Status({ progress, recorded }: { progress: ReturnType<typeof useReview>
   );
 }
 
-function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
+function Line({ line, party, stances, recorded, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
   const s = line.state;
   const mine = stances[line.id]?.[party];
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
@@ -174,7 +174,7 @@ function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party:
             <blockquote>“{s.quote}”</blockquote>
             <p className="source">
               {s.source}
-              <By where={s.by} />
+              <By where={s.by} recorded={recorded} />
             </p>
             <Photos photos={earlierPhotos} label="earlier" />
           </>
@@ -188,7 +188,7 @@ function Line({ line, party, stances, onTake, onAsk }: { line: ClaimLine; party:
                 : s.reason.startsWith('no earlier record mentions')
                   ? `None of the ${line.earlier.length} earlier records for this room mentions a ${line.mark}.`
                   : `Checked ${line.earlier.length} earlier records.`}
-              {s.by !== 'code' ? <By where={s.by} /> : null}
+              {s.by !== 'code' ? <By where={s.by} recorded={recorded} /> : null}
             </p>
           </>
         ) : null}
@@ -229,8 +229,9 @@ function plain(reason: string) {
   return reason;
 }
 
-function By({ where }: { where: 'on_device' | 'cloud' }) {
-  return <span className={`by ${where}`}>{where === 'cloud' ? 'checked in the cloud, with consent' : 'checked on this device'}</span>;
+function By({ where, recorded }: { where: 'on_device' | 'cloud'; recorded: boolean }) {
+  const label = where === 'cloud' ? 'checked in the cloud, with consent' : recorded ? 'recorded Gemini Nano answer' : 'checked on this device';
+  return <span className={`by ${where}`}>{label}</span>;
 }
 
 const urls = new Map<string, string>();
