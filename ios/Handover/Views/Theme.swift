@@ -1,40 +1,44 @@
-// Snag Dots, the web app's world (src/app/styles.css): a snagging walk-round. White walls, ink type, and a vinyl
-// dot sticker on every mark whose colour is the verdict: red still charged, green already recorded, yellow recorded
-// smaller or needs a look. Blue is kept for anything that leaves the device.
+// Snag Dots, the web app's world (src/app/styles.css): a snagging walk-round, after dark. A near-black ground, raised
+// panels a step lighter, near-white ink, and a vinyl dot sticker on every mark whose colour is the verdict: red still
+// charged, green already recorded, yellow recorded smaller or needs a look. Blue is kept for anything that leaves the
+// device. The app is dark whatever the system setting, so every colour here is fixed.
 import CoreText
 import SwiftUI
 import UIKit
 
-// nonisolated: SwiftUI resolves dynamic colours on its render thread, not the main actor.
+// nonisolated: SwiftUI resolves colours on its render thread, not the main actor.
 nonisolated enum Theme {
-    // Walls and ink.
-    static let wall = pair(0xFFFFFF, 0x141414)
-    static let wall2 = pair(0xF3F3F1, 0x1C1C1C)
-    static let wall3 = pair(0xE8E8E4, 0x2A2A2A)
-    static let ink = pair(0x111111, 0xF4F4F2)
-    static let ink2 = pair(0x4A4A47, 0xC4C4BE)
-    static let ink3 = pair(0x75756F, 0x96968F)
-    static let rule = pair(0xE3E3DE, 0x2C2C2A)
+    // Ground, raised surfaces and ink.
+    static let wall = fixed(0x0B0B0C)
+    static let wall2 = fixed(0x161618)
+    static let wall3 = fixed(0x1F1F22)
+    static let ink = fixed(0xF4F4F2)
+    static let ink2 = fixed(0xB9B9B4)
+    static let ink3 = fixed(0x8A8A85)
+    static let rule = fixed(0x2A2A2E)
+    /// Text on a white capsule: the primary button and the chosen segment.
+    static let onWhite = fixed(0x0B0B0C)
+    static let white = fixed(0xFFFFFF)
 
-    // Sticker vinyl: the same in both modes, since a sticker is a physical thing.
+    // Sticker vinyl: a sticker is a physical thing, so its colour never changes.
     static let red = fixed(0xFF3B1F)
     static let green = fixed(0x12B76A)
     static let yellow = fixed(0xFFC400)
     static let onSticker = fixed(0xFFFFFF)
     static let onYellow = fixed(0x111111)
 
-    // The verdict colours as text on a wall.
-    static let redInk = pair(0xD42A10, 0xFF7A63)
-    static let greenInk = pair(0x0B7A46, 0x4FD696)
-    static let yellowInk = pair(0x8A6200, 0xFFD34D)
-    /// A closed, signed review: green mixed 14% into the wall.
-    static let greenWash = pair(0xDEF5EA, 0x142B20)
+    // The verdict colours as text on the dark ground.
+    static let redInk = fixed(0xFF7A63)
+    static let greenInk = fixed(0x4FD696)
+    static let yellowInk = fixed(0xFFD34D)
+    /// A closed, signed review: green mixed 14% into the ground.
+    static let greenWash = fixed(0x142B20)
 
     // Blue: only for text leaving a device, and the consent behind it.
-    static let blue = pair(0x2F5BFF, 0x5B7CFF)
-    static let blueInk = pair(0x2448D6, 0x8AA2FF)
-    /// The scan ring that turns round a line still being checked: blue at 35%, the same in both modes.
-    static let scanRing = Color(ui(0x2F5BFF).withAlphaComponent(0.35))
+    static let blue = fixed(0x5B7CFF)
+    static let blueInk = fixed(0x8AA2FF)
+    /// The scan ring that turns round a line still being checked: blue at 55%.
+    static let scanRing = Color(ui(0x5B7CFF).withAlphaComponent(0.55))
 
     /// Monospaced only where mono is the material: the 12-character review code.
     static let code = Font.system(.footnote, design: .monospaced)
@@ -62,13 +66,9 @@ nonisolated enum Theme {
         return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }()
 
-    private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
-    }
+    static func fixed(_ hex: UInt32) -> Color { Color(ui(hex)) }
 
-    private static func fixed(_ hex: UInt32) -> Color { Color(ui(hex)) }
-
-    private static func ui(_ hex: UInt32) -> UIColor {
+    static func ui(_ hex: UInt32) -> UIColor {
         UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 }
@@ -116,8 +116,10 @@ struct Sticker: View {
     var body: some View {
         let on = landed || reduceMotion || kind == .checking
         ZStack {
+            // On the dark ground a sticker glows softly in its own colour, over a tight contact shadow.
             Circle().fill(kind.fill)
-                .shadow(color: .black.opacity(kind == .checking ? 0 : 0.18), radius: 1.5, x: 0, y: 2)
+                .shadow(color: .black.opacity(kind == .checking ? 0 : 0.5), radius: 1, x: 0, y: 1)
+                .shadow(color: kind.fill.opacity(kind == .checking ? 0 : 0.38), radius: max(3, size * 0.2), x: 0, y: size * 0.04)
             if kind != .checking {
                 Image(systemName: symbol)
                     .font(.system(size: size * 0.44, weight: .heavy))
@@ -187,11 +189,13 @@ struct ScanIndicator: View {
     }
 }
 
-/// The open screen's dot field: a 24pt grid of small ink dots, seen through a soft spotlight whose centre drifts
-/// between three points over 18 s each way, eased, back and forth (the web hero's `drift`). The grid is drawn once;
-/// only the mask moves. With Reduce Motion the spotlight stays put. It never takes a touch.
+/// The open screen's dot field: a 24pt grid of faint white dots, seen through a soft spotlight tinted a little green,
+/// whose centre drifts between three points over 18 s each way, eased, back and forth (the web hero's `drift`). The
+/// grid is drawn once; only the mask and the tint move. With Reduce Motion, or while `paused` (the code field has
+/// the keyboard), the spotlight stays put. It never takes a touch.
 struct DotField: View {
-    @Environment(\.colorScheme) private var scheme
+    var paused = false
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let stops: [UnitPoint] = [UnitPoint(x: 0.2, y: 0.3), UnitPoint(x: 0.7, y: 0.6), UnitPoint(x: 0.45, y: 0.2)]
@@ -199,29 +203,44 @@ struct DotField: View {
     var body: some View {
         GeometryReader { geo in
             let reach = 0.55 * max(geo.size.width, geo.size.height)
-            Canvas { context, size in
-                var dots = Path()
-                let r: CGFloat = 1.3
-                var y: CGFloat = 12
-                while y < size.height {
-                    var x: CGFloat = 12
-                    while x < size.width {
-                        dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
-                        x += 24
-                    }
-                    y += 24
+            ZStack {
+                // The green in the spotlight, under the dots.
+                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || paused)) { context in
+                    RadialGradient(colors: [Theme.green.opacity(0.16), Theme.green.opacity(0.05), .clear],
+                                   center: spot(context.date), startRadius: 0, endRadius: reach * 0.9)
                 }
-                context.fill(dots, with: .color(scheme == .dark ? Color.white.opacity(0.14) : Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255).opacity(0.16)))
-            }
-            .mask {
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
-                    let centre = reduceMotion ? UnitPoint(x: 0.45, y: 0.4) : Self.centre(at: context.date.timeIntervalSinceReferenceDate)
-                    RadialGradient(colors: [.black, .clear], center: centre, startRadius: 0, endRadius: reach)
-                }
+                dots(reach: reach)
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func spot(_ date: Date) -> UnitPoint {
+        reduceMotion ? UnitPoint(x: 0.45, y: 0.4) : Self.centre(at: date.timeIntervalSinceReferenceDate)
+    }
+
+    private func dots(reach: CGFloat) -> some View {
+        Canvas { context, size in
+            var dots = Path()
+            let r: CGFloat = 1.3
+            var y: CGFloat = 12
+            while y < size.height {
+                var x: CGFloat = 12
+                while x < size.width {
+                    dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+                    x += 24
+                }
+                y += 24
+            }
+            context.fill(dots, with: .color(Color.white.opacity(0.2)))
+        }
+        .mask {
+            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || paused)) { context in
+                // Full strength at the centre is 20% white dots fading out; over most of the field about 10%.
+                RadialGradient(colors: [.black, .black.opacity(0.5), .clear], center: spot(context.date), startRadius: 0, endRadius: reach)
+            }
+        }
     }
 
     /// Where the spotlight is at time `t`: 18 s from the first point through the second to the third, then back.
@@ -357,15 +376,32 @@ struct PressStyle: ButtonStyle {
 }
 
 extension View {
-    /// The primary button: an ink capsule with wall-coloured text (inverted in dark mode). Disabled is a wall-3
-    /// capsule with ink-3 text.
+    /// The primary button: a white capsule with black text and a faint white glow. Disabled is a rule-coloured
+    /// capsule with ink-3 text, a step lighter than the panels it sits on.
     func primaryCapsule(_ enabled: Bool) -> some View {
-        foregroundStyle(enabled ? Theme.wall : Theme.ink3)
-            .background(Capsule().fill(enabled ? Theme.ink : Theme.wall3))
+        foregroundStyle(enabled ? Theme.onWhite : Theme.ink3)
+            .background(Capsule().fill(enabled ? Theme.white : Theme.rule)
+                .shadow(color: .white.opacity(enabled ? 0.12 : 0), radius: 12, x: 0, y: 0))
             .contentShape(Capsule())
     }
 
-    /// The secondary button: an ink outline on the wall. Disabled is a wall-3 capsule with ink-3 text.
+    /// A raised panel on the dark ground: a fill a step lighter, a 1pt inner border brighter at the top than the
+    /// bottom, and a faint highlight along the top edge, like the edge of a pane of glass.
+    func raisedPanel(_ fill: Color = Theme.wall2, cornerRadius: CGFloat = Theme.cardRadius) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return background {
+            ZStack {
+                shape.fill(fill)
+                shape.fill(LinearGradient(colors: [.white.opacity(0.06), .white.opacity(0)], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35)))
+            }
+        }
+        .overlay {
+            shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.06), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    /// The secondary button: an ink outline on the ground. Disabled is a wall-3 capsule with ink-3 text.
     func secondaryCapsule(_ enabled: Bool) -> some View {
         foregroundStyle(enabled ? Theme.ink : Theme.ink3)
             .background(Capsule().fill(enabled ? Color.clear : Theme.wall3))
@@ -374,8 +410,8 @@ extension View {
     }
 }
 
-/// Agree or dispute, as the web app's pill-shaped segmented control: the chosen side is filled with ink, and the
-/// ink pill slides across when the choice changes, with a light tick of haptics.
+/// Agree or dispute, as the web app's pill-shaped segmented control: the chosen side is a white pill with black text,
+/// and the pill slides across when the choice changes, with a light tick of haptics.
 struct Segmented<T: Hashable>: View {
     let options: [(T, String)]
     let selected: T?
@@ -397,7 +433,7 @@ struct Segmented<T: Hashable>: View {
                         .frame(minHeight: Theme.hit - 6)
                         .foregroundStyle(textColor(on))
                         .background {
-                            if on { Capsule().fill(disabled ? Theme.wall3 : Theme.ink).matchedGeometryEffect(id: "pill", in: pill) }
+                            if on { Capsule().fill(disabled ? Theme.wall3 : Theme.white).matchedGeometryEffect(id: "pill", in: pill) }
                         }
                         .contentShape(Capsule())
                 }
@@ -407,7 +443,7 @@ struct Segmented<T: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Capsule().fill(disabled ? Theme.wall2 : Theme.wall))
+        .background(Capsule().fill(disabled ? Theme.wall : Theme.wall2))
         .overlay(Capsule().strokeBorder(Theme.rule))
         .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.8), value: selected)
         .sensoryFeedback(.selection, trigger: selected)
@@ -418,6 +454,136 @@ struct Segmented<T: Hashable>: View {
     /// elsewhere.
     private func textColor(_ on: Bool) -> Color {
         if disabled { return on ? Theme.ink2 : Theme.ink3 }
-        return on ? Theme.wall : Theme.ink2
+        return on ? Theme.onWhite : Theme.ink2
+    }
+}
+
+// MARK: Logo
+
+/// The mark: a green verdict sticker whose top-right corner has peeled back over itself, carrying a white check. It is
+/// drawn from the 64-unit box of the logo SVG, the same shape as the app icon. `peel` runs from 0, the flap lying
+/// flat on its crease, to 1, lifted a little: the flap stretches away from the crease and its shadow deepens.
+struct LogoMark: View, Animatable {
+    var size: CGFloat
+    var peel: Double = 0
+
+    var animatableData: Double {
+        get { peel }
+        set { peel = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, canvas in
+            let k = canvas.width / 64
+            let scale = CGAffineTransform(scaleX: k, y: k)
+            ctx.fill(LogoGeometry.sticker.applying(scale), with: .color(Theme.green))
+
+            var check = Path()
+            check.move(to: CGPoint(x: 17, y: 36))
+            check.addLine(to: CGPoint(x: 26, y: 45))
+            check.addLine(to: CGPoint(x: 39, y: 32))
+            ctx.stroke(check.applying(scale), with: .color(.white), style: StrokeStyle(lineWidth: 6.2 * k, lineCap: .round, lineJoin: .round))
+
+            let p = max(-0.5, peel)
+            let flap = LogoGeometry.flap(lift: 1 + 0.22 * p).applying(scale)
+            let box = flap.boundingRect
+            ctx.drawLayer { layer in
+                layer.addFilter(.shadow(color: Color(Theme.ui(0x06301C)).opacity(0.45 + 0.15 * p),
+                                        radius: max(0.5, (1.4 + 1.2 * p) * k), x: (-1.2 - 0.9 * p) * k, y: (1.6 + 1.3 * p) * k))
+                layer.fill(flap, with: .linearGradient(Gradient(colors: [Theme.fixed(0xE9FBF1), Theme.fixed(0xA6E8C6)]),
+                                                       startPoint: CGPoint(x: box.minX + 0.2 * box.width, y: box.minY + 0.9 * box.height),
+                                                       endPoint: CGPoint(x: box.minX + 0.9 * box.width, y: box.minY + 0.1 * box.height)))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The mark's two shapes in its 64-unit box. The sticker is the circle at (32, 32), radius 27, less the segment past
+/// the crease from A to B. The flap is that segment mirrored over the crease: the crease, closed by an arc of the same
+/// radius centred on (56.04, 7.96), which bulges towards the sticker's centre.
+nonisolated enum LogoGeometry {
+    static let centre = CGPoint(x: 32, y: 32)
+    static let mirrored = CGPoint(x: 56.04, y: 7.96)
+    static let radius: CGFloat = 27
+    static let a = CGPoint(x: 58.85, y: 34.81)
+    static let b = CGPoint(x: 29.19, y: 5.15)
+
+    /// The long way round from A to B, through the bottom and the left.
+    static let sticker: Path = {
+        let from = angle(of: a, around: centre)
+        var to = angle(of: b, around: centre)
+        if to < from { to += 2 * .pi }
+        return arc(around: centre, from: from, to: to, closed: true)
+    }()
+
+    /// The flap, stretched by `lift` away from the crease (1 lies flat).
+    static func flap(lift: CGFloat) -> Path {
+        let from = angle(of: a, around: mirrored)
+        var to = angle(of: b, around: mirrored)
+        if to < from { to += 2 * .pi }
+        let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        let length = hypot(a.x - b.x, a.y - b.y)
+        let along = CGPoint(x: (a.x - b.x) / length, y: (a.y - b.y) / length)
+        // The normal that points from the crease towards the sticker's centre.
+        var normal = CGPoint(x: -along.y, y: along.x)
+        if (centre.x - mid.x) * normal.x + (centre.y - mid.y) * normal.y < 0 { normal = CGPoint(x: -normal.x, y: -normal.y) }
+        var path = Path()
+        let steps = 48
+        for i in 0...steps {
+            let t = from + (to - from) * CGFloat(i) / CGFloat(steps)
+            let q = CGPoint(x: mirrored.x + radius * cos(t), y: mirrored.y + radius * sin(t))
+            let u = (q.x - mid.x) * along.x + (q.y - mid.y) * along.y
+            let v = ((q.x - mid.x) * normal.x + (q.y - mid.y) * normal.y) * lift
+            let r = CGPoint(x: mid.x + u * along.x + v * normal.x, y: mid.y + u * along.y + v * normal.y)
+            if i == 0 { path.move(to: r) } else { path.addLine(to: r) }
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    private static func angle(of p: CGPoint, around c: CGPoint) -> CGFloat { atan2(p.y - c.y, p.x - c.x) }
+
+    private static func arc(around c: CGPoint, from: CGFloat, to: CGFloat, closed: Bool) -> Path {
+        var path = Path()
+        let steps = 120
+        for i in 0...steps {
+            let t = from + (to - from) * CGFloat(i) / CGFloat(steps)
+            let q = CGPoint(x: c.x + radius * cos(t), y: c.y + radius * sin(t))
+            if i == 0 { path.move(to: q) } else { path.addLine(to: q) }
+        }
+        if closed { path.closeSubpath() }
+        return path
+    }
+}
+
+/// The mark and the wordmark, "Handover" in wide Archivo. With `peelsOnAppear`, the first time it appears the flap
+/// lifts a little and settles back on a spring. With Reduce Motion it lies still.
+struct Logo: View {
+    var markSize: CGFloat = 32
+    var textSize: CGFloat = 22
+    var peelsOnAppear = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var peel = 0.0
+    @State private var peeled = false
+
+    var body: some View {
+        HStack(spacing: markSize * 0.28) {
+            LogoMark(size: markSize, peel: peel)
+            Text("Handover").font(Theme.display(size: textSize)).tracking(Theme.displayTracking(textSize))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+        .onAppear {
+            guard peelsOnAppear, !peeled, !reduceMotion else { return }
+            peeled = true
+            withAnimation(.easeOut(duration: 0.42).delay(0.45)) { peel = 1 } completion: {
+                withAnimation(.spring(response: 0.55, dampingFraction: 0.42)) { peel = 0 }
+            }
+        }
     }
 }

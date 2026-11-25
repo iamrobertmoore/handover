@@ -7,85 +7,133 @@ struct OpenView: View {
     let onOpen: (Route) -> Void
     @AppStorage("party") private var partyRaw = Party.tenant.rawValue
     @State private var problem: String?
-    @State private var keyStart = Date()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// True while the code field has the keyboard. Every continuous animation on the screen holds still meanwhile,
+    /// so each keystroke draws at once.
+    @FocusState private var codeFocused: Bool
+
+    private static let openButton = "openButton"
 
     private var party: Party { Party(rawValue: partyRaw) ?? .tenant }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+        ScrollViewReader { scroller in
+            ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(spacing: 8) {
-                            Circle().fill(Theme.red).frame(width: 14, height: 14)
-                                .shadow(color: .black.opacity(0.18), radius: 1.5, x: 0, y: 2)
-                                .accessibilityHidden(true)
-                            Text("Handover").font(Theme.display(size: 20)).tracking(Theme.displayTracking(20)).foregroundStyle(Theme.ink)
-                        }
-                        Text("Was that mark already there?")
-                            .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
+                    // A separate view, so a keystroke in the field below does not redraw the hero.
+                    OpenHero(paused: codeFocused)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        FieldLabel(text: "Code or link")
+                        TextField("e.g. k7m2q9xr4tpa", text: $code)
+                            .font(.system(.title3, design: .monospaced))
                             .foregroundStyle(Theme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Your landlord or tenant sent you a code. Open it to see every mark on the check-out, agree or dispute each one, and sign. Your iPhone double-checks each mark itself, and nothing leaves it.")
-                            .font(.body).foregroundStyle(Theme.ink2)
+                            .tint(Theme.green)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .keyboardType(.URL)
+                            .submitLabel(.go)
+                            .onSubmit(open)
+                            .focused($codeFocused)
+                            .padding(.horizontal, 20).padding(.vertical, 12)
+                            .frame(maxWidth: .infinity, minHeight: Theme.hit + 12, alignment: .leading)
+                            // The whole capsule takes the keyboard, not only the line of text inside it.
+                            .background {
+                                Capsule().fill(Theme.wall2)
+                                    .contentShape(Capsule())
+                                    .onTapGesture { codeFocused = true }
+                            }
+                            .overlay {
+                                Capsule().strokeBorder(codeFocused ? Theme.green : Theme.rule, lineWidth: codeFocused ? 1.5 : 1)
+                                    .allowsHitTesting(false)
+                            }
+                            .animation(.easeOut(duration: 0.15), value: codeFocused)
+                            .accessibilityIdentifier("code")
                     }
 
-                    key
-                }
-                // The dot field sits behind the hero only, bleeding out to the screen edges and into the top margin.
-                .background { DotField().padding(.horizontal, -20).padding(.top, -48).padding(.bottom, -24) }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    FieldLabel(text: "Code or link")
-                    TextField("e.g. k7m2q9xr4tpa", text: $code)
-                        .font(.system(.title3, design: .monospaced))
-                        .foregroundStyle(Theme.ink)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .keyboardType(.URL)
-                        .submitLabel(.go)
-                        .onSubmit(open)
-                        .padding(.horizontal, 20).padding(.vertical, 12)
-                        .frame(minHeight: Theme.hit + 8)
-                        .background(Capsule().fill(Theme.wall2))
-                        .overlay(Capsule().strokeBorder(Theme.rule))
-                        .accessibilityIdentifier("code")
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    FieldLabel(text: "I am the")
-                    Segmented(options: Party.allCases.map { ($0, $0.title) }, selected: party) { partyRaw = $0.rawValue }
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Button(action: open) {
-                        Text("Open the review").font(.system(size: 18, weight: .bold))
-                            .frame(maxWidth: .infinity, minHeight: Theme.hit + 16)
-                            .primaryCapsule(configured)
+                    VStack(alignment: .leading, spacing: 8) {
+                        FieldLabel(text: "I am the")
+                        Segmented(options: Party.allCases.map { ($0, $0.title) }, selected: party) { partyRaw = $0.rawValue }
                     }
-                    .buttonStyle(PressStyle())
-                    .disabled(!configured)
-                    .accessibilityIdentifier("open")
 
-                    if let problem { Text(problem).foregroundStyle(Theme.redInk).font(.subheadline.weight(.semibold)) }
-                    if !configured {
-                        Text("This build has no GoogleService-Info.plist, so it cannot reach the shared review. See ios/README.md.")
-                            .foregroundStyle(Theme.yellowInk).font(.subheadline.weight(.semibold))
+                    VStack(alignment: .leading, spacing: 12) {
+                        Button(action: open) {
+                            Text("Open the review").font(.system(size: 18, weight: .bold))
+                                .frame(maxWidth: .infinity, minHeight: Theme.hit + 16)
+                                .primaryCapsule(configured)
+                        }
+                        .buttonStyle(PressStyle())
+                        .disabled(!configured)
+                        .accessibilityIdentifier("open")
+                        .id(Self.openButton)
+
+                        if let problem { Text(problem).foregroundStyle(Theme.redInk).font(.subheadline.weight(.semibold)) }
+                        if !configured {
+                            Text("This build has no GoogleService-Info.plist, so it cannot reach the shared review. See ios/README.md.")
+                                .foregroundStyle(Theme.yellowInk).font(.subheadline.weight(.semibold))
+                        }
                     }
+                }
+                .padding(20)
+            }
+            .background(Theme.wall.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            // Once the keyboard is up, lift the field and the Open button above it.
+            .onChange(of: codeFocused) {
+                guard codeFocused else { return }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    withAnimation(.easeOut(duration: 0.25)) { scroller.scrollTo(Self.openButton, anchor: .bottom) }
                 }
             }
-            .padding(20)
         }
-        .background(Theme.wall.ignoresSafeArea())
-        .scrollDismissesKeyboard(.interactively)
+        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .preferredColorScheme(.dark)
+    }
+
+    private func open() {
+        guard let (c, linkParty) = ReviewCode.parse(code) else {
+            problem = "That is not a review code. A code is 12 letters and digits, like the one under \"Code for the iPhone app\"."
+            return
+        }
+        problem = nil
+        codeFocused = false
+        code = c
+        if let linkParty { partyRaw = linkParty.rawValue }
+        onOpen(Route(code: c, party: linkParty ?? party))
+    }
+}
+
+/// The top of the open screen: the logo, which peels once as the screen appears, the headline, and the sticker key,
+/// all over the dot field. While `paused` every continuous animation in it holds still.
+private struct OpenHero: View {
+    let paused: Bool
+    @State private var keyStart = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 18) {
+                Logo(markSize: 32, textSize: 22, peelsOnAppear: true)
+                    .padding(.bottom, 6)
+                Text("Was that mark already there?")
+                    .font(Theme.display(size: 40)).tracking(Theme.displayTracking(40))
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Your landlord or tenant sent you a code. Open it to see every mark on the check-out, agree or dispute each one, and sign. Your iPhone double-checks each mark itself, and nothing leaves it.")
+                    .font(.body).foregroundStyle(Theme.ink2)
+            }
+
+            key
+        }
+        // The dot field sits behind the hero only, bleeding out to the screen edges and into the top margin.
+        .background { DotField(paused: paused).padding(.horizontal, -20).padding(.top, -48).padding(.bottom, -24) }
     }
 
     /// The sticker key: the three verdicts every line will carry, slapped on one after another. Then they float a
     /// little, each on its own slow swell, and every few seconds one of them is lifted and slapped down again, in
-    /// turn. With Reduce Motion they stay where they landed.
+    /// turn. It draws at 30 frames a second. With Reduce Motion, or while paused, they stay where they are.
     private var key: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || paused)) { context in
             let t = reduceMotion ? 0 : context.date.timeIntervalSince(keyStart)
             HStack(alignment: .top, spacing: 12) {
                 keyItem(.new, "Still charged", tilt: -8, delay: 0.12, motion: KeyMotion(index: 0, t: t))
@@ -96,7 +144,7 @@ struct OpenView: View {
     }
 
     private func keyItem(_ kind: StickerKind, _ label: String, tilt: Double, delay: Double, motion: KeyMotion) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Sticker(kind: kind, size: 72, tilt: tilt, delay: delay)
                 .scaleEffect(motion.scale)
                 .rotationEffect(.degrees(motion.turn))
@@ -106,17 +154,6 @@ struct OpenView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-
-    private func open() {
-        guard let (c, linkParty) = ReviewCode.parse(code) else {
-            problem = "That is not a review code. A code is 12 letters and digits, like the one under \"Code for the iPhone app\"."
-            return
-        }
-        problem = nil
-        code = c
-        if let linkParty { partyRaw = linkParty.rawValue }
-        onOpen(Route(code: c, party: linkParty ?? party))
     }
 }
 

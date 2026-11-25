@@ -13,6 +13,16 @@ final class SharedReviewTests: XCTestCase {
         XCTAssertNil(ReviewCode.parse("https://gethandover.vercel.app/x/k7m2q9xr4tpa"))
     }
 
+    func testParsesCodesTypedInGroups() {
+        XCTAssertEqual(ReviewCode.parse("y3ma jqk4 t6hv")?.code, "y3majqk4t6hv")
+        XCTAssertEqual(ReviewCode.parse("Y3MA-JQK4-T6HV")?.code, "y3majqk4t6hv")
+        XCTAssertEqual(ReviewCode.parse(" y3ma - jqk4 - t6hv ")?.code, "y3majqk4t6hv")
+        XCTAssertEqual(ReviewCode.parse("y3ma\u{2011}jqk4\u{2011}t6hv")?.code, "y3majqk4t6hv", "a non-breaking hyphen")
+        XCTAssertNil(ReviewCode.parse("y3ma-jqk4-t6hv")?.party)
+        XCTAssertNil(ReviewCode.parse("y3ma jqk4 t6h"), "too short once grouped")
+        XCTAssertNil(ReviewCode.parse("y3ma_jqk4_t6hv"), "only spaces and hyphens are dropped")
+    }
+
     private let doc: [String: Any] = [
         "v": 1, "createdAt": "2026-11-25T10:00:00.000Z", "sharedBy": "landlord", "checkOutDate": "2026-09-18",
         "checkedAgainst": ["the 2024 report", "the check-in column"],

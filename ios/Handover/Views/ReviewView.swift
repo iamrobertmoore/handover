@@ -32,6 +32,12 @@ struct ReviewView: View {
         .background(Theme.wall.ignoresSafeArea())
         .navigationTitle(store.party == .tenant ? "Tenant" : "Landlord")
         .navigationBarTitleDisplayMode(.inline)
+        // The logo stands in for the title in the bar; the party is said in the header below it.
+        .toolbar {
+            ToolbarItem(placement: .principal) { Logo(markSize: 22, textSize: 17) }
+        }
+        .toolbarBackground(Theme.wall, for: .navigationBar)
+        .preferredColorScheme(.dark)
         .onAppear { store.start() }
         .onDisappear { store.stop() }
         .onChange(of: phase) { if phase == .active { store.refreshDeviceStatus() } }
@@ -69,14 +75,14 @@ struct ReviewView: View {
             Text(subtitle(r)).font(.subheadline).foregroundStyle(Theme.ink2)
             tally(r).padding(.top, 8)
             VStack(alignment: .leading, spacing: 4) {
-                Text("You are the \(store.party.rawValue).")
+                Text("You are the \(Text(store.party.rawValue).fontWeight(.bold).foregroundStyle(Theme.ink)).")
                 Text("Code \(Text(store.code).font(Theme.code))")
             }
             .font(.footnote).foregroundStyle(Theme.ink2)
         }
     }
 
-    /// Where the deposit stands: the money, then the sticker counts, in one strip under a 2pt ink rule.
+    /// Where the deposit stands: the money, then the sticker counts, in one raised strip with a glass edge.
     private func tally(_ r: SharedReview) -> some View {
         let m = r.money
         let new = r.lines.filter { if case .new = $0.state { true } else { false } }.count
@@ -107,10 +113,9 @@ struct ReviewView: View {
                 count(.worse, other, "smaller before or to look at")
             }
         }
-        .padding(.vertical, 20)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.ink).frame(height: 2) }
-        .overlay(alignment: .bottom) { Rectangle().fill(Theme.rule).frame(height: 1) }
+        .raisedPanel()
     }
 
     private func count(_ kind: StickerKind, _ n: Int, _ label: String) -> some View {
@@ -169,7 +174,7 @@ private struct DevicePanel: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.wall2))
+        .raisedPanel()
     }
 
     /// Why this iPhone cannot double-check, in the words of someone holding it.
@@ -251,7 +256,7 @@ private struct SignaturesView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(review.bothSigned ? Theme.greenWash : Theme.wall2))
+        .raisedPanel(review.bothSigned ? Theme.greenWash : Theme.wall2)
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: review.bothSigned)
         .keyframeAnimator(initialValue: Pop(), trigger: reduceMotion ? 0 : signed) { box, pop in
             box.scaleEffect(pop.scale).rotation3DEffect(.degrees(pop.tilt), axis: (x: 1, y: 0, z: 0), perspective: 0.5)

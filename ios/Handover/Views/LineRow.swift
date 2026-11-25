@@ -23,7 +23,8 @@ struct LineRow: View {
                         if let mark = line.mark {
                             Text(mark).font(.caption.weight(.bold)).foregroundStyle(Theme.ink)
                                 .padding(.horizontal, 8).padding(.vertical, 2)
-                                .background(Capsule().fill(Theme.wall2))
+                                .background(Capsule().fill(Theme.wall3))
+                                .overlay(Capsule().strokeBorder(Theme.rule))
                         }
                         Text(line.item).font(.footnote).foregroundStyle(Theme.ink2)
                     }
@@ -70,10 +71,11 @@ struct LineRow: View {
         Text(text).font(.subheadline.weight(.heavy)).foregroundStyle(color)
     }
 
-    private func quote(_ text: String) -> some View {
+    /// The earlier record's words, hung from a bar in the verdict's colour.
+    private func quote(_ text: String, _ bar: Color) -> some View {
         Text("\u{201C}\(text)\u{201D}").font(.system(size: 17, weight: .medium)).foregroundStyle(Theme.ink)
             .padding(.leading, 12)
-            .overlay(alignment: .leading) { Rectangle().fill(Theme.wall3).frame(width: 3) }
+            .overlay(alignment: .leading) { Capsule().fill(bar.opacity(0.7)).frame(width: 3) }
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -97,13 +99,13 @@ struct LineRow: View {
         case let .already(source, quote, by):
             VStack(alignment: .leading, spacing: 6) {
                 verdict("Already recorded", Theme.greenInk)
-                self.quote(quote)
+                self.quote(quote, Theme.green)
                 found(source, by)
             }
         case let .worse(source, quote, by, why):
             VStack(alignment: .leading, spacing: 6) {
                 verdict("Recorded before, but smaller", Theme.yellowInk)
-                self.quote(quote)
+                self.quote(quote, Theme.yellow)
                 found(source, by)
                 Text(Plain.worse(why)).font(.footnote).foregroundStyle(Theme.ink).padding(.top, 4)
                     .accessibilityIdentifier("why-\(line.key)")

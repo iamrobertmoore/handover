@@ -66,3 +66,7 @@
   and landlords on the landing page and in the iPhone app (no browser or model names on the main screens), and more
   motion in the iPhone app: rolling numbers, rows that rise in, floating stickers, a sliding agree/dispute pill and
   haptics on signing.
+- A logo: a green verdict sticker with its corner peeling back. On the web it links home and peels on hover; it is
+  the favicon and the new app icon. The landing page has a code box, so a shared review opens from the website too.
+  The iPhone app goes dark (near-black, glowing stickers, white controls), shows the logo, accepts codes typed with
+  spaces or hyphens, and pauses its background motion while you type.

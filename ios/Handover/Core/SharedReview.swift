@@ -223,11 +223,16 @@ nonisolated enum ReviewCode {
 
     static func isValid(_ s: String) -> Bool { s.count == 12 && s.allSatisfy(alphabet.contains) }
 
+    /// Hyphens a code may be typed with: the plain one and the Unicode hyphens a keyboard or a paste can bring.
+    private static let separators: Set<Character> = ["-", "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2212}"]
+
     /// Accepts a bare code, a https://gethandover.vercel.app/r/CODE link or a handover://r/CODE link.
-    /// Returns the code and, if the link names one, the party.
+    /// A bare code may be typed in groups, with spaces or hyphens inside it, like "y3ma jqk4 t6hv" or
+    /// "Y3MA-JQK4-T6HV". Returns the code and, if the link names one, the party.
     static func parse(_ input: String) -> (code: String, party: Party?)? {
         let t = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        if isValid(t.lowercased()) { return (t.lowercased(), nil) }
+        let compact = String(t.lowercased().filter { !$0.isWhitespace && !separators.contains($0) })
+        if isValid(compact) { return (compact, nil) }
         guard let url = URL(string: t), let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         var parts = url.pathComponents.filter { $0 != "/" }
         if url.scheme == "handover", let host = url.host { parts.insert(host, at: 0) }
