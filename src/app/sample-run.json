@@ -1,0 +1,102 @@
+[
+ {
+  "key": "3d71c85e",
+  "text": "{\"marks\":[{\"mark\":\"scuff\",\"status\":\"new\",\"words\":\"scuffing to wall by socket\"},{\"mark\":\"fixing hole\",\"status\":\"new\",\"words\":\"3x screw holes above skirting\"}]}",
+  "ms": 3714
+ },
+ {
+  "key": "69635b90",
+  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"dirt marks to wall below switch\"}]}",
+  "ms": 2278
+ },
+ {
+  "key": "58d45d69",
+  "text": "{\"marks\": [{\"mark\": \"chip\", \"status\": \"new\", \"words\": \"Chip to plaster on wall corner by stairs\"}]}",
+  "ms": 2185
+ },
+ {
+  "key": "fd034e76",
+  "text": "{\"marks\": [{\"mark\": \"chip\", \"status\": \"new\", \"words\": \"Paint chips along edge of bulkhead.\"}]}",
+  "ms": 1965
+ },
+ {
+  "key": "667e23cf",
+  "text": "{\"marks\": [{\"mark\": \"burn\", \"status\": \"new\", \"words\": \"burn mark to worktop right of hob\"}]}",
+  "ms": 2041
+ },
+ {
+  "key": "fd1c9f42",
+  "text": "{\"marks\":[{\"mark\":\"dirt\",\"status\":\"new\",\"words\":\"Grease to inner door glass\"}]}",
+  "ms": 1812
+ },
+ {
+  "key": "7f81aa95",
+  "text": "{\"marks\": [{\"mark\": \"crack\", \"status\": \"new\", \"words\": \"Crack to ceiling line above curtain pole.\"}]}",
+  "ms": 1839
+ },
+ {
+  "key": "3530922b",
+  "text": "{\"marks\":[\n  {\n    \"mark\": \"stain\",\n    \"status\": \"new\",\n    \"words\": \"3x brown stains to floor by desk\"\n  }\n]}",
+  "ms": 2612
+ },
+ {
+  "key": "0620ad51",
+  "text": "{\"marks\":[{\"mark\":\"crack\",\"status\":\"new\",\"words\":\"Crack to ceiling at corner above window.\"}]}",
+  "ms": 1637
+ },
+ {
+  "key": "9b7e522d",
+  "text": "{\"marks\":[{\"mark\":\"scuff\",\"status\":\"new\",\"words\":\"scuffing and marks to wall above bed\"}]}",
+  "ms": 1779
+ },
+ {
+  "key": "01a567eb",
+  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"Limescale to shower screen.\"}]}",
+  "ms": 1980
+ },
+ {
+  "key": "53636d77",
+  "text": "{\"marks\": [{\"mark\": \"mould\", \"status\": \"new\", \"words\": \"mould to sealant by bath\"}]}",
+  "ms": 2347
+ },
+ {
+  "key": "715a69f2",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Scuffing to wall by socket\"}",
+  "ms": 1781
+ },
+ {
+  "key": "c4d270c4",
+  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
+  "ms": 1393
+ },
+ {
+  "key": "23f688d7",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3 (2024 report, entrance hall, light switch)\", \"quote\": \"Dirt marks to wall below light switch\"}",
+  "ms": 2366
+ },
+ {
+  "key": "cdfb6d17",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3\", \"quote\": \"Light grease to inner door glass\"}",
+  "ms": 1756
+ },
+ {
+  "key": "e4183c94",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"\\\"Hairline crack to ceiling at corner above window.\\\"\"}",
+  "ms": 2670
+ },
+ {
+  "key": "508705c2",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"Scuffing and marks to wall above bed head\"}",
+  "ms": 2383
+ },
+ {
+  "key": "5c289a46",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Light limescale to base of screen\"}",
+  "ms": 1655
+ },
+ {
+  "key": "db48ce38",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3\", \"quote\": \"\\\"Slight mould spotting to corner by bath.\\\"\"}",
+  "ms": 1816
+ }
+]

@@ -3,6 +3,22 @@ import type { ImportedReport, ReportPhoto } from '../import/types';
 import { claimText, tally, type Check, type ClaimLine } from '../core/review';
 import { sharedText, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, onDevice } from './firebase-app';
+import { recording, replay, type RecordedCall } from '../ai/recorded';
+import SAMPLE_RUN from './sample-run.json';
+import type { TextModel } from '../ai/text';
+
+/** The model this review reads with: live Gemini Nano, or the recorded sample run for a browser that cannot run it.
+ *  In development, ?record saves every live answer so a new sample run can be kept. */
+function deviceModel(recorded: boolean): TextModel {
+  if (recorded) return replay(SAMPLE_RUN as RecordedCall[]);
+  if (import.meta.env.DEV && location.search.includes('record')) {
+    const r = recording(onDevice);
+    // Dev only: the private evaluation folder keeps the run (EVAL_DIR), to be copied into sample-run.json.
+    const save = () => fetch('/eval-data/sample-run.json', { method: 'POST', body: JSON.stringify(r.calls, null, 1) });
+    return { generate: (p, s, sig) => r.model.generate(p, s, sig).finally(save) };
+  }
+  return onDevice;
+}
 import { formatDate, year } from './load';
 import { useReview, type Party, type Stance, type Stances } from './useReview';
 
@@ -12,10 +28,13 @@ interface Props {
   party: Party;
   onBack: () => void;
   onShared: (code: string) => void;
+  /** True when replaying the recorded sample run instead of running Gemini Nano live. */
+  recorded?: boolean;
 }
 
-export function Review({ target, earlier, party, onBack, onShared }: Props) {
-  const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, onDevice, inCloud, true);
+export function Review({ target, earlier, party, onBack, onShared, recorded = false }: Props) {
+  const [model] = useState(() => deviceModel(recorded));
+  const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, model, inCloud, true);
   const [asking, setAsking] = useState<ClaimLine | null>(null);
   const [sharing, setSharing] = useState<SharedReview | null>(null);
   const checkedAgainst = [...earlier.map((r) => `the ${year(r)} report`), 'the check-in column'];
@@ -46,7 +65,7 @@ export function Review({ target, earlier, party, onBack, onShared }: Props) {
             Checked against {earlier.length ? earlier.map((r) => `the ${year(r)} report`).join(', ') + ' and ' : ''}the check-in column.
           </p>
         </div>
-        <Status progress={progress} />
+        <Status progress={progress} recorded={recorded} />
       </header>
 
       {rooms.map(([room, ls]) => (
@@ -76,7 +95,7 @@ export function Review({ target, earlier, party, onBack, onShared }: Props) {
         </section>
       ) : null}
 
-      <Ledger checks={checks} />
+      <Ledger checks={checks} recorded={recorded} />
       {sharing ? (
         <ShareConsent
           review={sharing}
@@ -105,7 +124,15 @@ export function Review({ target, earlier, party, onBack, onShared }: Props) {
 
 const title = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
 
-function Status({ progress }: { progress: ReturnType<typeof useReview>['progress'] }) {
+function Status({ progress, recorded }: { progress: ReturnType<typeof useReview>['progress']; recorded: boolean }) {
+  if (recorded) {
+    const where = progress.phase === 'done' ? 'Replay finished' : `Replaying · ${progress.done} of ${progress.total || '…'}`;
+    return (
+      <p className="status recorded">
+        {progress.phase === 'done' ? null : <span className="pulse" />} {where}: Gemini Nano’s own answers, recorded in Chrome on 25 Nov 2026, through the same checks
+      </p>
+    );
+  }
   if (progress.phase === 'done') return <p className="status done">All checked on this device</p>;
   const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : 'Looking for each mark in earlier records';
   return (
@@ -294,14 +321,14 @@ function ShareConsent({ review, party, onCancel, onShared }: { review: SharedRev
   );
 }
 
-function Ledger({ checks }: { checks: Check[] }) {
+function Ledger({ checks, recorded }: { checks: Check[]; recorded: boolean }) {
   const device = checks.filter((c) => c.where === 'on_device');
   const cloud = checks.filter((c) => c.where === 'cloud');
   const sent = cloud.reduce((n, c) => n + c.sent, 0);
   return (
     <details className="ledger">
       <summary>
-        Ledger: {device.length} model calls on this device, {cloud.length} in the cloud · {sent} characters sent
+        Ledger: {device.length} {recorded ? 'recorded on-device answers replayed' : 'model calls on this device'}, {cloud.length} in the cloud · {sent} characters sent
       </summary>
       <table>
         <thead>

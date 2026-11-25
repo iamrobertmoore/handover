@@ -22,7 +22,9 @@ was at issue in 49% of the disputes handled by TDS Insured
 ## Try it
 
 You need desktop Chrome on a computer that can run Chrome's built-in Gemini Nano
-([requirements](https://developer.chrome.com/docs/ai/get-started)). The first run may download the model.
+([requirements](https://developer.chrome.com/docs/ai/get-started)). The first run may download the model. In any
+other browser, the start page offers **Watch a recorded run**: Gemini Nano's own answers on the sample, recorded in
+Chrome, played through the same checks at their real speed. It's labelled as a replay the whole way through.
 
 | Try this | Watch what happens |
 |---|---|

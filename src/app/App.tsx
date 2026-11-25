@@ -7,7 +7,7 @@ import { Shared } from './Shared';
 import { loadSample } from './sample';
 import type { Party } from './useReview';
 
-type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[] } | { at: 'shared'; code: string };
+type Stage = { at: 'start' } | { at: 'review'; target: Loaded; earlier: Loaded[]; recorded: boolean } | { at: 'shared'; code: string };
 
 const codeInPath = () => location.pathname.match(/^\/r\/([a-z0-9]{12})\/?$/)?.[1] ?? null;
 
@@ -34,13 +34,13 @@ export function App() {
   }, []);
 
   /** Chrome only fetches the model after a click, so the first review also prepares it. */
-  async function begin(target: Loaded, earlier: Loaded[]) {
-    if (device === 'downloadable' || device === 'downloading') {
+  async function begin(target: Loaded, earlier: Loaded[], recorded = false) {
+    if (!recorded && (device === 'downloadable' || device === 'downloading')) {
       setDevice('preparing');
       await prepareTextDevice(app, setProgress);
       setDevice(await textDeviceStatus());
     }
-    setStage({ at: 'review', target, earlier });
+    setStage({ at: 'review', target, earlier, recorded });
   }
 
   return (
@@ -62,6 +62,7 @@ export function App() {
           target={stage.target.report}
           earlier={stage.earlier.map((l) => l.report)}
           party={party}
+          recorded={stage.recorded}
           onBack={() => setStage({ at: 'start' })}
           onShared={(code) => {
             history.pushState(null, '', `/r/${code}`);
@@ -78,12 +79,17 @@ export function App() {
   );
 }
 
-function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[]) => void }) {
+function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], recorded?: boolean) => void }) {
   const [loaded, setLoaded] = useState<Loaded[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const arranged = arrange(loaded);
   const cannot = device === 'unavailable';
+
+  async function sample(recorded: boolean) {
+    const { target, earlier } = await loadSample();
+    onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample 2024 report', report: earlier }], recorded);
+  }
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -111,11 +117,8 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       </p>
 
       <div className="choices">
-        <button className="primary big" disabled={cannot || device === 'preparing'} onClick={async () => {
-            const { target, earlier } = await loadSample();
-            onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample 2024 report', report: earlier }]);
-          }}>
-          Try a sample flat
+        <button className="primary big" disabled={device === 'preparing'} onClick={() => sample(cannot)}>
+          {cannot ? 'Watch a recorded run' : 'Try a sample flat'}
         </button>
         <label className={`drop ${cannot ? 'off' : ''}`}>
           <input type="file" accept="application/pdf" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
@@ -128,9 +131,14 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       {error ? <p className="error">{error}</p> : null}
       {device === 'preparing' ? <p className="status"><span className="pulse" /> Getting the on-device model ready · {Math.round(progress * 100)}%</p> : null}
       {cannot ? (
-        <p className="error">
-          This browser can’t run Gemini Nano on the device. Use desktop Chrome with on-device AI turned on.
+        <p className="sub">
+          This browser can’t run Gemini Nano on the device, so the sample plays back a recorded run: Gemini Nano’s own answers from Chrome, put through
+          the same checks. To read your own reports, use desktop Chrome on a computer that can run Gemini Nano.
         </p>
+      ) : device !== 'checking' && device !== 'preparing' ? (
+        <button className="link" onClick={() => sample(true)}>
+          Or watch a recorded run, without the on-device model
+        </button>
       ) : null}
 
       {arranged ? (

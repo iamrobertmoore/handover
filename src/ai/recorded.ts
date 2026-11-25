@@ -1,0 +1,53 @@
+// A recorded on-device run, for a browser that cannot run Gemini Nano. Every answer was produced by Gemini Nano in
+// Chrome on the sample flat; replaying feeds the same answers, with their real timings, through the same code that
+// decides each line. Nothing is invented: a prompt with no recorded answer gets no answer.
+import type { TextModel } from './text';
+
+export interface RecordedCall {
+  /** Hash of the exact prompt, so an answer is only replayed for the prompt it was given. */
+  key: string;
+  text: string;
+  ms: number;
+}
+
+/** FNV-1a, 32-bit: enough to tell a few dozen prompts apart, and stable across browsers. */
+export function promptKey(prompt: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < prompt.length; i++) {
+    h ^= prompt.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Wraps a live model and keeps every answer it gives. */
+export function recording(model: TextModel) {
+  const calls: RecordedCall[] = [];
+  const wrapped: TextModel = {
+    async generate(prompt, schema, signal) {
+      const t = performance.now();
+      const r = await model.generate(prompt, schema, signal);
+      calls.push({ key: promptKey(prompt), text: r.text, ms: Math.round(performance.now() - t) });
+      return r;
+    },
+  };
+  return { model: wrapped, calls };
+}
+
+/** Plays a recorded run back. `speed` divides the real timings (1 = as recorded). */
+export function replay(calls: RecordedCall[], speed = 1): TextModel {
+  const byKey = new Map<string, RecordedCall[]>();
+  for (const c of calls) byKey.set(c.key, [...(byKey.get(c.key) ?? []), c]);
+  return {
+    async generate(prompt, _schema, signal) {
+      const queue = byKey.get(promptKey(prompt));
+      const c = queue?.length ? (queue.length > 1 ? queue.shift()! : queue[0]) : null;
+      if (!c) throw new Error('no recorded answer for this prompt');
+      await new Promise<void>((done, fail) => {
+        const t = setTimeout(done, c.ms / speed);
+        signal.addEventListener('abort', () => (clearTimeout(t), fail(new Error('aborted'))));
+      });
+      return { text: c.text, source: 'on_device (recorded)' };
+    },
+  };
+}

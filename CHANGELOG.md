@@ -31,4 +31,6 @@
   and its length. The other party opens it by link, or by code in the iPhone app, takes a view on every line and signs.
   Firestore rules keep the lines fixed after sharing, let signatures only be added, close the review once both have
   signed, and refuse listing.
+- A recorded run of the sample for browsers that cannot run Gemini Nano: the model's real answers, matched to their
+  exact prompts, replayed at their real timings through the same checks, and labelled as a replay throughout.
 
