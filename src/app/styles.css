@@ -157,3 +157,5 @@ blockquote { margin: 0 0 4px; font-size: 15px; border-left: 2px solid var(--penc
 .seg button:disabled { opacity: 0.6; }
 .status.recorded { color: var(--soft); }
 .status.recorded .pulse { background: var(--pencil); }
+.review-head .status { max-width: 320px; }
+.recorded-note { font-size: 14px; }

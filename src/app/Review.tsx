@@ -64,6 +64,12 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
             ) : null}
             Checked against {earlier.length ? earlier.map((r) => `the ${year(r)} report`).join(', ') + ' and ' : ''}the check-in column.
           </p>
+          {recorded ? (
+            <p className="sub recorded-note">
+              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome on 25 Nov 2026 and put
+              through the same checks at their real speed.
+            </p>
+          ) : null}
         </div>
         <Status progress={progress} recorded={recorded} />
       </header>
@@ -126,10 +132,10 @@ const title = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, 
 
 function Status({ progress, recorded }: { progress: ReturnType<typeof useReview>['progress']; recorded: boolean }) {
   if (recorded) {
-    const where = progress.phase === 'done' ? 'Replay finished' : `Replaying · ${progress.done} of ${progress.total || '…'}`;
+    const where = progress.phase === 'done' ? 'Recorded run replayed' : `Replaying a recorded run · ${progress.done} of ${progress.total || '…'}`;
     return (
       <p className="status recorded">
-        {progress.phase === 'done' ? null : <span className="pulse" />} {where}: Gemini Nano’s own answers, recorded in Chrome on 25 Nov 2026, through the same checks
+        {progress.phase === 'done' ? null : <span className="pulse" />} {where}
       </p>
     );
   }
