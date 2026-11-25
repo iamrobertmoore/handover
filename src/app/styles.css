@@ -313,10 +313,6 @@ label.money input:hover { border-color: var(--ink-3); }
 /* Each room's stickers in a row beside its name, so a flat can be scanned by colour */
 .room h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
 .cluster { display: inline-flex; gap: var(--s1); }
-.cluster i { width: 12px; height: 12px; border-radius: 50%; background: var(--wall-3); box-shadow: var(--sticker-drop); }
-.cluster i.new { background: var(--red); }
-.cluster i.already { background: var(--green); }
-.cluster i.worse, .cluster i.look { background: var(--yellow); }
 
 .sticker.xs { width: 20px; height: 20px; }
 .sticker.xs svg { width: 12px; height: 12px; stroke-width: 3.5; }

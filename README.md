@@ -1,6 +1,6 @@
 # Handover
 
-![The sample flat: a recorded Gemini Nano run at 4x speed strikes 5 of 13 marks the check-out calls new, each found in an earlier report under different words, and keeps 3 open because the earlier report called them smaller](docs/demo.gif)
+![The sample flat: a recorded Gemini Nano run at 4x speed puts a sticker on each of 13 marks the check-out calls new: green for the 5 found in an earlier report under different words, yellow for the 3 it called smaller, red for what is still charged](docs/demo.gif)
 
 **A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left.**
 
