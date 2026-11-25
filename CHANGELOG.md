@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Photo check: on a line with a check-out photo and an earlier photo of the item, Gemini in the cloud is asked whether
+  each photo shows the described mark, after the party sees both photos and the question; code compares the answers
+  and adds a note, never a verdict. Measured first: Nano said yes to 24 of 32 marks that weren't there, the cloud 3 of 32.
+- Every answer shows where Firebase AI Logic says it ran (inferenceSource on the web, the model version on the
+  iPhone), and the ledger follows it. Cloud calls go through Vertex AI at the global location.
+- The iPhone's double-check is hybrid: Apple's model first; Gemini in the cloud only after consent to the exact words.
+- Struck lines read "Agree: drop" and "Dispute: charge". The iPhone's signing key is device-only and never syncs.
+
 - A place check in code: when the check-out and the earlier record both say where a mark is and the places differ
   ("screw holes above skirting" against "plug holes at high level"), the line goes to a person instead of counting
   as a match.
