@@ -21,8 +21,8 @@ describe('the photo check', () => {
   it('only flags, never decides: a disagreement with the text check asks for a person', () => {
     expect(photoNote({ verdict: 'earlier photo shows it' }, 'already').tone).toBe('agrees');
     expect(photoNote({ verdict: 'earlier photo shows it' }, 'new').tone).toBe('look');
-    expect(photoNote({ verdict: 'not in the earlier photo' }, 'already').tone).toBe('look');
-    expect(photoNote({ verdict: 'not in the earlier photo' }, 'new').tone).toBe('agrees');
+    expect(photoNote({ verdict: 'not in the earlier photo' }, 'already').tone).toBe('neutral');
+    expect(photoNote({ verdict: 'not in the earlier photo' }, 'new').tone).toBe('neutral');
   });
   it('does not look at the earlier photo when the check-out photo does not show the mark', async () => {
     let calls = 0;

@@ -86,7 +86,8 @@ export function photoNote(c: Pick<PhotoCheck, 'verdict'>, textKind: string): { t
     case 'looks bigger now':
       return { text: 'Both photos show it, and it looks bigger now. Worth a look.', tone: 'look' };
     case 'not in the earlier photo':
-      return struck ? { text: 'No sign of it in the earlier photo of this item. Worth a look.', tone: 'look' } : { text: 'The earlier photo of this item shows no such mark, which fits it being new.', tone: 'agrees' };
+      // A "no" is weak evidence: in tests the cloud missed 20 of 45 marks that were there. So it never reads as a flag.
+      return struck ? { text: 'The earlier photo doesn’t clearly show it. Small marks are often missed in photos, so the earlier words decide.', tone: 'neutral' } : { text: 'The earlier photo doesn’t clearly show it either.', tone: 'neutral' };
     case 'not visible in the check-out photo':
       return { text: 'The check-out photo doesn’t clearly show this mark.', tone: 'look' };
     default:

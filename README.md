@@ -110,6 +110,13 @@ soiling as wear. It now counts it as dirt, after that run. A fresh set frozen be
 against 2022, has only 4 claims: both marks already on record were found, the "no" stood, and the "maybe" was struck,
 because the place check doesn't know "left hand side" from "low levels throughout".
 
+### Why the web app doesn't use PREFER_ON_DEVICE
+
+The SDK can fall back to the cloud by itself when the device model isn't there. Here that would send a home's reports
+to the cloud without anyone agreeing, so the web app pins each call: `ONLY_ON_DEVICE` for the first pass, and
+`ONLY_IN_CLOUD` only behind a consent dialog that shows the exact words or photos. On the iPhone, the SDK's
+`HybridModel` is built only inside the consented action, for the same reason.
+
 ### The photo check, and why it runs in the cloud
 
 Each line with a check-out photo and an earlier photo of the same item has **Compare the photos**. The model is
@@ -126,7 +133,10 @@ any run (that set was used once before, for reading photos without a question):
 | says yes when it isn't | 24 of 32 | 9 of 32 | 3 of 32 |
 | median time per photo | 1.8 s | 2.7 s | 1.3 s |
 
-On the device, a yes carries no information. In the cloud, a yes is right about nine times in ten. So text stays on
+On the device, a yes carries no information. In the cloud, a yes is right about nine times in ten, but a no is weak: it
+missed 20 of 45 marks that were there. So only a yes from both photos shows as "the earlier photo shows it too"; a no
+only ever says the photo doesn't clearly show it. (77 questions: one per clearly visible mark the key records, 45,
+and one per room-surface photo about a mark it doesn't, 32.) So text stays on
 the device and the photo check goes to Gemini in the cloud, one line at a time, after the party sees the two photos
 and the exact question ([src/ai/photo-check.ts](src/ai/photo-check.ts)). Earlier, asked to read damage from the same
 photos with no question at all, Nano found the right kind of defect in 7 of 19 and gave 6 of 10 clean photos a false

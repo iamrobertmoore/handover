@@ -37,9 +37,14 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 
 export function Demo() {
   const [i, setI] = useState(0);
-  const [landed, setLanded] = useState(reduced());
+  // The first case starts landed, so the first thing anyone sees is a mark struck off with money coming off.
+  const [landed, setLanded] = useState(true);
   useEffect(() => {
     if (reduced()) return;
+    if (i === 0 && landed) {
+      const next = setTimeout(() => setI(1), 3600);
+      return () => clearTimeout(next);
+    }
     setLanded(false);
     const land = setTimeout(() => setLanded(true), 1300);
     const next = setTimeout(() => setI((x) => (x + 1) % CASES.length), 4200);

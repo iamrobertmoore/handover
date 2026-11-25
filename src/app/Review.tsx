@@ -90,6 +90,10 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
               <>
                 <span className="num">{t.listed}</span> {t.listed === 1 ? 'mark' : 'marks'} the check-out calls new, so far
               </>
+            ) : proposed > 0 && struck > 0 && progress.phase === 'done' ? (
+              <>
+                <span className="num ok">{pounds(struck)}</span> of the {pounds(proposed)} claimed is for marks already on record
+              </>
             ) : (
               <>
                 <span className="num">{left}</span> of {t.listed} new marks still to discuss
@@ -352,7 +356,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk,
               {s.reason === 'no earlier record for this item'
                 ? 'No earlier report covers this item.'
                 : s.reason.startsWith('no earlier record mentions')
-                  ? `None of the ${line.earlier.length} earlier records for this room mentions a ${line.mark}.`
+                  ? `None of the ${line.earlier.length} earlier entries for this room, across the earlier reports, mentions a ${line.mark}.`
                   : `Checked ${line.earlier.length} earlier records.`}
               {s.by !== 'code' ? <By where={s.by} recorded={recorded} src={s.src} /> : null}
             </p>

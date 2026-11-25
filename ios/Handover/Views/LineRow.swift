@@ -91,7 +91,7 @@ struct LineRow: View {
             } else if review.isRecorded {
                 Text("From the recorded run of the sample")
             } else {
-                Text("Found on \(whose) device")
+                Text(review.shared.by == store.party.rawValue ? "Found on your device" : "Found on the \(review.shared.by)\u{2019}s device")
             }
         }
         .font(.footnote).foregroundStyle(Theme.ink2)
@@ -310,7 +310,7 @@ enum Plain {
         return "Apple on-device model"
     }
 
-    static func secondWho(_ o: SecondOpinion) -> String { o.isCloud ? "Your iPhone, via Gemini in the cloud with your consent" : "Your iPhone" }
+    static func secondWho(_ o: SecondOpinion) -> String { o.isCloud ? "Gemini in the cloud, sent from this iPhone with your consent" : "Your iPhone" }
 
     /// A model error is not a reading: said plainly, and never called a disagreement.
     static func noAnswer(_ o: SecondOpinion) -> String {

@@ -171,6 +171,10 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
               <Sticker kind="worse" small />
               Recorded smaller
             </li>
+            <li>
+              <Sticker kind="look" small />
+              For a person to look at
+            </li>
           </ul>
         </div>
         <Demo />
@@ -246,7 +250,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
         </div>
         <div>
           <b>Nothing</b>
-          <p>leaves your computer, unless you choose to share a review or ask for a second opinion on one line.</p>
+          <p>leaves your computer from your own reports, unless you choose to share a review or send one line, or its photos, to the cloud.</p>
           <small>Every check is listed, so you can see where it ran</small>
         </div>
       </section>

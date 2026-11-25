@@ -192,7 +192,7 @@ final class CloudConsentTests: XCTestCase {
     func testPlainWording() throws {
         let cloud = try XCTUnwrap(SecondOpinion(data: ["verdict": "invalid", "ms": 1, "at": "x", "where": "cloud"]))
         let device = try XCTUnwrap(SecondOpinion(data: ["verdict": "invalid", "ms": 1, "at": "x"]))
-        XCTAssertEqual(Plain.secondWho(cloud), "Your iPhone, via Gemini in the cloud with your consent")
+        XCTAssertEqual(Plain.secondWho(cloud), "Gemini in the cloud, sent from this iPhone with your consent")
         XCTAssertEqual(Plain.secondWho(device), "Your iPhone")
         XCTAssertEqual(Plain.noAnswer(cloud), "Gemini in the cloud gave no answer for this mark, so there is no double-check yet.")
         XCTAssertEqual(Plain.noAnswer(device), "Your iPhone gave no answer for this mark, so there is no double-check yet.")
