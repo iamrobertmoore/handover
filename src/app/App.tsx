@@ -6,6 +6,7 @@ import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
 import { Shared } from './Shared';
 import { Sticker } from './Sticker';
+import { Logo } from './Logo';
 import { Demo } from './Demo';
 import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_EARLIER } from './sample';
 import { useRef } from 'react';
@@ -51,7 +52,19 @@ export function App() {
   return (
     <div className="page">
       <nav className="top">
-        <span className="brand">Handover</span>
+        <a
+          className="brand"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            if (location.pathname !== '/') history.pushState(null, '', '/');
+            setStage({ at: 'start' });
+            scrollTo({ top: 0 });
+          }}
+        >
+          <Logo />
+          Handover
+        </a>
         <span className="seg-label">I am the</span>
         <div className="seg" role="group" aria-label="I am the">
           {(['tenant', 'landlord'] as const).map((p) => (
@@ -95,6 +108,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
   const arranged = arrange(loaded);
   const cannot = device === 'unavailable';
   const [asking, setAsking] = useState(false);
+  const [codeError, setCodeError] = useState('');
 
   async function sample(mode: Mode) {
     const { target, earlier } = await loadSample();
@@ -225,6 +239,26 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
           <p>leaves your computer, unless you choose to share a review or ask for a second opinion on one line.</p>
           <small>Every check is listed, so you can see where it ran</small>
         </div>
+      </section>
+
+      <section className="got-code" aria-labelledby="code-title">
+        <h2 id="code-title">Got a code?</h2>
+        <p>Your landlord or tenant shared a review with you. Enter its code to agree, dispute and sign.</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const raw = String(new FormData(e.currentTarget).get('code') ?? '');
+            const code = (raw.match(/\/r\/([a-z0-9]{12})/i)?.[1] ?? raw).replace(/[\s-]/g, '').toLowerCase();
+            if (/^[a-z0-9]{12}$/.test(code)) location.assign(`/r/${code}`);
+            else setCodeError('A code is 12 letters and numbers, like k7m2q9xr4tpa.');
+          }}
+        >
+          <input name="code" aria-label="Review code" placeholder="e.g. k7m2q9xr4tpa" autoComplete="off" spellCheck={false} onInput={() => setCodeError('')} />
+          <button className="primary" type="submit">
+            Open the review
+          </button>
+        </form>
+        {codeError ? <p className="error">{codeError}</p> : null}
       </section>
 
       <section className="own" aria-labelledby="own-title">

@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="224" fill="#f7f3ea"/>
-  <g stroke-linecap="round" stroke-width="64">
-    <line x1="232" y1="320" x2="792" y2="320" stroke="#c9c2b2"/>
-    <line x1="232" y1="512" x2="680" y2="512" stroke="#c9c2b2"/>
-    <line x1="232" y1="704" x2="600" y2="704" stroke="#c42700"/>
-    <line x1="200" y1="512" x2="712" y2="512" stroke="#8a8578" stroke-width="20"/>
-    <line x1="200" y1="320" x2="824" y2="320" stroke="#8a8578" stroke-width="20"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Handover">
+  <defs>
+    <linearGradient id="hv-flap" x1="0.2" y1="0.9" x2="0.9" y2="0.1"><stop offset="0" stop-color="#e9fbf1"/><stop offset="1" stop-color="#a6e8c6"/></linearGradient>
+    <filter id="hv-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-1.2" dy="1.6" stdDeviation="1.4" flood-color="#06301c" flood-opacity=".45"/></filter>
+  </defs>
+  <path d="M58.85 34.81 A27 27 0 1 1 29.19 5.15 Z" fill="#12b76a"/>
+  <path d="M17 36 L26 45 L39 32" fill="none" stroke="#fff" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29.19 5.15 A27 27 0 0 0 58.85 34.81 Z" fill="url(#hv-flap)" filter="url(#hv-lift)"/>
 </svg>

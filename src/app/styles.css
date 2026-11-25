@@ -51,6 +51,8 @@
   --dialog-drop: 0 24px 64px rgb(0 0 0 / 0.3);
   --demo-drop: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 48px rgb(17 17 17 / 0.14);
   --field-dot: rgb(17 17 17 / 0.16);
+  --flap-light: #e9fbf1;
+  --flap-dark: #a6e8c6;
   --mask-on: #000;
   --demo-bg: #ffffff;
   --band-dot: rgb(255 255 255 / 0.07);
@@ -105,8 +107,11 @@ button:disabled { cursor: not-allowed; }
 .page > :not(.top) { max-width: 1120px; margin-inline: auto; padding-inline: var(--s6); }
 .top { display: flex; align-items: center; gap: var(--s3); background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--bar-edge);
   padding: var(--s3) max(var(--s6), calc((100% - 1120px) / 2 + var(--s6))); }
-.brand { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
-.brand::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--red); box-shadow: var(--sticker-drop); }
+.brand { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: inherit; text-decoration: none; border-radius: var(--r-pill); }
+.brand:hover .logo-flap { transform: rotate(-14deg); }
+.logo-mark { flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+.logo-flap { transform-origin: 44px 20px; transition: transform var(--dur-short) var(--ease-out); animation: peel 900ms var(--ease-out) 300ms both; }
+@keyframes peel { 40% { transform: rotate(-22deg); } }
 .seg-label { margin-left: auto; font-size: 14px; color: var(--bar-soft); }
 .top .seg { background: var(--bar-wash); border-color: transparent; }
 .top .seg button { color: var(--bar-soft); }
@@ -402,3 +407,13 @@ label.money input:hover { border-color: var(--ink-3); }
   -webkit-mask: radial-gradient(circle, transparent 58%, var(--mask-on) 60%); mask: radial-gradient(circle, transparent 58%, var(--mask-on) 60%); animation: turn 1.1s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 .sheet .sticker.checking::before, .cluster .sticker.checking::before { display: none; }
+
+/* Got a code? */
+.got-code { padding: 0 0 var(--s12); }
+.got-code h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; font-stretch: 120%; letter-spacing: -0.02em; margin: 0 0 var(--s2); }
+.got-code > p { margin: 0 0 var(--s5); color: var(--ink-2); }
+.got-code form { display: flex; gap: var(--s3); flex-wrap: wrap; }
+.got-code input { flex: 1 1 260px; min-height: 52px; padding: 0 var(--s5); border-radius: var(--r-pill); border: 2px solid var(--wall-3); background: var(--wall-2); color: var(--ink); font: 600 18px var(--mono); letter-spacing: 0.04em; }
+.got-code input:hover { border-color: var(--ink-3); }
+.got-code input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-color: var(--ink); }
+.got-code .primary { min-height: 52px; }
