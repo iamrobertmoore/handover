@@ -75,7 +75,8 @@ the same place. That stops most wrong strikes, not all of them (see the measurem
 | 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time, through the Agent Platform (Vertex AI) backend at `global` | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx), [src/ai/firebase.ts](src/ai/firebase.ts) |
 | 4 | App Check: reCAPTCHA Enterprise on the web; on the iPhone, the debug provider in development builds (App Attest is wired in code but needs a paid Apple developer team, which this build doesn't have) | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
 | 5 | Firebase AI Logic for iOS (SDK 12.19.3): `.systemModel()`, Apple's on-device model with a typed answer, and `HybridModel(primary: systemModel, secondary: gemini-3.5-flash-lite)` built only after consent | The other party gets a second reading of each shared line on their own iPhone, put through the same quote check. On an iPhone without Apple Intelligence, a line can go to Gemini in the cloud once the party has seen the exact words; the ledger records where each answer came from | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/EarlierCheck.swift](ios/Handover/Core/EarlierCheck.swift) |
-| 6 | Firestore with rules | Lines are fixed once shared; a signature must carry its key and can never be changed; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
+| 6 | Image input, `ONLY_IN_CLOUD`, one photo per prompt with a JSON schema | The photo check, routed to the cloud because Nano was measured unable to do it (table below); the party sees the photos first | [src/ai/photo-check.ts](src/ai/photo-check.ts), [src/app/Review.tsx](src/app/Review.tsx) |
+| 7 | Firestore with rules | Lines are fixed once shared; a signature must carry its key and can never be changed; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
 
 ## Measured accuracy
 
@@ -109,9 +110,27 @@ soiling as wear. It now counts it as dirt, after that run. A fresh set frozen be
 against 2022, has only 4 claims: both marks already on record were found, the "no" stood, and the "maybe" was struck,
 because the place check doesn't know "left hand side" from "low levels throughout".
 
-I also tested Gemini Nano on reading damage straight from 40 unseen clerk photos. It found the right kind of defect in
-7 of 19 and gave 6 of 10 clean photos a false mark, so Handover doesn't let the model write the record from a photo.
-It reads what the clerk wrote.
+### The photo check, and why it runs in the cloud
+
+Each line with a check-out photo and an earlier photo of the same item has **Compare the photos**. The model is
+asked one narrow question about each photo: does it show the mark the report describes, and how big? Code compares
+the two answers, and the line gets a note ("the earlier photo shows it too", "no sign of it in the earlier photo,
+worth a look", "both show it, and it looks bigger now"). The note never strikes a line or changes an amount.
+
+I wanted this on the device, so I measured it first, on 40 of my own flat's clerk photos with a key written before
+any run (that set was used once before, for reading photos without a question):
+
+| "Does this photo show X?" | Nano, asked directly | Nano, describe first, code finds the words | Cloud, asked directly |
+|---|---|---|---|
+| says yes when the mark is there | 44 of 45 | 16 of 45 | 25 of 45 |
+| says yes when it isn't | 24 of 32 | 9 of 32 | 3 of 32 |
+| median time per photo | 1.8 s | 2.7 s | 1.3 s |
+
+On the device, a yes carries no information. In the cloud, a yes is right about nine times in ten. So text stays on
+the device and the photo check goes to Gemini in the cloud, one line at a time, after the party sees the two photos
+and the exact question ([src/ai/photo-check.ts](src/ai/photo-check.ts)). Earlier, asked to read damage from the same
+photos with no question at all, Nano found the right kind of defect in 7 of 19 and gave 6 of 10 clean photos a false
+mark, which is why the record itself always comes from the clerk's words.
 
 ## Signatures anyone can check
 
