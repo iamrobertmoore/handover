@@ -16,7 +16,13 @@ nonisolated enum Theme {
     static let consentBg = pair(0xFFF4CC, 0x3A2F0C)
     static let device = pair(0x1E7F3D, 0x5CCF7D)
 
-    static let mono = Font.system(.caption, design: .monospaced)
+    /// Monospaced only where mono is the material: the 12-character review code.
+    static let code = Font.system(.footnote, design: .monospaced)
+
+    /// One corner radius per nesting level: cards are 16, controls are capsules.
+    static let cardRadius: CGFloat = 16
+    /// The smallest hit target for anything tappable.
+    static let hit: CGFloat = 44
 
     private static func pair(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1) -> Color {
         Color(UIColor { @Sendable in $0.userInterfaceStyle == .dark ? ui(dark, alpha) : ui(light, alpha) })
@@ -27,20 +33,21 @@ nonisolated enum Theme {
     }
 }
 
-/// Small mono capitals, like the web app's eyebrows and room headings.
-struct Eyebrow: View {
+/// A field or group label: the body face a step smaller, sentence case, untracked.
+struct FieldLabel: View {
     let text: String
-    var color = Theme.pencil
+    var color = Theme.soft
     var body: some View {
-        Text(text.uppercased()).font(Theme.mono).tracking(0.8).foregroundStyle(color)
+        Text(text).font(.footnote.weight(.semibold)).foregroundStyle(color)
     }
 }
 
-struct Dot: View {
-    let color: Color
+/// A room name, shown as a real section heading in whatever casing the data has.
+struct RoomHeading: View {
+    let text: String
     var body: some View {
-        Circle().fill(color).frame(width: 8, height: 8)
-            .background(Circle().fill(color.opacity(0.2)).frame(width: 14, height: 14))
+        Text(text).font(.title3.weight(.semibold)).foregroundStyle(Theme.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -56,21 +63,29 @@ struct Segmented<T: Hashable>: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.0) { value, label in
+                let on = selected == value
                 Button { onPick(value) } label: {
-                    Text(label).font(.subheadline.weight(selected == value ? .semibold : .regular))
-                        .padding(.horizontal, 14).padding(.vertical, 6)
-                        .foregroundStyle(selected == value ? Theme.paper : Theme.soft)
-                        .background(Capsule().fill(selected == value ? Theme.ink : .clear))
+                    Text(label).font(.subheadline.weight(on ? .semibold : .regular)).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: Theme.hit - 8)
+                        .foregroundStyle(textColor(on))
+                        .background(Capsule().fill(on ? (disabled ? Theme.rule : Theme.ink) : .clear))
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(selected == value ? .isSelected : [])
+                .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier(idSuffix.map { "\(label.lowercased())-\($0)" } ?? label)
             }
         }
-        .padding(2)
-        .background(Capsule().fill(Theme.card))
+        .padding(4)
+        .background(Capsule().fill(disabled ? Theme.paper : Theme.card))
         .overlay(Capsule().stroke(Theme.rule))
-        .opacity(disabled ? 0.5 : 1)
         .disabled(disabled)
+    }
+
+    /// Disabled reads through three channels: a muted fill, pencil text and the disabled modifier.
+    private func textColor(_ on: Bool) -> Color {
+        if disabled { return on ? Theme.soft : Theme.pencil }
+        return on ? Theme.paper : Theme.soft
     }
 }

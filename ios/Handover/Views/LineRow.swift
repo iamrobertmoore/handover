@@ -11,10 +11,11 @@ struct LineRow: View {
         let mine = review.stance(line.key, party)
         let theirs = review.stance(line.key, party.other)
         let locked = review.bothSigned || review.signature(party) != nil
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 if let mark = line.mark {
-                    Text(mark).font(Theme.mono).padding(.horizontal, 8).padding(.vertical, 1)
+                    Text(mark).font(.caption.weight(.medium)).foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
                         .overlay(Capsule().stroke(Theme.rule))
                 }
                 Text(line.item).font(.footnote).foregroundStyle(Theme.soft)
@@ -22,26 +23,28 @@ struct LineRow: View {
             words
             if let amount = line.amount, amount != 0 {
                 Text("Proposed deduction \(Format.pounds(amount, grouped: false))")
-                    .font(Theme.mono)
+                    .font(.footnote.monospacedDigit())
                     .foregroundStyle(isAlready ? Theme.pencil : Theme.soft)
                     .strikethrough(isAlready, color: Theme.pencil)
                     .accessibilityIdentifier("amount-\(line.key)")
             }
             evidence
             Readings(store: store, review: review, line: line)
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 12) {
                 Segmented(options: [(Stance.agree, "Agree"), (Stance.dispute, "Dispute")], selected: mine, disabled: locked, idSuffix: line.key) { store.take(line, $0) }
-                Spacer()
+                Spacer(minLength: 0)
                 Text(theirs.map { "\(party.other.rawValue) \($0 == .agree ? "agrees" : "disputes")" } ?? "waiting for \(party.other.rawValue)")
-                    .font(Theme.mono).foregroundStyle(Theme.pencil)
+                    .font(.footnote).foregroundStyle(Theme.soft)
+                    .multilineTextAlignment(.trailing)
             }
+            .padding(.top, 4)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(isAlready ? Theme.card.opacity(0.45) : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.rule))
+        .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(isAlready ? Theme.card.opacity(0.45) : Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(Theme.rule))
         .overlay(alignment: .leading) {
-            if let edge { UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: 14).fill(edge).frame(width: 3) }
+            if let edge { UnevenRoundedRectangle(topLeadingRadius: Theme.cardRadius, bottomLeadingRadius: Theme.cardRadius).fill(edge).frame(width: 4) }
         }
     }
 
@@ -71,17 +74,17 @@ struct LineRow: View {
         case let .already(source, quote, _):
             VStack(alignment: .leading, spacing: 4) {
                 Text("Already recorded").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.soft)
-                Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 10)
+                Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 12)
                     .overlay(alignment: .leading) { Rectangle().fill(Theme.pencil).frame(width: 2) }
                 Text(source).font(.footnote).foregroundStyle(Theme.soft)
             }
         case let .worse(source, quote, _, why):
             VStack(alignment: .leading, spacing: 4) {
                 Text("Recorded before, but smaller").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.consent)
-                Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 10)
+                Text("\u{201C}\(quote)\u{201D}").font(.subheadline).padding(.leading, 12)
                     .overlay(alignment: .leading) { Rectangle().fill(Theme.pencil).frame(width: 2) }
                 Text(source).font(.footnote).foregroundStyle(Theme.soft)
-                Text(Plain.worse(why)).font(.footnote).foregroundStyle(Theme.ink).padding(.top, 2)
+                Text(Plain.worse(why)).font(.footnote).foregroundStyle(Theme.ink).padding(.top, 4)
                     .accessibilityIdentifier("why-\(line.key)")
             }
         case let .new(reason, _):
@@ -114,12 +117,15 @@ private struct Readings: View {
         let first = Plain.firstReading(line.state)
         let second = review.secondOpinions[line.key]
         let busy = store.checking.contains(line.key)
-        VStack(alignment: .leading, spacing: 6) {
-            Text("\(Text("\(first.who): ").foregroundStyle(first.cloud ? Theme.consent : Theme.soft))\(Text(first.verdict).foregroundStyle(Theme.ink))")
-                .font(Theme.mono)
+        let ready = store.deviceStatus.isReady
+        VStack(alignment: .leading, spacing: 8) {
+            // Separated from the line above by a thin rule and space, not a second card inside the card.
+            Rectangle().fill(Theme.rule).frame(height: 1).padding(.bottom, 4)
+            Text("\(Text("\(first.who): ").foregroundStyle(first.cloud ? Theme.consent : Theme.soft))\(Text(first.verdict).fontWeight(.semibold).foregroundStyle(Theme.ink))")
+                .font(.footnote)
             if let second {
-                Text("\(Text("\(Plain.secondWho(second)): ").foregroundStyle(Theme.device))\(Text(Plain.secondVerdict(second)).foregroundStyle(Theme.ink))")
-                    .font(Theme.mono)
+                Text("\(Text("\(Plain.secondWho(second)): ").foregroundStyle(Theme.device))\(Text(Plain.secondVerdict(second)).fontWeight(.semibold).foregroundStyle(Theme.ink))")
+                    .font(.footnote)
                     .accessibilityIdentifier("second-\(line.key)")
                 if let quote = second.quote { Text("\u{201C}\(quote)\u{201D} (\(second.source ?? ""))").font(.footnote).foregroundStyle(Theme.soft) }
                 if second.verdict == "invalid" {
@@ -137,22 +143,24 @@ private struct Readings: View {
                 Button {
                     Task { await store.check(line) }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         if busy { ProgressView().controlSize(.mini) }
                         Text(busy ? "Checking on this iPhone" : second == nil ? "Check on this iPhone" : "Check again on this iPhone")
                     }
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Theme.device)
-                    .padding(.horizontal, 12).padding(.vertical, 5)
-                    .overlay(Capsule().stroke(Theme.device.opacity(0.6)))
+                    .font(.footnote.weight(.semibold)).foregroundStyle(ready ? Theme.device : Theme.pencil)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: Theme.hit - 8)
+                    .background(Capsule().fill(ready ? Color.clear : Theme.paper))
+                    .overlay(Capsule().stroke(ready ? Theme.device.opacity(0.6) : Theme.rule))
+                    // A 36pt capsule with a 44pt hit target.
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!store.deviceStatus.isReady || busy)
-                .opacity(store.deviceStatus.isReady ? 1 : 0.45)
             }
         }
-        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.paper.opacity(0.7)))
     }
 }
 

@@ -23,16 +23,20 @@ struct LedgerView: View {
             }
             .padding(.top, 8)
         } label: {
-            Text("Ledger: \(onDevice) model calls on a device (\(iphone) on the iPhone), \(cloud) in the cloud · shared once: \(review.shared.chars) characters by the \(review.shared.by)")
-                .font(Theme.mono).foregroundStyle(Theme.soft).multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Ledger: \(onDevice) model calls on a device (\(iphone) on the iPhone), \(cloud) in the cloud")
+                Text("Shared once: \(review.shared.chars) characters by the \(review.shared.by)")
+            }
+            .font(.footnote.monospacedDigit()).foregroundStyle(Theme.soft).multilineTextAlignment(.leading)
+            .frame(minHeight: Theme.hit)
         }
         .tint(Theme.soft)
-        .padding(.top, 20)
+        .padding(.top, 24)
         .accessibilityIdentifier("ledger")
     }
 
     private func row(device: String, whereText: String, step: String, outcome: String, time: String, sent: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("\(device), \(whereText)").foregroundStyle(color)
                 Spacer()
@@ -44,8 +48,8 @@ struct LedgerView: View {
                 Text(time).foregroundStyle(Theme.soft)
             }
         }
-        .font(Theme.mono)
-        .padding(.vertical, 6)
+        .font(.caption.monospacedDigit())
+        .padding(.vertical, 8)
         .overlay(alignment: .bottom) { Rectangle().fill(Theme.rule).frame(height: 1) }
     }
 }

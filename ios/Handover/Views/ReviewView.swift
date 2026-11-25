@@ -18,13 +18,13 @@ struct ReviewView: View {
                 } else if store.missing {
                     Text("No review has the code \(store.code). Check the code or the link.").foregroundStyle(Theme.stamp)
                 } else {
-                    HStack(spacing: 8) { Dot(color: Theme.device); Text("Opening the shared review").font(Theme.mono).foregroundStyle(Theme.device) }
+                    Text("Opening the shared review").font(.footnote).foregroundStyle(Theme.device)
                 }
                 if let error = store.error {
                     Text(error).font(.footnote).foregroundStyle(Theme.stamp)
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 40)
+            .padding(.horizontal, 16).padding(.bottom, 32)
         }
         .background(Theme.paper.ignoresSafeArea())
         .navigationTitle(store.party == .tenant ? "Tenant" : "Landlord")
@@ -39,8 +39,8 @@ struct ReviewView: View {
         DevicePanel(store: store, review: r)
         SignaturesView(store: store, review: r)
         ForEach(r.rooms, id: \.room) { room in
-            VStack(alignment: .leading, spacing: 10) {
-                Eyebrow(text: room.room).padding(.top, 10)
+            VStack(alignment: .leading, spacing: 12) {
+                RoomHeading(text: room.room).padding(.top, 16)
                 ForEach(room.lines) { LineRow(store: store, review: r, line: $0) }
             }
         }
@@ -49,24 +49,31 @@ struct ReviewView: View {
 
     private func header(_ r: SharedReview) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Eyebrow(text: "Shared review · check-out of \(Format.day(r.checkOutDate))").padding(.top, 8)
+            FieldLabel(text: "Shared review, check-out of \(Format.day(r.checkOutDate))").padding(.top, 8)
             Text("\(Text("\(r.stillToDiscuss)").foregroundStyle(Theme.stamp)) of \(r.lines.count) new marks still to discuss")
                 .font(.system(size: 30, weight: .semibold)).tracking(-0.6)
                 .accessibilityIdentifier("title")
             Text(subtitle(r)).font(.subheadline).foregroundStyle(Theme.soft)
             let m = r.money
             if m.proposed > 0 {
-                Group {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Proposed deductions \(Text(Format.pounds(m.proposed)).fontWeight(.semibold))")
+                        .font(.body.monospacedDigit()).foregroundStyle(Theme.ink)
                     if m.alreadyRecorded > 0 {
-                        Text("Proposed deductions \(Text(Format.pounds(m.proposed)).fontWeight(.semibold)) · \(Text(Format.pounds(m.alreadyRecorded)).fontWeight(.semibold).strikethrough(true, color: Theme.pencil).foregroundStyle(Theme.soft)) of it is for marks an earlier record already has")
-                    } else {
-                        Text("Proposed deductions \(Text(Format.pounds(m.proposed)).fontWeight(.semibold))")
+                        Text("\(Text(Format.pounds(m.alreadyRecorded)).fontWeight(.semibold).strikethrough(true, color: Theme.pencil)) of it is for marks an earlier record already has")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.soft)
                     }
                 }
-                .font(.body).foregroundStyle(Theme.ink)
+                .padding(.top, 4)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("moneySum")
             }
-            Text("You are the \(store.party.rawValue) · code \(store.code)").font(Theme.mono).foregroundStyle(Theme.pencil)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("You are the \(store.party.rawValue).")
+                Text("Code \(Text(store.code).font(Theme.code))")
+            }
+            .font(.footnote).foregroundStyle(Theme.soft)
+            .padding(.top, 4)
         }
     }
 
@@ -86,12 +93,14 @@ private struct DevicePanel: View {
 
     var body: some View {
         let pending = review.lines.filter { $0.mark != nil && review.secondOpinions[$0.key] == nil }.count
-        VStack(alignment: .leading, spacing: 10) {
+        let live = store.deviceStatus.isReady && pending > 0
+        VStack(alignment: .leading, spacing: 12) {
             switch store.deviceStatus {
             case .ready:
-                HStack(spacing: 8) { Dot(color: Theme.device); Text("Apple on-device model ready. Checks stay on this iPhone: 0 characters sent.").font(Theme.mono).foregroundStyle(Theme.device) }
+                Text("Apple on-device model ready. Checks stay on this iPhone: 0 characters sent.")
+                    .font(.footnote.monospacedDigit()).foregroundStyle(Theme.device)
             case let .unavailable(why):
-                HStack(spacing: 8) { Dot(color: Theme.pencil); Text(why).font(Theme.mono).foregroundStyle(Theme.soft) }
+                Text(why).font(.footnote).foregroundStyle(Theme.soft)
                     .accessibilityIdentifier("deviceUnavailable")
             }
             Button {
@@ -101,19 +110,21 @@ private struct DevicePanel: View {
                     if !store.checking.isEmpty { ProgressView().controlSize(.small) }
                     Text(pending == 0 ? "Every line checked on this iPhone" : "Check all on this iPhone (\(pending))")
                 }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 16).padding(.vertical, 9)
-                .foregroundStyle(Theme.device)
-                .overlay(Capsule().stroke(Theme.device))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .padding(.horizontal, 16)
+                .frame(minHeight: Theme.hit)
+                .foregroundStyle(live ? Theme.device : Theme.pencil)
+                .background(Capsule().fill(live ? Color.clear : Theme.paper))
+                .overlay(Capsule().stroke(live ? Theme.device : Theme.rule))
+                .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .disabled(!store.deviceStatus.isReady || pending == 0 || !store.checking.isEmpty)
-            .opacity(store.deviceStatus.isReady && pending > 0 ? 1 : 0.5)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.rule))
+        .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(Theme.rule))
     }
 }
 
@@ -126,58 +137,58 @@ private struct SignaturesView: View {
         let mine = review.signature(party)
         let ready = review.canSign(party)
         let disputed = review.lines.filter { l in Party.allCases.contains { review.stance(l.key, $0) == .dispute } }.count
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(review.bothSigned ? "Signed by both parties. This review is closed." : "Sign when every line has your view")
                 .font(.headline).foregroundStyle(review.bothSigned ? Theme.device : Theme.ink)
                 .accessibilityIdentifier("signStatus")
             let m = review.money
             if m.proposed > 0 {
-                Text(moneyResult(m)).font(.body).foregroundStyle(Theme.ink)
-                    .accessibilityIdentifier("moneyResult")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(review.bothSigned ? "Deduction agreed" : "Agreed so far"): \(Text(Format.pounds(m.agreed)).fontWeight(.semibold)) of \(Format.pounds(m.proposed)) proposed")
+                        .font(.body.monospacedDigit()).foregroundStyle(Theme.ink)
+                    if m.dropped != 0 {
+                        Text("\(Format.pounds(m.dropped)) dropped as already recorded")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.soft)
+                    }
+                    if m.disputed != 0 {
+                        Text("\(Format.pounds(m.disputed)) disputed, for the deposit scheme to decide")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.soft)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("moneyResult")
             }
             if disputed > 0 { Text("\(disputed) line\(disputed == 1 ? "" : "s") disputed.").font(.subheadline).foregroundStyle(Theme.stamp) }
-            ForEach(Party.allCases) { p in
-                HStack(spacing: 6) {
-                    Image(systemName: review.signature(p) == nil ? "circle" : "checkmark.circle.fill")
-                        .foregroundStyle(review.signature(p) == nil ? Theme.pencil : Theme.device)
-                    Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "Chrome"), \(Format.time($0.at))" } ?? "not signed")")
-                        .font(.footnote).foregroundStyle(Theme.soft)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Party.allCases) { p in
+                    HStack(spacing: 8) {
+                        Image(systemName: review.signature(p) == nil ? "circle" : "checkmark.circle.fill")
+                            .foregroundStyle(review.signature(p) == nil ? Theme.pencil : Theme.device)
+                        Text("\(p.title): \(review.signature(p).map { "signed on \($0.device == "iphone" ? "iPhone" : "Chrome"), \(Format.time($0.at))" } ?? "not signed")")
+                            .font(.footnote).foregroundStyle(Theme.soft)
+                    }
                 }
             }
             if mine == nil {
                 Button { store.sign() } label: {
                     Text("Sign as \(party.rawValue)").font(.body.weight(.semibold))
-                        .padding(.horizontal, 22).padding(.vertical, 10)
-                        .foregroundStyle(Theme.paper).background(Capsule().fill(Theme.ink))
+                        .padding(.horizontal, 24)
+                        .frame(minHeight: Theme.hit)
+                        .foregroundStyle(ready ? Theme.paper : Theme.pencil)
+                        .background(Capsule().fill(ready ? Theme.ink : Theme.rule))
                 }
                 .buttonStyle(.plain)
                 .disabled(!ready)
-                .opacity(ready ? 1 : 0.4)
                 .accessibilityIdentifier("sign")
-                if !ready { Text("Agree or dispute every line first.").font(Theme.mono).foregroundStyle(Theme.pencil) }
+                if !ready { Text("Agree or dispute every line first.").font(.footnote).foregroundStyle(Theme.soft) }
             } else if review.signature(party.other) == nil {
-                Text("Waiting for the \(party.other.rawValue) to sign.").font(Theme.mono).foregroundStyle(Theme.pencil)
+                Text("Waiting for the \(party.other.rawValue) to sign.").font(.footnote).foregroundStyle(Theme.soft)
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(review.bothSigned ? Theme.device : Theme.rule, lineWidth: review.bothSigned ? 1.5 : 1))
-    }
-
-    /// The same sentence as the web app's signing box: what both have agreed so far, what fell, what is left over.
-    private func moneyResult(_ m: SharedReview.Money) -> AttributedString {
-        func bold(_ s: String) -> AttributedString {
-            var a = AttributedString(s)
-            a.font = .body.weight(.semibold)
-            return a
-        }
-        var out = AttributedString("\(review.bothSigned ? "Deduction agreed" : "Agreed so far"): ")
-        out += bold(Format.pounds(m.agreed))
-        out += AttributedString(" of \(Format.pounds(m.proposed)) proposed")
-        if m.dropped != 0 { out += AttributedString(" · \(Format.pounds(m.dropped)) dropped as already recorded") }
-        if m.disputed != 0 { out += AttributedString(" · \(Format.pounds(m.disputed)) disputed, for the deposit scheme to decide") }
-        return out
+        .background(RoundedRectangle(cornerRadius: Theme.cardRadius).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).stroke(review.bothSigned ? Theme.device : Theme.rule, lineWidth: review.bothSigned ? 1.5 : 1))
     }
 }
 
