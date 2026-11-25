@@ -1,5 +1,7 @@
 # Handover
 
+![The sample flat: a recorded Gemini Nano run, sped up 5x, strikes 7 of 13 marks the check-out calls new, each with the 2024 wording and photo](docs/demo.gif)
+
 **A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left.**
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
