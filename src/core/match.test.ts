@@ -55,7 +55,7 @@ describe('matchRooms across clerks with different names', () => {
 describe('earlierRecordsFor', () => {
   it('lists the same report check-in column, then every item note in the matching earlier room', () => {
     const r = earlierRecordsFor(now, '14', '14.1', [before]);
-    expect(r.map((x) => x.source)).toEqual(['2026 check-in, bedroom one (front), walls', '2024 report, bedroom one, walls', '2024 report, bedroom one, blind']);
+    expect(r.map((x) => x.source)).toEqual(["this tenancy's check-in (2026), bedroom one (front), walls", "earlier tenancy (2024), bedroom one, walls", "earlier tenancy (2024), bedroom one, blind"]);
     expect(r[1].text).toBe('Good | Small dent behind door to high level');
   });
   it('skips "please refer to supporting documents" and rooms with no match', () => {

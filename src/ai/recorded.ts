@@ -34,20 +34,33 @@ export function recording(model: TextModel) {
   return { model: wrapped, calls };
 }
 
-/** Plays a recorded run back. `speed` divides the real timings (1 = as recorded). */
-export function replay(calls: RecordedCall[], speed = 1): TextModel {
+/** Plays a recorded run back at the recorded timings divided by `speed`. `faster` and `skip` change the pace of
+ *  what is left, so a viewer need not sit through the whole run. */
+export function replay(calls: RecordedCall[], speed = 1) {
   const byKey = new Map<string, RecordedCall[]>();
   for (const c of calls) byKey.set(c.key, [...(byKey.get(c.key) ?? []), c]);
-  return {
+  let pace = speed;
+  const waiting = new Set<() => void>();
+  const model: TextModel = {
     async generate(prompt, _schema, signal) {
       const queue = byKey.get(promptKey(prompt));
       const c = queue?.length ? (queue.length > 1 ? queue.shift()! : queue[0]) : null;
       if (!c) throw new Error('no recorded answer for this prompt');
       await new Promise<void>((done, fail) => {
-        const t = setTimeout(done, c.ms / speed);
-        signal.addEventListener('abort', () => (clearTimeout(t), fail(new Error('aborted'))));
+        const finish = () => (clearTimeout(t), waiting.delete(finish), done());
+        const t = setTimeout(finish, Number.isFinite(pace) ? c.ms / pace : 0);
+        waiting.add(finish);
+        signal.addEventListener('abort', () => (clearTimeout(t), waiting.delete(finish), fail(new Error('aborted'))));
       });
       return { text: c.text, source: 'on_device (recorded)' };
+    },
+  };
+  return {
+    model,
+    faster: (by = 4) => (pace *= by),
+    skip: () => {
+      pace = Infinity;
+      for (const f of [...waiting]) f();
     },
   };
 }

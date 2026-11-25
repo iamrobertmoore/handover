@@ -54,7 +54,7 @@ describe('linesForNote', () => {
     ] })]);
     const lines = await linesForNote(model, notesToRead(now)[0], now, [before], (c) => log.push(c));
     expect(lines.map((l) => [l.mark, l.words])).toEqual([['dent', 'small indent behind door']]);
-    expect(lines[0].earlier.map((r) => r.source)).toEqual(['2026 check-in, bedroom one, walls', '2024 report, bedroom one, walls']);
+    expect(lines[0].earlier.map((r) => r.source)).toEqual(["this tenancy's check-in (2026), bedroom one, walls", "earlier tenancy (2024), bedroom one, walls"]);
     expect(log).toMatchObject([{ where: 'on_device', step: 'read note', sent: 0, outcome: '1 marks' }]);
   });
   it('joins two marks of the same kind on one item into one line', async () => {
@@ -90,14 +90,14 @@ describe('linesForNote', () => {
   it('labels the check-in column with the year this tenancy began', async () => {
     const withCheckIn = { ...now, checkInDate: '2024-09-02' };
     const lines = await linesForNote(answers([JSON.stringify({ marks: [{ mark: 'dent', status: 'new', words: 'small indent behind door' }] })]), notesToRead(withCheckIn)[0], withCheckIn, [before], () => {});
-    expect(lines[0].earlier[0].source).toBe('2024 check-in, bedroom one, walls');
+    expect(lines[0].earlier[0].source).toBe("this tenancy's check-in (2024), bedroom one, walls");
   });
 });
 
 const line = (over: Partial<ClaimLine> = {}): ClaimLine => ({
   id: '14.1-0', roomRef: '14', room: 'BEDROOM ONE', itemRef: '14.1', item: 'Walls', mark: 'dent', words: 'small indent behind door',
   note: 'As Check In + 1x small indent behind door', photos: [],
-  earlier: [{ source: '2024 report, bedroom one, walls', text: 'Good | Small dent behind door to high level' }],
+  earlier: [{ source: "earlier tenancy (2024), bedroom one, walls", text: 'Good | Small dent behind door to high level' }],
   state: { kind: 'checking' }, ...over,
 });
 
@@ -105,7 +105,7 @@ describe('checkLine', () => {
   it('strikes a line whose quote is really in an earlier record', async () => {
     const log: Check[] = [];
     const s = await checkLine(answers([JSON.stringify({ verdict: 'already recorded', source: '', quote: 'Small dent behind door' })]), line(), 'on_device', (c) => log.push(c));
-    expect(s).toEqual({ kind: 'already', source: '2024 report, bedroom one, walls', quote: 'Small dent behind door', by: 'on_device' });
+    expect(s).toEqual({ kind: 'already', source: "earlier tenancy (2024), bedroom one, walls", quote: 'Small dent behind door', by: 'on_device' });
     expect(log[0]).toMatchObject({ where: 'on_device', sent: 0 });
   });
   it('asks for a person when the quote is invented', async () => {
@@ -143,7 +143,16 @@ describe('stateFrom and tally', () => {
     expect(stateFrom({ verdict: 'invalid', error: 'no answer within 20000 ms', ms: 20000 }, 'on_device')).toEqual({ kind: 'look', reason: 'no usable answer (no answer within 20000 ms)' });
   });
   it('counts lines by what they show', () => {
-    const t = tally([line(), line({ state: { kind: 'already', source: 's', quote: 'q', by: 'on_device' } }), line({ state: { kind: 'new', reason: 'r', by: 'cloud' } }), line({ state: { kind: 'look', reason: 'r' } })]);
-    expect(t).toEqual({ listed: 4, already: 1, stands: 1, look: 1, checking: 1 });
+    const t = tally([line(), line({ state: { kind: 'already', source: 's', quote: 'q', by: 'on_device' } }), line({ state: { kind: 'new', reason: 'r', by: 'cloud' } }), line({ state: { kind: 'look', reason: 'r' } }), line({ state: { kind: 'worse', source: 's', quote: 'q', by: 'on_device', why: 'w' } })]);
+    expect(t).toEqual({ listed: 5, already: 1, worse: 1, stands: 1, look: 1, checking: 1 });
+  });
+  it('never strikes a line whose earlier record called the mark smaller', () => {
+    expect(stateFrom({ verdict: 'already recorded', source: 's', quote: 'q', worse: 'the earlier record says "hairline"', ms: 1, answeredBy: 'on_device' }, 'on_device')).toEqual({
+      kind: 'worse',
+      source: 's',
+      quote: 'q',
+      by: 'on_device',
+      why: 'the earlier record says "hairline"',
+    });
   });
 });

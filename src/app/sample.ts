@@ -16,8 +16,8 @@ export const SAMPLE_EARLIER: ImportedReport = {
   unplaced: [],
   rooms: [
     room('3', 'Entrance Hall', [
-      item('3.1', 'Walls', 'Painted white. Good condition.', 'Scuffing to wall by socket. 2x plug holes at high level.'),
-      item('3.2', 'Light switch', 'White plastic. Working.', 'Dirt marks to wall below light switch.'),
+      item('3.1', 'Walls', 'Painted white. Good condition.', 'Rub marks to paintwork beside power point. 2x plug holes at high level.'),
+      item('3.2', 'Light switch', 'White plastic. Working.', 'Grime to wall beneath switch.'),
     ]),
     room('4', 'Stairs and Landing', [
       item('4.1', 'Walls', 'Painted white. Good.', 'Good, clean.'),
@@ -29,17 +29,17 @@ export const SAMPLE_EARLIER: ImportedReport = {
     ]),
     room('6', 'Living Room', [
       item('6.1', 'Ceiling', 'Painted white. Good.', 'Good.'),
-      item('6.2', 'Floor', 'Laminate, grey oak effect. Good.', 'Light scratches by window.'),
+      item('6.2', 'Floor', 'Laminate, grey oak effect. Good.', 'Light scratches by window. Some marking throughout.'),
     ]),
     room('8', 'Bedroom One', [
       item('8.1', 'Ceiling', 'Painted white. Good.', 'Hairline crack to ceiling at corner above window.'),
     ]),
     room('9', 'Bedroom Two', [
-      item('9.1', 'Walls', 'Painted white. Good.', 'Scuffing and marks to wall above bed head.'),
+      item('9.1', 'Walls', 'Painted white. Good.', 'Rubbing to paintwork above bed head.'),
     ]),
     room('10', 'Bathroom', [
-      item('10.1', 'Shower screen', 'Glass, clean.', 'Light limescale to base of screen.'),
-      item('10.2', 'Sealant', 'White silicone, good.', 'Slight mould spotting to corner by bath.'),
+      item('10.1', 'Shower screen', 'Glass, clean.', 'Limescale build-up to base of shower screen.'),
+      item('10.2', 'Sealant', 'White silicone, good.', 'Mildew to silicone seal along bath.'),
     ]),
   ],
 };
@@ -55,7 +55,7 @@ export const SAMPLE_CHECK_OUT: ImportedReport = {
   unplaced: [],
   rooms: [
     room('2', 'Front Door and Entrance Hall', [
-      item('2.1', 'Walls', 'Light marks throughout.', 'As Check In + scuffing to wall by socket. 3x screw holes above skirting.'),
+      item('2.1', 'Walls', 'Painted white. Good.', 'As Check In + scuffing to wall by socket. 3x screw holes above skirting.'),
       item('2.2', 'Light switch', 'Good.', 'As Check In + dirt marks to wall below switch.'),
       item('2.3', 'Ceiling', 'Good.', 'As Check In'),
     ]),
@@ -75,13 +75,32 @@ export const SAMPLE_CHECK_OUT: ImportedReport = {
       item('7.1', 'Ceiling', 'Good.', 'Crack to ceiling at corner above window.'),
     ]),
     room('8', 'Bedroom Two (Rear)', [
-      item('8.1', 'Walls', 'Light marks.', 'As Check In + scuffing and marks to wall above bed.'),
+      item('8.1', 'Walls', 'Good.', 'As Check In + scuffing and marks to wall above bed.'),
     ]),
     room('9', 'Bathroom', [
-      item('9.1', 'Shower screen', 'Light limescale to base.', 'Limescale to shower screen. Requires descaling.'),
+      item('9.1', 'Shower screen', 'Limescale build-up to base.', 'Limescale to shower screen. Requires descaling.'),
       item('9.2', 'Sealant', 'Good.', 'As Check In + mould to sealant by bath.'),
     ]),
   ],
+};
+
+/** The landlord's proposed deductions for the sample, in pounds, by "itemRef:mark", with "itemRef:*" for any mark
+ *  on that item. Made up, at the kind of figures a small UK landlord or agent proposes. */
+export const SAMPLE_DEDUCTIONS: Record<string, number> = {
+  '2.1:scuff': 45,
+  '2.1:fixing hole': 60,
+  '2.1:hole': 60,
+  '2.2:*': 15,
+  '3.1:*': 85,
+  '3.2:*': 40,
+  '4.1:*': 120,
+  '4.2:*': 35,
+  '5.1:*': 90,
+  '5.2:*': 75,
+  '7.1:*': 90,
+  '8.1:*': 45,
+  '9.1:*': 25,
+  '9.2:*': 30,
 };
 
 /** A photo for the sample, served from public/sample/ and captioned with an item ref, as a clerk captions one. */

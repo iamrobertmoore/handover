@@ -43,9 +43,20 @@ export function matchRooms(name: string, rooms: ReportRoom[]): ReportRoom[] {
 
 export const matchRoom = (name: string, rooms: ReportRoom[]): ReportRoom | null => matchRooms(name, rooms)[0] ?? null;
 
+const yearOf = (d: string | null | undefined) => d?.slice(0, 4) || null;
+
+/** The years a report covers: "2022 to 2024" for a tenancy, or one year. */
+export function span(report: ImportedReport) {
+  const a = yearOf(report.checkInDate);
+  const b = yearOf(report.checkOutDate);
+  return a && b && a !== b ? `${a} to ${b}` : (b ?? a ?? 'undated');
+}
+
+/** Says which tenancy a record comes from, so nobody mistakes the check-in for the report before it. */
 const label = (report: ImportedReport, room: ReportRoom, item: ReportItem, column: 'check-in' | 'report') => {
-  const date = column === 'check-in' ? report.checkInDate ?? report.checkOutDate : report.checkOutDate;
-  return `${date?.slice(0, 4) ?? 'earlier'} ${column}, ${room.name.toLowerCase()}, ${item.name.toLowerCase()}`;
+  const where = `${room.name.toLowerCase()}, ${item.name.toLowerCase()}`;
+  if (column === 'check-in') return `this tenancy's check-in (${yearOf(report.checkInDate ?? report.checkOutDate) ?? 'undated'}), ${where}`;
+  return `earlier tenancy (${span(report)}), ${where}`;
 };
 
 /**

@@ -176,10 +176,44 @@ source label as the source. Answer "unclear" if a record is vague enough that it
 ${records}`;
 }
 
-export type EarlierVerdict = { verdict: 'already recorded'; source: string; quote: string } | { verdict: 'not recorded' | 'unclear'; reason?: string };
+export type EarlierVerdict =
+  | { verdict: 'already recorded'; source: string; quote: string; worse?: string }
+  | { verdict: 'not recorded' | 'unclear'; reason?: string };
+
+/** Words a clerk uses to say a mark was small. "Light" in "light switch" or "light fitting" is the item, not a size. */
+const MILD = /\b(hairline|slight|slightly|minor|small|faint|minimal|superficial|lightly|light(?!\s+(?:switch|fitting|bulb|pull|shade|fixture)))\b/;
+/** Words a clerk uses to say a mark is large. */
+const STRONG = /\b(heavy|heavily|large|significant|extensive|severe|deep|major|badly)\b/;
+const count = (s: string) => {
+  const m = s.match(/\b(\d+)\s*x\b/);
+  return m ? Number(m[1]) : null;
+};
+
+/** The sentence of an earlier record that holds the quote: a quote can leave out the word that says how big it was. */
+export function sentenceWith(text: string, quote: string) {
+  const q = squash(quote);
+  return text.split(/[.|]/).map((x) => x.trim()).find((x) => q && squash(x).includes(q)) ?? quote;
+}
+
+/**
+ * Code check: an earlier record that names the same mark but smaller, lighter or fewer does not settle a line.
+ * Deterioration is what a deposit decision is about, so such a line is never struck. Returns why, or null.
+ */
+export function worseThan(claim: string, earlier: string): string | null {
+  const c = claim.toLowerCase();
+  const e = earlier.toLowerCase();
+  const mild = e.match(MILD);
+  if (mild && !MILD.test(c)) return `the earlier record says "${mild[1]}"`;
+  const strong = c.match(STRONG);
+  if (strong && !STRONG.test(e)) return `the check-out says "${strong[1]}"`;
+  const nc = count(c);
+  const ne = count(e);
+  if (nc !== null && ne !== null && nc > ne) return `the earlier record counts ${ne}, the check-out ${nc}`;
+  return null;
+}
 
 /** Code check: "already recorded" stands only if the quote really is in the named earlier record. */
-export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark): EarlierVerdict | { verdict: 'invalid'; error: string } {
+export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark, claim?: string): EarlierVerdict | { verdict: 'invalid'; error: string } {
   let d: { verdict?: unknown; source?: unknown; quote?: unknown };
   try {
     d = JSON.parse(raw);
@@ -193,7 +227,8 @@ export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark)
   const hit = earlier.find((r) => squash(quote).length >= 4 && squash(r.text).includes(squash(quote)));
   if (!hit) return { verdict: 'unclear', reason: 'the quoted words are not in any earlier record' };
   if (mark && !quoteMentions(mark, quote)) return { verdict: 'unclear', reason: `the quote does not mention a ${mark}` };
-  return { verdict: 'already recorded', source: hit.source, quote };
+  const worse = claim ? worseThan(claim, sentenceWith(hit.text, quote)) : null;
+  return worse ? { verdict: 'already recorded', source: hit.source, quote, worse } : { verdict: 'already recorded', source: hit.source, quote };
 }
 
 export async function checkClaim(model: TextModel, claim: string, item: string, earlier: EarlierRecord[], timeoutMs = 20_000, mark?: Mark) {
@@ -201,7 +236,7 @@ export async function checkClaim(model: TextModel, claim: string, item: string, 
   if (earlier.length === 0) return { verdict: 'not recorded' as const, reason: 'no earlier record for this item', ms: 0 };
   try {
     const a = await withTimeout(timeoutMs, (s) => model.generate(earlierPrompt(claim, item, earlier), earlierSchema(), s));
-    return { ...checkEarlier(a.text, earlier, mark), ms: Date.now() - started, answeredBy: a.source };
+    return { ...checkEarlier(a.text, earlier, mark, claim), ms: Date.now() - started, answeredBy: a.source };
   } catch (e) {
     return { verdict: 'invalid' as const, error: e instanceof Error ? e.message : String(e), ms: Date.now() - started };
   }

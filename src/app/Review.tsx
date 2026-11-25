@@ -4,22 +4,32 @@ import { claimText, tally, type Check, type ClaimLine } from '../core/review';
 import { sharedText, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, onDevice } from './firebase-app';
 import { recording, replay, type RecordedCall } from '../ai/recorded';
+import { paced } from '../ai/paced';
 import SAMPLE_RUN from './sample-run.json';
 import type { TextModel } from '../ai/text';
 
-/** The model this review reads with: live Gemini Nano, or the recorded sample run for a browser that cannot run it.
- *  In development, ?record saves every live answer so a new sample run can be kept. */
-function deviceModel(recorded: boolean): TextModel {
-  if (recorded) return replay(SAMPLE_RUN as RecordedCall[]);
+/** live: Gemini Nano on this device. recorded: Gemini Nano's answers on the sample, replayed. cloud: the sample run
+ *  through Gemini in the cloud, after one consent, for a browser that cannot run Gemini Nano. */
+export type Mode = 'live' | 'recorded' | 'cloud';
+
+/** The model this review reads with. In development, ?record saves every live answer so a new sample run can be kept. */
+function firstPass(mode: Mode): { model: TextModel; replayed?: ReturnType<typeof replay> } {
+  if (mode === 'recorded') {
+    const r = replay(SAMPLE_RUN as RecordedCall[]);
+    return { model: r.model, replayed: r };
+  }
+  // The free tier allows about 15 calls a minute: space the sample's calls out.
+  if (mode === 'cloud') return { model: paced(inCloud, 4_200) };
   if (import.meta.env.DEV && location.search.includes('record')) {
     const r = recording(onDevice);
     // Dev only: the private evaluation folder keeps the run (EVAL_DIR), to be copied into sample-run.json.
     const save = () => fetch('/eval-data/sample-run.json', { method: 'POST', body: JSON.stringify(r.calls, null, 1) });
-    return { generate: (p, s, sig) => r.model.generate(p, s, sig).finally(save) };
+    return { model: { generate: (p, s, sig) => r.model.generate(p, s, sig).finally(save) } };
   }
-  return onDevice;
+  return { model: onDevice };
 }
-import { formatDate, year } from './load';
+import { formatDate } from './load';
+import { span } from '../core/match';
 import { useReview, type Party, type Stance, type Stances } from './useReview';
 
 interface Props {
@@ -28,23 +38,32 @@ interface Props {
   party: Party;
   onBack: () => void;
   onShared: (code: string) => void;
-  /** True when replaying the recorded sample run instead of running Gemini Nano live. */
-  recorded?: boolean;
+  mode?: Mode;
+  /** Proposed deductions from the landlord or agent, by "itemRef:mark" or "itemRef:*". */
+  deductions?: Record<string, number>;
 }
 
-export function Review({ target, earlier, party, onBack, onShared, recorded = false }: Props) {
-  const [model] = useState(() => deviceModel(recorded));
-  const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, model, inCloud, true);
+const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {} }: Props) {
+  const recorded = mode === 'recorded';
+  const [pass] = useState(() => firstPass(mode));
+  const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined);
+  const [edits, setEdits] = useState<Record<string, number>>({});
+  const amount = (l: ClaimLine) => edits[l.id] ?? deductions[`${l.itemRef}:${l.mark}`] ?? deductions[`${l.itemRef}:*`] ?? 0;
+  const amounts = Object.fromEntries(lines.map((l) => [l.id, amount(l)]));
+  const proposed = lines.reduce((n, l) => n + amount(l), 0);
+  const struck = lines.filter((l) => l.state.kind === 'already').reduce((n, l) => n + amount(l), 0);
   const [asking, setAsking] = useState<ClaimLine | null>(null);
   const [sharing, setSharing] = useState<SharedReview | null>(null);
-  const checkedAgainst = [...earlier.map((r) => `the ${year(r)} report`), 'the check-in column'];
+  const checkedAgainst = ["this tenancy's check-in", ...earlier.map((r) => `the earlier tenancy's report (${span(r)})`)];
   const t = tally(lines);
   const rooms = useMemo(() => {
     const m = new Map<string, ClaimLine[]>();
     for (const l of lines) m.set(l.room, [...(m.get(l.room) ?? []), l]);
     return [...m.entries()];
   }, [lines]);
-  const left = t.stands + t.look + t.checking;
+  const left = t.stands + t.worse + t.look + t.checking;
 
   return (
     <div className="review">
@@ -53,25 +72,53 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
         <div>
           <p className="eyebrow">Check-out of {formatDate(target.checkOutDate)}</p>
           <h1>
-            <span className="num">{progress.phase === 'reading' ? '…' : left}</span> of {t.listed || '…'} new marks
-            {progress.phase === 'reading' ? ' found so far' : ' still to discuss'}
+            {progress.phase === 'reading' ? (
+              <>
+                <span className="num">{t.listed}</span> {t.listed === 1 ? 'mark' : 'marks'} the check-out calls new, so far
+              </>
+            ) : (
+              <>
+                <span className="num">{left}</span> of {t.listed} new marks still to discuss
+              </>
+            )}
           </h1>
           <p className="sub">
             {t.already > 0 ? (
               <>
-                <b>{t.already}</b> {t.already === 1 ? 'was' : 'were'} already written down before this tenancy began, in the check-in or an earlier report.{' '}
+                <b>{t.already}</b> {t.already === 1 ? 'was' : 'were'} already written down before this tenancy began.{' '}
               </>
             ) : null}
-            Checked against {earlier.length ? earlier.map((r) => `the ${year(r)} report`).join(', ') + ' and ' : ''}the check-in column.
+            {t.worse > 0 ? (
+              <>
+                <b>{t.worse}</b> {t.worse === 1 ? 'was' : 'were'} recorded before but smaller, so {t.worse === 1 ? 'it stays' : 'they stay'} open.{' '}
+              </>
+            ) : null}
+            Checked against {checkedAgainst.join(' and ')}.
           </p>
+          {proposed > 0 ? (
+            <p className="money-sum">
+              Proposed deductions <b>{pounds(proposed)}</b>
+              {struck > 0 ? (
+                <>
+                  {' '}· <b className="struck-sum">{pounds(struck)}</b> of it is for marks an earlier record already has
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {recorded ? (
             <p className="sub recorded-note">
-              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome on 25 Nov 2026 and put
-              through the same checks at their real speed.
+              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome over two runs and put through the same
+              checks.
+            </p>
+          ) : null}
+          {mode === 'cloud' ? (
+            <p className="sub recorded-note">
+              This browser can’t run Gemini Nano, so with your consent this sample is being checked by Gemini in the cloud, through the same checks. Every
+              call is in the ledger below.
             </p>
           ) : null}
         </div>
-        <Status progress={progress} recorded={recorded} />
+        <Status progress={progress} mode={mode} replayed={pass.replayed} />
       </header>
 
       {rooms.map(([room, ls]) => (
@@ -79,7 +126,7 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
           <h2>{title(room)}</h2>
           <ul>
             {ls.map((l) => (
-              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} onTake={take} onAsk={() => setAsking(l)} />
+              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} />
             ))}
           </ul>
         </section>
@@ -94,7 +141,7 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
           </div>
           <button
             className="primary"
-            onClick={() => setSharing(toShared(lines, { by: party, checkOutDate: target.checkOutDate, checkedAgainst, stances, checks }))}
+            onClick={() => setSharing(toShared(lines, { by: party, checkOutDate: target.checkOutDate, checkedAgainst, stances, checks, amounts }))}
           >
             Share with the other party
           </button>
@@ -130,30 +177,48 @@ export function Review({ target, earlier, party, onBack, onShared, recorded = fa
 
 const title = (s: string) => s.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
 
-function Status({ progress, recorded }: { progress: ReturnType<typeof useReview>['progress']; recorded: boolean }) {
-  if (recorded) {
-    const where = progress.phase === 'done' ? 'Recorded run replayed' : `Replaying a recorded run · ${progress.done} of ${progress.total || '…'}`;
+function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useReview>['progress']; mode: Mode; replayed?: ReturnType<typeof replay> }) {
+  const [pace, setPace] = useState<'real' | 'fast' | 'skip'>('real');
+  const step = progress.phase === 'reading' ? 'note' : 'mark';
+  const count = `${step} ${progress.done} of ${progress.total || '…'}`;
+  if (mode === 'recorded') {
+    if (progress.phase === 'done') return <p className="status recorded">Recorded run replayed</p>;
     return (
-      <p className="status recorded">
-        {progress.phase === 'done' ? null : <span className="pulse" />} {where}
-      </p>
+      <div className="status-box">
+        <p className="status recorded">
+          <span className="pulse" /> Replaying a recorded run · {count}
+        </p>
+        {pace === 'skip' ? null : (
+          <p className="pace">
+            {pace === 'real' ? (
+              <button className="link" onClick={() => (replayed?.faster(4), setPace('fast'))}>
+                Play 4x faster
+              </button>
+            ) : null}
+            <button className="link" onClick={() => (replayed?.skip(), setPace('skip'))}>
+              Skip to the result
+            </button>
+          </p>
+        )}
+      </div>
     );
   }
-  if (progress.phase === 'done') return <p className="status done">All checked on this device</p>;
+  const where = mode === 'cloud' ? 'in the cloud' : 'on this device';
+  if (progress.phase === 'done') return <p className={`status done ${mode === 'cloud' ? 'cloud' : ''}`}>All checked {where}</p>;
   const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : 'Looking for each mark in earlier records';
   return (
-    <p className="status">
-      <span className="pulse" /> {what} on this device · {progress.done} of {progress.total || '…'}
+    <p className={`status ${mode === 'cloud' ? 'cloud' : ''}`}>
+      <span className="pulse" /> {what} {where} · {count}
     </p>
   );
 }
 
-function Line({ line, party, stances, recorded, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
+function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void }) {
   const s = line.state;
   const mine = stances[line.id]?.[party];
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
   const theirs = stances[line.id]?.[other];
-  const earlierPhotos = s.kind === 'already' ? line.earlier.find((r) => r.source === s.source)?.photos ?? [] : [];
+  const earlierPhotos = s.kind === 'already' || s.kind === 'worse' ? line.earlier.find((r) => r.source === s.source)?.photos ?? [] : [];
   return (
     <li className={`line ${s.kind}`}>
       <div className="claim">
@@ -165,6 +230,10 @@ function Line({ line, party, stances, recorded, onTake, onAsk }: { line: ClaimLi
           <span className="what">{line.words}</span>
         </p>
         <Photos photos={line.photos} label="at check-out" />
+        <label className={`money ${s.kind === 'already' ? 'off' : ''}`}>
+          Proposed deduction £
+          <input type="number" min={0} step={5} value={amount || ''} placeholder="0" onChange={(e) => onAmount(Math.max(0, Number(e.target.value) || 0))} />
+        </label>
       </div>
       <div className="evidence">
         {s.kind === 'checking' ? <p className="pending">Checking earlier records…</p> : null}
@@ -179,6 +248,18 @@ function Line({ line, party, stances, recorded, onTake, onAsk }: { line: ClaimLi
             <Photos photos={earlierPhotos} label="earlier" />
           </>
         ) : null}
+        {s.kind === 'worse' ? (
+          <>
+            <p className="verdict">Recorded before, but smaller</p>
+            <blockquote>“{s.quote}”</blockquote>
+            <p className="source">
+              {s.source}
+              <By where={s.by} recorded={recorded} />
+            </p>
+            <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
+            <Photos photos={earlierPhotos} label="earlier" />
+          </>
+        ) : null}
         {s.kind === 'new' ? (
           <>
             <p className="verdict">Not in any earlier record</p>
@@ -190,6 +271,11 @@ function Line({ line, party, stances, recorded, onTake, onAsk }: { line: ClaimLi
                   : `Checked ${line.earlier.length} earlier records.`}
               {s.by !== 'code' ? <By where={s.by} recorded={recorded} /> : null}
             </p>
+            {s.by === 'on_device' && line.mark ? (
+              <button className="ask-cloud quiet" onClick={onAsk}>
+                Check again with Gemini in the cloud
+              </button>
+            ) : null}
           </>
         ) : null}
         {s.kind === 'look' ? (
@@ -225,7 +311,7 @@ function plain(reason: string) {
   if (kind) return `The model pointed to an earlier record that does not mention ${kind}, so its answer was set aside.`;
   if (reason.startsWith('the quoted words are not in')) return 'The model quoted words that are not in any earlier record, so its answer was set aside.';
   if (reason === 'the on-device model could not read this note') return 'The on-device model could not read this note in time. Read the clerk’s words above.';
-  if (reason.startsWith('no usable answer')) return 'The on-device model gave no usable answer in time.';
+  if (reason.startsWith('no usable answer')) return 'The model gave no usable answer in time.';
   return reason;
 }
 

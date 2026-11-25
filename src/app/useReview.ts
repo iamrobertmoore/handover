@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ImportedReport } from '../import/types';
 import type { TextModel } from '../ai/text';
-import { checkLine, linesForNote, notesToRead, type Check, type ClaimLine, type LineState } from '../core/review';
+import { checkLine, linesForNote, notesToRead, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
 
 export type Party = 'tenant' | 'landlord';
 export type Stance = 'agree' | 'dispute';
@@ -15,7 +15,8 @@ export interface Progress {
   total: number;
 }
 
-export function useReview(target: ImportedReport, earlier: ImportedReport[], device: TextModel, cloud: TextModel, run: boolean) {
+/** `where` is where the first pass runs: on the device, or (for the sample, after one consent) in the cloud. */
+export function useReview(target: ImportedReport, earlier: ImportedReport[], device: TextModel, cloud: TextModel, run: boolean, where: Where = 'on_device', consentBy?: Party) {
   const [lines, setLines] = useState<ClaimLine[]>([]);
   const [checks, setChecks] = useState<Check[]>([]);
   const [progress, setProgress] = useState<Progress>({ phase: 'reading', done: 0, total: 0 });
@@ -32,7 +33,7 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
       setProgress({ phase: 'reading', done: 0, total: notes.length });
       const all: ClaimLine[] = [];
       for (const [i, n] of notes.entries()) {
-        const found = await linesForNote(device, n, target, earlier, log);
+        const found = await linesForNote(device, n, target, earlier, log, where, consentBy);
         all.push(...found);
         setLines((ls) => [...ls, ...found]);
         setProgress({ phase: 'reading', done: i + 1, total: notes.length });
@@ -40,12 +41,12 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
       setProgress({ phase: 'checking', done: 0, total: all.length });
       for (const [i, line] of all.entries()) {
         if (line.state.kind !== 'checking') continue;
-        setState(line.id, await checkLine(device, line, 'on_device', log));
+        setState(line.id, await checkLine(device, line, where, log, consentBy));
         setProgress({ phase: 'checking', done: i + 1, total: all.length });
       }
       setProgress((p) => ({ ...p, phase: 'done' }));
     })();
-  }, [run, target, earlier, device, log, setState]);
+  }, [run, target, earlier, device, log, setState, where, consentBy]);
 
   /** Only ever called after the party has seen the exact text and agreed to send it. */
   const askCloud = useCallback(

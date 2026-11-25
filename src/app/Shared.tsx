@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 
 type Store = typeof import('./share');
@@ -32,6 +32,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
   const stands = review.lines.filter((l) => l.state.kind !== 'already').length;
+  const m = money(review);
   const disputed = review.lines.filter((l) => Object.values(review.stances[l.key] ?? {}).includes('dispute')).length;
   const closed = bothSigned(review);
   const link = store?.linkFor(code) ?? '';
@@ -49,6 +50,16 @@ export function Shared({ code, party }: { code: string; party: Party }) {
             Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}: {review.shared.chars} characters of report text, no
             photos.
           </p>
+          {m.proposed > 0 ? (
+            <p className="money-sum">
+              Proposed deductions <b>{pounds(m.proposed)}</b>
+              {m.alreadyRecorded > 0 ? (
+                <>
+                  {' '}· <b className="struck-sum">{pounds(m.alreadyRecorded)}</b> of it is for marks an earlier record already has
+                </>
+              ) : null}
+            </p>
+          ) : null}
         </div>
         <div className="sharebox">
           <p className="eyebrow">Code for the iPhone app</p>
@@ -62,7 +73,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
         </div>
       </header>
 
-      <Signatures review={review} party={party} other={other} disputed={disputed} onSign={() => store && act(() => store.sign(code, party))} />
+      <Signatures review={review} party={party} other={other} disputed={disputed} m={m} onSign={() => store && act(() => store.sign(code, party))} />
 
       {rooms.map(([room, ls]) => (
         <section key={room} className="room">
@@ -103,7 +114,9 @@ export function Shared({ code, party }: { code: string; party: Party }) {
   );
 }
 
-function Signatures({ review, party, other, disputed, onSign }: { review: SharedReview; party: Party; other: Party; disputed: number; onSign: () => void }) {
+const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+function Signatures({ review, party, other, disputed, m, onSign }: { review: SharedReview; party: Party; other: Party; disputed: number; m: ReturnType<typeof money>; onSign: () => void }) {
   const mine = review.signatures[party];
   const theirs = review.signatures[other];
   const ready = canSign(review, party);
@@ -111,6 +124,13 @@ function Signatures({ review, party, other, disputed, onSign }: { review: Shared
     <section className={`sign ${bothSigned(review) ? 'closed' : ''}`}>
       <div>
         <p className="verdict">{bothSigned(review) ? 'Signed by both parties' : 'Sign when every line has your view'}</p>
+        {m.proposed > 0 ? (
+          <p className="money-result">
+            {bothSigned(review) ? 'Deduction agreed' : 'Agreed so far'}: <b>{pounds(m.agreed)}</b> of {pounds(m.proposed)} proposed
+            {m.dropped ? <> · {pounds(m.dropped)} dropped as already recorded</> : null}
+            {m.disputed ? <> · {pounds(m.disputed)} disputed, for the deposit scheme to decide</> : null}
+          </p>
+        ) : null}
         <p className="source">
           {disputed ? `${disputed} line${disputed === 1 ? '' : 's'} disputed. ` : ''}
           {(['tenant', 'landlord'] as const).map((p) => {
@@ -147,6 +167,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
           <span className="item">{line.item}</span>
         </div>
         <p className="words"><span className="what">{line.words}</span></p>
+        {line.amount ? <p className={`money ${s.kind === 'already' ? 'off' : ''}`}>Proposed deduction £{line.amount}</p> : null}
       </div>
       <div className="evidence">
         {s.kind === 'already' ? (
@@ -154,6 +175,13 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
             <p className="verdict">Already recorded</p>
             <blockquote>“{s.quote}”</blockquote>
             <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Chrome, Gemini Nano on the device'}</span></p>
+          </>
+        ) : s.kind === 'worse' ? (
+          <>
+            <p className="verdict">Recorded before, but smaller</p>
+            <blockquote>“{s.quote}”</blockquote>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Chrome, Gemini Nano on the device'}</span></p>
+            <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
           </>
         ) : s.kind === 'new' ? (
           <p className="verdict">Not in any earlier record</p>

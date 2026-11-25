@@ -1,102 +1,127 @@
 [
  {
   "key": "3d71c85e",
-  "text": "{\"marks\":[{\"mark\":\"scuff\",\"status\":\"new\",\"words\":\"scuffing to wall by socket\"},{\"mark\":\"fixing hole\",\"status\":\"new\",\"words\":\"3x screw holes above skirting\"}]}",
-  "ms": 3714
+  "text": "{\"marks\": [{\"mark\": \"scuff\", \"status\": \"new\", \"words\": \"scuffing to wall by socket.\"}, {\"mark\": \"fixing hole\", \"status\": \"new\", \"words\": \"3x screw holes above skirting.\"}]}",
+  "ms": 3129
  },
  {
   "key": "69635b90",
-  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"dirt marks to wall below switch\"}]}",
-  "ms": 2278
+  "text": "{\"marks\":[ {\"mark\":\"dirt\",\"status\":\"new\",\"words\":\"dirt marks to wall below switch\"}]}",
+  "ms": 1891
  },
  {
   "key": "58d45d69",
   "text": "{\"marks\": [{\"mark\": \"chip\", \"status\": \"new\", \"words\": \"Chip to plaster on wall corner by stairs\"}]}",
-  "ms": 2185
+  "ms": 1941
  },
  {
   "key": "fd034e76",
   "text": "{\"marks\": [{\"mark\": \"chip\", \"status\": \"new\", \"words\": \"Paint chips along edge of bulkhead.\"}]}",
-  "ms": 1965
+  "ms": 1825
  },
  {
   "key": "667e23cf",
-  "text": "{\"marks\": [{\"mark\": \"burn\", \"status\": \"new\", \"words\": \"burn mark to worktop right of hob\"}]}",
-  "ms": 2041
+  "text": "{\"marks\":[{\"mark\":\"burn\",\"status\":\"new\",\"words\":\"burn mark\"}]}",
+  "ms": 1484
  },
  {
   "key": "fd1c9f42",
-  "text": "{\"marks\":[{\"mark\":\"dirt\",\"status\":\"new\",\"words\":\"Grease to inner door glass\"}]}",
-  "ms": 1812
+  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"Grease to inner door glass.\"}]}",
+  "ms": 1830
  },
  {
   "key": "7f81aa95",
-  "text": "{\"marks\": [{\"mark\": \"crack\", \"status\": \"new\", \"words\": \"Crack to ceiling line above curtain pole.\"}]}",
-  "ms": 1839
+  "text": "{\"marks\":[{\"mark\":\"crack\",\"status\":\"new\",\"words\":\"Crack to ceiling line above curtain pole\"}]}",
+  "ms": 1742
  },
  {
   "key": "3530922b",
-  "text": "{\"marks\":[\n  {\n    \"mark\": \"stain\",\n    \"status\": \"new\",\n    \"words\": \"3x brown stains to floor by desk\"\n  }\n]}",
-  "ms": 2612
+  "text": "{\"marks\":[{\"mark\":\"stain\",\"status\":\"new\",\"words\":\"3x brown stains to floor by desk\"}]}",
+  "ms": 1741
  },
  {
   "key": "0620ad51",
-  "text": "{\"marks\":[{\"mark\":\"crack\",\"status\":\"new\",\"words\":\"Crack to ceiling at corner above window.\"}]}",
-  "ms": 1637
+  "text": "{\"marks\":[{\"mark\":\"crack\",\"status\":\"new\",\"words\":\"Crack to ceiling at corner above window\"}]}",
+  "ms": 1755
  },
  {
   "key": "9b7e522d",
-  "text": "{\"marks\":[{\"mark\":\"scuff\",\"status\":\"new\",\"words\":\"scuffing and marks to wall above bed\"}]}",
-  "ms": 1779
+  "text": "{\"marks\":[ {\"mark\":\"scuff\", \"status\":\"new\", \"words\": \"scuffing\"} , {\"mark\":\"adhesive residue\", \"status\":\"new\", \"words\": \"marks\"} ]}",
+  "ms": 2409
  },
  {
   "key": "01a567eb",
-  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"Limescale to shower screen.\"}]}",
-  "ms": 1980
+  "text": "{\"marks\": [{\"mark\": \"dirt\", \"status\": \"new\", \"words\": \"Limescale\"}]}",
+  "ms": 1723
  },
  {
   "key": "53636d77",
   "text": "{\"marks\": [{\"mark\": \"mould\", \"status\": \"new\", \"words\": \"mould to sealant by bath\"}]}",
-  "ms": 2347
+  "ms": 1871
  },
  {
-  "key": "715a69f2",
-  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Scuffing to wall by socket\"}",
-  "ms": 1781
+  "key": "b5b75c1c",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"Rub marks to paintwork beside power point.\"}",
+  "ms": 2037
  },
  {
-  "key": "c4d270c4",
-  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
-  "ms": 1393
+  "key": "0bc2d91a",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"2x plug holes at high level.\"}",
+  "ms": 1657
  },
  {
-  "key": "23f688d7",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3 (2024 report, entrance hall, light switch)\", \"quote\": \"Dirt marks to wall below light switch\"}",
-  "ms": 2366
+  "key": "0e40a32f",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 3\",\"quote\":\"Grime to wall beneath switch\"}",
+  "ms": 1624
  },
  {
-  "key": "cdfb6d17",
+  "key": "c523359c",
   "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3\", \"quote\": \"Light grease to inner door glass\"}",
-  "ms": 1756
+  "ms": 1826
  },
  {
-  "key": "e4183c94",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"\\\"Hairline crack to ceiling at corner above window.\\\"\"}",
-  "ms": 2670
+  "key": "3491f131",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Hairline crack to ceiling at corner above window\"}",
+  "ms": 1678
  },
  {
-  "key": "508705c2",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"Scuffing and marks to wall above bed head\"}",
-  "ms": 2383
+  "key": "113c8a4e",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"\\\"Rubbing to paintwork above bed head.\\\"\"}",
+  "ms": 1804
  },
  {
-  "key": "5c289a46",
-  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Light limescale to base of screen\"}",
-  "ms": 1655
+  "key": "4d5b799c",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2 (earlier tenancy (2022 to 2024), bathroom, shower screen)\", \"quote\": \"Limescale build-up to base of shower screen.\"}",
+  "ms": 2986
  },
  {
-  "key": "db48ce38",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3\", \"quote\": \"\\\"Slight mould spotting to corner by bath.\\\"\"}",
-  "ms": 1816
+  "key": "099d2013",
+  "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 3 (earlier tenancy (2022 to 2024), bathroom, sealant): \\\"White silicone, good. | Mildew to silicone seal along bath.\\\"\", \"quote\": \" Mildew to silicone seal along bath.\"}",
+  "ms": 3050
+ },
+ {
+  "key": "577147c0",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"Rub marks to paintwork beside power point\"}",
+  "ms": 2269
+ },
+ {
+  "key": "c8da44c3",
+  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
+  "ms": 1534
+ },
+ {
+  "key": "c3ee1922",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3 (earlier tenancy (2022 to 2024), kitchen, oven)\", \"quote\": \"Light grease to inner door glass\"}",
+  "ms": 2711
+ },
+ {
+  "key": "27ae01a3",
+  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
+  "ms": 1443
+ },
+ {
+  "key": "4508252f",
+  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2 (earlier tenancy (2022 to 2024), bedroom one, ceiling)\", \"quote\": \"\\\"Hairline crack to ceiling at corner above window\\\"\"}",
+  "ms": 2610
  }
 ]

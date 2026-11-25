@@ -37,3 +37,14 @@
   answer for each line, adds a second reading from the iPhone's own on-device model through the same quote check,
   and lets that party agree, dispute and sign. Parity tests compare its prompt and checks with the web code's output.
 
+- Review round 2 fixes:
+  - A mark an earlier record calls hairline, light, slight, minor or small, or counts fewer of, is never struck:
+    code keeps the line open as "recorded before, but smaller", since it may have got worse.
+  - Proposed deductions on each line (the sample has a made-up schedule). The review shows how much of the total is
+    for marks already recorded; once both parties sign, the shared review shows the agreed deduction, what was
+    dropped and what is still disputed.
+  - In a browser without Gemini Nano, the sample can run on Gemini in the cloud after one consent, with calls spaced
+    to stay inside the free tier. The recorded run gains "Play 4x faster" and "Skip to the result".
+  - Earlier records are labelled by tenancy ("this tenancy's check-in", "earlier tenancy (2022 to 2024)").
+  - A line the device called "not recorded" can be checked again in the cloud, with consent.
+  - The sample's earlier report words its marks differently from the check-out, so finding them needs the model.

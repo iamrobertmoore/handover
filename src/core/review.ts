@@ -1,7 +1,7 @@
 // The review: every defect a check-out report lists as new becomes a line, and each line is checked against the
 // earlier records of the same item. The model reads and compares text; code decides what a line shows.
 import type { ImportedReport, ReportPhoto } from '../import/types';
-import { checkClaim, earlierPrompt, quoteMentions, readNote, type EarlierRecord, type TextModel } from '../ai/text';
+import { checkClaim, earlierPrompt, notePrompt, quoteMentions, readNote, type EarlierRecord, type TextModel } from '../ai/text';
 import type { Mark } from './vocabulary';
 import { earlierRecordsFor } from './match';
 
@@ -22,6 +22,8 @@ export interface Check {
 export type LineState =
   | { kind: 'checking' }
   | { kind: 'already'; source: string; quote: string; by: Where }
+  /** An earlier record has the mark, but smaller, lighter or fewer: never struck, since it may have got worse. */
+  | { kind: 'worse'; source: string; quote: string; by: Where; why: string }
   | { kind: 'new'; reason: string; by: Where | 'code' }
   | { kind: 'look'; reason: string };
 
@@ -72,10 +74,13 @@ export async function linesForNote(
   report: ImportedReport,
   earlierReports: ImportedReport[],
   log: (c: Check) => void,
+  where: Where = 'on_device',
+  consentBy?: string,
 ): Promise<ClaimLine[]> {
+  const sent = where === 'cloud' ? notePrompt(n.item.toLowerCase(), 'check-out', n.note).length : 0;
   const read = async () => {
     const r = await readNote(model, n.item.toLowerCase(), 'check-out', n.note);
-    log({ where: 'on_device', step: 'read note', ms: r.ms, sent: 0, outcome: r.ok ? `${r.marks.length} marks` : r.error, at: now() });
+    log({ where, step: 'read note', ms: r.ms, sent, outcome: r.ok ? `${r.marks.length} marks` : r.error, consentBy, at: now() });
     return r;
   };
   // The first call after the model loads can be slow: one retry before a note is given up on.
@@ -111,7 +116,8 @@ export function stateFrom(
   v: Awaited<ReturnType<typeof checkClaim>>,
   by: Where,
 ): LineState {
-  if (v.verdict === 'already recorded') return { kind: 'already', source: v.source, quote: v.quote, by };
+  if (v.verdict === 'already recorded')
+    return v.worse ? { kind: 'worse', source: v.source, quote: v.quote, by, why: v.worse } : { kind: 'already', source: v.source, quote: v.quote, by };
   if (v.verdict === 'not recorded') return { kind: 'new', reason: v.reason ?? 'not in any earlier record', by: v.reason ? 'code' : by };
   if (v.verdict === 'unclear') return { kind: 'look', reason: v.reason ?? 'an earlier record may cover it' };
   return { kind: 'look', reason: `no usable answer (${v.error})` };
@@ -132,22 +138,25 @@ export async function checkLine(model: TextModel, line: ClaimLine, where: Where,
   if (noEarlierMention(line)) return { kind: 'new', reason: `no earlier record mentions a ${line.mark}`, by: 'code' };
   const v = await checkClaim(model, line.words, line.item.toLowerCase(), line.earlier, where === 'cloud' ? 30_000 : 20_000, line.mark);
   const sent = where === 'cloud' && line.earlier.length ? claimText(line).length : 0;
-  if (line.earlier.length) log({ where, step: 'check earlier records', ms: v.ms, sent, outcome: v.verdict, consentBy, at: now() });
+  const outcome = 'worse' in v && v.worse ? 'recorded before, may be worse' : v.verdict;
+  if (line.earlier.length) log({ where, step: 'check earlier records', ms: v.ms, sent, outcome, consentBy, at: now() });
   return stateFrom(v, where);
 }
 
 export interface Tally {
   listed: number;
   already: number;
+  worse: number;
   stands: number;
   look: number;
   checking: number;
 }
 
 export function tally(lines: ClaimLine[]): Tally {
-  const t: Tally = { listed: lines.length, already: 0, stands: 0, look: 0, checking: 0 };
+  const t: Tally = { listed: lines.length, already: 0, worse: 0, stands: 0, look: 0, checking: 0 };
   for (const l of lines) {
     if (l.state.kind === 'already') t.already++;
+    else if (l.state.kind === 'worse') t.worse++;
     else if (l.state.kind === 'new') t.stands++;
     else if (l.state.kind === 'look') t.look++;
     else t.checking++;

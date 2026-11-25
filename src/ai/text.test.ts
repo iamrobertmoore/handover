@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkClaim, checkEarlier, checkNoteMarks, notePrompt, quoteMentions, readNote, statusFromLayout, type TextModel } from './text';
+import { checkClaim, checkEarlier, checkNoteMarks, notePrompt, quoteMentions, readNote, statusFromLayout, worseThan, type TextModel } from './text';
 
 const fake = (answers: (string | 'hang')[]): TextModel => {
   const q = [...answers];
@@ -115,5 +115,32 @@ describe('readNote and checkClaim', () => {
   it('does not ask the model when there is no earlier record', async () => {
     const r = await checkClaim(fake([]), 'small indent', 'walls', []);
     expect(r).toMatchObject({ verdict: 'not recorded', reason: 'no earlier record for this item' });
+  });
+});
+
+describe('worseThan', () => {
+  it('flags an earlier record that called the mark small, light or slight', () => {
+    expect(worseThan('Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window')).toBe('the earlier record says "hairline"');
+    expect(worseThan('Grease to inner door glass', 'Light grease to inner door glass')).toBe('the earlier record says "light"');
+    expect(worseThan('mould to sealant by bath', 'Slight mould spotting to corner by bath')).toBe('the earlier record says "slight"');
+  });
+  it('accepts the same size on both dates', () => {
+    expect(worseThan('light scratches by window', 'Light scratches by window')).toBeNull();
+    expect(worseThan('scuffing to wall by socket', 'Rub marks to paintwork beside power point')).toBeNull();
+  });
+  it('does not read the light switch as a size', () => {
+    expect(worseThan('dirt marks to wall below switch', 'Dirt marks to wall below light switch')).toBeNull();
+    expect(worseThan('marks to light fitting', 'Marks to light fitting')).toBeNull();
+  });
+  it('flags a heavier word or a higher count at check-out', () => {
+    expect(worseThan('Heavy staining to carpet', 'Staining to carpet')).toBe('the check-out says "heavy"');
+    expect(worseThan('3x screw holes above skirting', '2x plug holes at high level')).toBe('the earlier record counts 2, the check-out 3');
+    expect(worseThan('2x screw holes', '3x screw holes')).toBeNull();
+  });
+  it('reads the whole earlier sentence, so a quote that drops "hairline" still counts as smaller', () => {
+    const earlier = [{ source: '2024 check-out, Bedroom One, Ceiling', text: 'Good. | Hairline crack to ceiling at corner above window.' }];
+    const raw = JSON.stringify({ verdict: 'already recorded', source: earlier[0].source, quote: 'crack to ceiling at corner above window' });
+    expect(checkEarlier(raw, earlier, 'crack', 'Crack to ceiling at corner above window')).toMatchObject({ verdict: 'already recorded', worse: 'the earlier record says "hairline"' });
+    expect(checkEarlier(raw, earlier, 'crack', 'Hairline crack to ceiling')).not.toHaveProperty('worse');
   });
 });

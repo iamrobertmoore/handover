@@ -122,7 +122,7 @@ blockquote { margin: 0 0 4px; font-size: 15px; border-left: 2px solid var(--penc
 .stance small { font: 12px var(--mono); color: var(--pencil); }
 
 .photos { display: flex; gap: 6px; margin-top: 8px; }
-.photos img { width: 84px; height: 62px; object-fit: cover; border-radius: 6px; display: block; }
+.photos img { width: 136px; height: 100px; object-fit: cover; border-radius: 6px; display: block; }
 
 .consent { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--consent); border-radius: 16px; background: var(--glow); color: var(--ink); padding: 20px; }
 .consent::backdrop { background: rgb(20 19 17 / 0.5); }
@@ -159,3 +159,26 @@ blockquote { margin: 0 0 4px; font-size: 15px; border-left: 2px solid var(--penc
 .status.recorded .pulse { background: var(--pencil); }
 .review-head .status { max-width: 320px; }
 .recorded-note { font-size: 14px; }
+
+/* Recorded before, but smaller: never struck, amber like anything a person must weigh */
+.line.worse { box-shadow: inset 3px 0 0 var(--consent); }
+.line.worse .verdict { color: var(--consent); }
+.why { margin: 6px 0 0; font-size: 13px; color: var(--ink); }
+
+/* Money */
+.money-sum { margin: 10px 0 0; font-size: 16px; }
+.money-sum .struck-sum { text-decoration: line-through; text-decoration-color: var(--pencil); color: var(--soft); }
+.money-result { margin: 2px 0 6px; font-size: 16px; }
+label.money, p.money { display: flex; align-items: center; gap: 2px; margin: 10px 0 0; font: 12px var(--mono); color: var(--soft); }
+label.money input { width: 64px; font: 13px var(--mono); padding: 2px 4px; border: 1px solid var(--rule); border-radius: 6px; background: var(--glow); color: var(--ink); }
+.money.off { text-decoration: line-through; color: var(--pencil); }
+
+/* Replay pace and the role switch */
+.status-box { display: grid; justify-items: end; gap: 4px; }
+.pace { margin: 0; display: flex; gap: 12px; font-size: 13px; }
+.seg-label { margin-left: auto; margin-right: 8px; font: 12px var(--mono); color: var(--soft); }
+.ask-cloud.quiet { background: none; }
+.link.inline { padding: 0; font: inherit; }
+.status.done.cloud { color: var(--consent); }
+.status.cloud { color: var(--consent); }
+.status.cloud .pulse { background: var(--consent); }

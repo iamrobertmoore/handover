@@ -6,16 +6,18 @@
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
-When a tenancy ends, a clerk walks the flat and writes a check-out report. Anything the check-in didn't mention is
-written up as new, and new marks come out of the deposit. But check-ins are often thin. The dent behind the bedroom
+In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report. Anything the
+check-in didn't mention is written up as new, and new marks come out of the deposit. But check-ins are often thin. The dent behind the bedroom
 door may be written down, word for word, in a report from two tenancies ago. Finding it means opening years of PDFs
-side by side and reading every room.
+side by side and reading every room, with the same mark described in different words each time.
 
 I built Handover after doing that by hand with my own flat's reports. You give it the check-out and any earlier
-reports for the same home. Gemini Nano reads every clerk note in Chrome, on your computer, and checks each mark the
-check-out calls new against every earlier record of that room. A mark that was already there is struck through, with
-the earlier words quoted and the earlier photo beside it. Then the tenant and the landlord each agree or dispute every
-line that's left, on their own device, and sign.
+reports for the same home. Gemini Nano reads every clerk note in Chrome, on your computer, and looks for each mark the
+check-out calls new in the earlier records of that room. A mark that was already there is struck through, with the
+earlier words quoted and the earlier photo beside it, and its share of the proposed deduction falls away. If the
+earlier record called it hairline, light or slight, the line stays open, because it may have got worse. Then the
+tenant and the landlord each agree or dispute every line that's left, on their own device, and sign, and the review
+shows the deduction they agreed.
 
 Deposit disputes are common: 46,950 went to adjudication in England and Wales in the year to March 2025, and damage
 was at issue in 49% of the disputes handled by TDS Insured
@@ -23,10 +25,11 @@ was at issue in 49% of the disputes handled by TDS Insured
 
 ## Try it
 
-You need desktop Chrome on a computer that can run Chrome's built-in Gemini Nano
-([requirements](https://developer.chrome.com/docs/ai/get-started)). The first run may download the model. In any
-other browser, the start page offers **Watch a recorded run**: Gemini Nano's own answers on the sample, recorded in
-Chrome, played through the same checks at their real speed. It's labelled as a replay the whole way through.
+Any browser works. In desktop Chrome on a computer that can run Chrome's built-in Gemini Nano
+([requirements](https://developer.chrome.com/docs/ai/get-started)), the sample runs on the device; the first run may
+download the model. In any other browser, the start page offers the sample on **Gemini in the cloud**, after one
+consent that shows the report text, or a **recorded run**: Gemini Nano's own answers on the sample, recorded in
+Chrome, played through the same checks, with "Play 4x faster" and "Skip to the result".
 
 | Try this | Watch what happens |
 |---|---|
@@ -85,9 +88,9 @@ before any run. The reports themselves stay private. Same prompts on both sides:
 | median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
 
 The cloud model is better on every measure, which is why it's offered on the lines the device can't settle. On the
-device it found half of them, which is enough for a first pass that never leaves the computer. Since this run I've added two more code checks
-(a mark must be named in the clerk's words, and a line stands without a model call when no earlier record names that
-kind of defect). They haven't been measured on a fresh set yet.
+device it found half of them. Since this run I've added three code checks: a mark must be named in the clerk's words;
+a line stands without a model call when no earlier record names that kind of defect; and a line whose earlier record
+is milder or counts fewer is never struck. They haven't been measured on a fresh set yet.
 
 I also tested Gemini Nano on reading damage straight from 40 unseen clerk photos. It found the right kind of defect in
 7 of 19 and gave 6 of 10 clean photos a false mark, so Handover doesn't let the model write the record from a photo.
@@ -121,6 +124,8 @@ them with answers produced by the web code itself.
   rather than striking it, but which earlier report a match is quoted from can change.
 - Report import knows three clerk formats item by item or room by room. Anything else keeps every photo but may need
   more reading.
-- A review is opened by its 12-character link; there are no accounts.
+- A review is opened by its 12-character link; there are no accounts, so each party signs under the role they choose.
+- The severity check reads the clerk's words (hairline, light, slight, minor, small, a count like 2x). A clerk who
+  writes "crack" both times for a crack that grew is not caught.
 
 Built for #BuildHybridAI 2026. Licensed under [Apache 2.0](LICENSE).
