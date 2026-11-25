@@ -1,24 +1,23 @@
+// The sample flat end to end: Gemini Nano's recorded answers through every code check, as the recorded run shows it.
 import { describe, expect, it } from 'vitest';
-import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_EARLIER, type SamplePhoto } from './sample';
+import { replay, type RecordedCall } from '../ai/recorded';
+import { checkLine, linesForNote, notesToRead, tally, type ClaimLine } from '../core/review';
+import SAMPLE_RUN from './sample-run.json';
+import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER } from './sample';
 
-const photos: SamplePhoto[] = [
-  { file: 'dent-2024.jpg', report: 'earlier', ref: '8.1' },
-  { file: 'dent-2026.jpg', report: 'check-out', ref: '7.1' },
-  { file: 'missing.jpg', report: 'check-out', ref: '2.1' },
-];
-const get = async (url: string) => (url.endsWith('missing.jpg') ? new Response(null, { status: 404 }) : new Response(new Uint8Array([1, 2, 3])));
+async function run() {
+  const { model } = replay(SAMPLE_RUN as RecordedCall[], Infinity);
+  const lines: ClaimLine[] = [];
+  for (const n of notesToRead(SAMPLE_CHECK_OUT)) lines.push(...(await linesForNote(model, n, SAMPLE_CHECK_OUT, [SAMPLE_EARLIER], () => {})));
+  for (const l of lines) l.state = await checkLine(model, l, 'on_device', () => {});
+  return lines;
+}
 
-describe('loadSample', () => {
-  it('puts each photo in its room, captioned with its item, and leaves out one it cannot fetch', async () => {
-    const { target, earlier } = await loadSample(photos, get);
-    expect(earlier.rooms.find((r) => r.ref === '8')!.photos).toMatchObject([{ ref: '8.1', bytes: new Uint8Array([1, 2, 3]) }]);
-    expect(target.rooms.find((r) => r.ref === '7')!.photos).toMatchObject([{ ref: '7.1' }]);
-    expect(target.rooms.find((r) => r.ref === '2')!.photos).toEqual([]);
-  });
-  it('runs on text alone with no photos, without changing the reports', async () => {
-    const { target, earlier } = await loadSample([], get);
-    expect(target.rooms.map((r) => r.items)).toEqual(SAMPLE_CHECK_OUT.rooms.map((r) => r.items));
-    expect(earlier.rooms.every((r) => r.photos.length === 0)).toBe(true);
-    expect(SAMPLE_EARLIER.rooms.every((r) => r.photos.length === 0)).toBe(true);
+describe('the sample flat', () => {
+  it('gives the verdicts the recorded run shows', async () => {
+    const lines = await run();
+    const by = Object.fromEntries(lines.map((l) => [`${l.room} / ${l.item} / ${l.words}`, l.state.kind]));
+    expect(by).toMatchSnapshot();
+    expect(tally(lines)).toMatchSnapshot();
   });
 });

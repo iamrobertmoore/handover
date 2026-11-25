@@ -63,3 +63,16 @@ describe('the shared test vector (the iPhone app checks the same file)', () => {
     expect(await publicKeyPem(vectors.cases[0].publicKey)).toMatch(/^-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/);
   });
 });
+
+describe('a deposit', () => {
+  it('is signed as a fifth header line when given, and changing it breaks the signature', async () => {
+    const withDeposit = { ...review, deposit: 1200 };
+    const text = statementText(withDeposit, 'c0de', 'tenant', 't');
+    expect(text.split('\n')[4]).toBe('deposit 1200');
+    expect(statementText(review, 'c0de', 'tenant', 't').split('\n')[4]).toMatch(/^2_1-0\t/);
+    const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+    const signed = { at: 't', device: 'chrome' as const, ...(await signStatement(keys, text)) };
+    expect(await verifySignature(withDeposit, 'c0de', 'tenant', signed)).toMatchObject({ ok: true });
+    expect(await verifySignature({ ...review, deposit: 1500 }, 'c0de', 'tenant', signed)).toMatchObject({ ok: false, why: 'changed' });
+  });
+});

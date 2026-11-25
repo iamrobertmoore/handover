@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, depositSplit, money, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { useVerdicts, VerdictLine } from './Proof';
@@ -54,7 +54,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
             <span className="num">{stands}</span> of {review.lines.length} new marks still to discuss
           </h1>
           <p className="sub">
-            Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}. Text only, no photos.
+            Shared review of the check-out of {formatDate(review.checkOutDate)}. Checked against {review.checkedAgainst.join(' and ')}. Shared by the {review.sharedBy}. Text only, no photos.{review.run === 'recorded' ? ' Made from the recorded run of the sample: Gemini Nano’s answers recorded in Chrome, replayed through the same checks.' : ''}
           </p>
         </div>
         <div className="sharebox">
@@ -62,7 +62,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
           <p className="code">{code}</p>
           <button
             className="link"
-            onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}
+            onClick={() => navigator.clipboard?.writeText(`${link}?as=${other}`).then(() => setCopied(true))}
           >
             {copied ? 'Link copied' : 'Copy link for the other party'}
           </button>
@@ -118,7 +118,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 
       <details className="ledger">
         <summary>
-          Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} model calls on a device ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
+          Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} {review.run === 'recorded' ? 'recorded Gemini Nano answers replayed' : 'model calls on a device'} ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
           {review.ledger.filter((c) => c.where === 'cloud').length} in the cloud; shared once: {review.shared.chars} characters by the {review.shared.by}
         </summary>
         <table>
@@ -162,6 +162,7 @@ function Signatures({ review, code, party, other, disputed, m, verdicts, myKey, 
             {m.disputed ? <span>{pounds(m.disputed)} disputed, for the deposit scheme to decide</span> : null}
           </p>
         ) : null}
+        <DepositLine review={review} />
         <p className="sigs">
           {disputed ? <span>{`${disputed} line${disputed === 1 ? '' : 's'} disputed.`}</span> : null}
           {(['tenant', 'landlord'] as const).map((p) => {
@@ -191,6 +192,18 @@ function Signatures({ review, code, party, other, disputed, m, verdicts, myKey, 
   );
 }
 
+/** Where the deposit goes, once both have signed; before that, where it would go on the views so far. */
+export function DepositLine({ review }: { review: SharedReview }) {
+  const d = depositSplit(review);
+  if (!d) return null;
+  return (
+    <p className="deposit-split">
+      Deposit {pounds(d.deposit)}: <b>{pounds(d.toTenant)}</b> {bothSigned(review) ? 'back' : 'would go back'} to the tenant, {pounds(d.toLandlord)} to the landlord
+      {d.held ? `, ${pounds(d.held)} held for the deposit scheme` : ''}.
+    </p>
+  );
+}
+
 function SharedLineRow({ line, review, party, other, closed, onTake }: { line: SharedLine; review: SharedReview; party: Party; other: Party; closed: boolean; onTake: (s: 'agree' | 'dispute') => void }) {
   const s = line.state;
   const mine = review.stances[line.key]?.[party];
@@ -212,13 +225,13 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
           <>
             <p className="verdict">Already recorded</p>
             <blockquote>“{s.quote}”</blockquote>
-            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Gemini Nano, on the device'}</span></p>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : review.run === 'recorded' ? 'Gemini Nano, recorded answer replayed' : 'Gemini Nano, on the device'}</span></p>
           </>
         ) : s.kind === 'worse' ? (
           <>
             <p className="verdict">Recorded before, but smaller</p>
             <blockquote>“{s.quote}”</blockquote>
-            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : 'Gemini Nano, on the device'}</span></p>
+            <p className="source">{s.source}<span className={`by ${s.by}`}>{s.by === 'cloud' ? 'Gemini in the cloud, with consent' : review.run === 'recorded' ? 'Gemini Nano, recorded answer replayed' : 'Gemini Nano, on the device'}</span></p>
             <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
           </>
         ) : s.kind === 'new' ? (

@@ -23,7 +23,9 @@ service cloud.firestore {
         && request.resource.data.lines.size() <= 400
         && request.resource.data.signatures.size() == 0
         && request.resource.data.keys().hasOnly(['v', 'createdAt', 'sharedBy', 'checkOutDate', 'checkedAgainst', 'lines',
-             'stances', 'secondOpinions', 'signatures', 'ledger', 'shared']);
+             'stances', 'secondOpinions', 'signatures', 'ledger', 'shared', 'run', 'deposit'])
+        && (!('run' in request.resource.data) || request.resource.data.run in ['live', 'recorded', 'cloud'])
+        && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0));
       allow update: if !(('tenant' in resource.data.signatures) && ('landlord' in resource.data.signatures))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stances', 'signatures', 'secondOpinions', 'ledger'])
         && request.resource.data.signatures.keys().hasAll(resource.data.signatures.keys())

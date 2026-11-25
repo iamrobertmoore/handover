@@ -1,0 +1,30 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the sample flat > gives the verdicts the recorded run shows 1`] = `
+{
+  "Bathroom / Sealant / mould to sealant by bath": "already",
+  "Bathroom / Shower screen / Limescale": "already",
+  "Bedroom One (Front) / Ceiling / Crack to ceiling at corner above window": "worse",
+  "Bedroom Two (Rear) / Walls / scuffing": "already",
+  "Front Door and Entrance Hall / Light switch / dirt marks to wall below switch": "already",
+  "Front Door and Entrance Hall / Walls / 3x screw holes above skirting.": "look",
+  "Front Door and Entrance Hall / Walls / scuffing to wall by socket.": "already",
+  "Kitchen / Oven / Grease to inner door glass.": "worse",
+  "Kitchen / Worktops / burn mark": "new",
+  "Reception Room / Ceiling / Crack to ceiling line above curtain pole": "new",
+  "Reception Room / Floor / 3x brown stains to floor by desk": "look",
+  "Stairs and Landing / Ceiling / Paint chips along edge of bulkhead.": "new",
+  "Stairs and Landing / Walls / Chip to plaster on wall corner by stairs": "new",
+}
+`;
+
+exports[`the sample flat > gives the verdicts the recorded run shows 2`] = `
+{
+  "already": 5,
+  "checking": 0,
+  "listed": 13,
+  "look": 2,
+  "stands": 4,
+  "worse": 2,
+}
+`;

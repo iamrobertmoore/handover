@@ -212,6 +212,34 @@ export function worseThan(claim: string, earlier: string): string | null {
   return null;
 }
 
+/** Places on an item a clerk names. Two words in one group are the same place ("socket" and "power point"). */
+export const PLACES: [string, RegExp][] = [
+  ['by a socket', /\b(socket|power point|plug socket|outlet)s?\b/],
+  ['by a switch', /\bswitch(es)?\b/],
+  ['above the skirting', /\bskirting/],
+  ['at high level', /\bhigh level\b/],
+  ['at low level', /\blow level\b/],
+  ['by the window', /\bwindows?\b|\bsill\b/],
+  ['by the door', /\bdoors?\b/],
+  ['by the radiator', /\bradiators?\b/],
+  ['above the bed', /\bbed ?head|\bheadboard/],
+  ['by the bath', /\bbath\b/],
+];
+
+const placesIn = (s: string) => PLACES.filter(([, re]) => re.test(s.toLowerCase())).map(([name]) => name);
+
+/**
+ * Code check: when the check-out and the earlier record both say where a mark is, and name different places, the
+ * earlier record is about another mark ("screw holes above skirting" is not "plug holes at high level"). Such a
+ * line goes to a person. Returns why, or null.
+ */
+export function differentPlace(claim: string, earlier: string): string | null {
+  const c = placesIn(claim);
+  const e = placesIn(earlier);
+  if (!c.length || !e.length || c.some((x) => e.includes(x))) return null;
+  return `the earlier record is ${e[0]}, the check-out ${c[0]}`;
+}
+
 /** Code check: "already recorded" stands only if the quote really is in the named earlier record. */
 export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark, claim?: string): EarlierVerdict | { verdict: 'invalid'; error: string } {
   let d: { verdict?: unknown; source?: unknown; quote?: unknown };
@@ -227,7 +255,10 @@ export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark,
   const hit = earlier.find((r) => squash(quote).length >= 4 && squash(r.text).includes(squash(quote)));
   if (!hit) return { verdict: 'unclear', reason: 'the quoted words are not in any earlier record' };
   if (mark && !quoteMentions(mark, quote)) return { verdict: 'unclear', reason: `the quote does not mention a ${mark}` };
-  const worse = claim ? worseThan(claim, sentenceWith(hit.text, quote)) : null;
+  const sentence = sentenceWith(hit.text, quote);
+  const elsewhere = claim ? differentPlace(claim, sentence) : null;
+  if (elsewhere) return { verdict: 'unclear', reason: `a different place: ${elsewhere}` };
+  const worse = claim ? worseThan(claim, sentence) : null;
   return worse ? { verdict: 'already recorded', source: hit.source, quote, worse } : { verdict: 'already recorded', source: hit.source, quote };
 }
 

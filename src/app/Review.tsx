@@ -45,6 +45,8 @@ interface Props {
   deductions?: Record<string, number>;
   /** Switches the sample to the recorded run, offered when the cloud keeps refusing. */
   onRecorded?: () => void;
+  /** The deposit held, when known (the sample has one). */
+  deposit?: number;
 }
 
 /** Outcomes a model call gives when it answered; anything else in the ledger is a failure. */
@@ -52,11 +54,12 @@ const ANSWERED = /marks$|recorded|unclear|worse/;
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
-export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded }: Props) {
+export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
   const { lines, checks, progress, stances, askCloud, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined);
   const [edits, setEdits] = useState<Record<string, number>>({});
+  const [deposit, setDeposit] = useState(givenDeposit ?? 0);
   const amount = (l: ClaimLine) => edits[l.id] ?? deductions[`${l.itemRef}:${l.mark}`] ?? deductions[`${l.itemRef}:*`] ?? 0;
   const amounts = Object.fromEntries(lines.map((l) => [l.id, amount(l)]));
   const proposed = lines.reduce((n, l) => n + amount(l), 0);
@@ -138,6 +141,10 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
                     <b>{pounds(struck)}</b> of it is for marks an earlier record already has
                   </p>
                 ) : null}
+                <label className="money deposit">
+                  Deposit held £
+                  <input type="number" min={0} step={50} value={deposit || ''} placeholder="0" onChange={(e) => setDeposit(Math.max(0, Number(e.target.value) || 0))} />
+                </label>
               </>
             ) : null}
             {progress.phase !== 'reading' && t.listed ? (
@@ -183,7 +190,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           </div>
           <button
             className="primary"
-            onClick={() => setSharing(toShared(lines, { by: party, checkOutDate: target.checkOutDate, checkedAgainst, stances, checks, amounts }))}
+            onClick={() => setSharing(toShared(lines, { by: party, checkOutDate: target.checkOutDate, checkedAgainst, stances, checks, amounts, run: mode, deposit }))}
           >
             Share with the other party
           </button>
@@ -375,6 +382,8 @@ function plain(reason: string) {
   if (reason.startsWith('the quoted words are not in')) return 'The model quoted words that are not in any earlier record, so its answer was set aside.';
   if (reason === 'the on-device model could not read this note') return 'The on-device model could not read this note in time. Read the clerk’s words above.';
   if (reason.startsWith('no usable answer')) return 'The model gave no usable answer in time.';
+  const place = reason.match(/^a different place: (.+)$/)?.[1];
+  if (place) return `An earlier record has this kind of mark, but somewhere else: ${place}. A person should look.`;
   return reason;
 }
 

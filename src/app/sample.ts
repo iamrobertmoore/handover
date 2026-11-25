@@ -86,6 +86,9 @@ export const SAMPLE_CHECK_OUT: ImportedReport = {
 
 /** The landlord's proposed deductions for the sample, in pounds, by "itemRef:mark", with "itemRef:*" for any mark
  *  on that item. Made up, at the kind of figures a small UK landlord or agent proposes. */
+/** The made-up deposit held for the sample flat, in pounds. */
+export const SAMPLE_DEPOSIT = 1200;
+
 export const SAMPLE_DEDUCTIONS: Record<string, number> = {
   '2.1:scuff': 45,
   '2.1:fixing hole': 60,

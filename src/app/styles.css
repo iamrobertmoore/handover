@@ -527,3 +527,9 @@ label.money input:hover { border-color: var(--ink-3); }
   .pack { box-shadow: none; padding: 0; }
   .pack tr { break-inside: avoid; }
 }
+
+.deposit-split { margin: 0 0 var(--s3); font-size: 15px; color: var(--ink-2); }
+.deposit-split b { color: var(--green-ink); font-size: 18px; font-weight: 800; }
+.proofpage .deposit-split { margin-top: var(--s2); font-size: 17px; }
+label.money.deposit { margin-top: var(--s4); }
+.pack .deposit-split b { color: var(--paper-green); }

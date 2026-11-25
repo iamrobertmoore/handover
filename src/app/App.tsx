@@ -9,14 +9,14 @@ import { Pack, Verify } from './Proof';
 import { Sticker } from './Sticker';
 import { Logo } from './Logo';
 import { Demo } from './Demo';
-import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_EARLIER } from './sample';
+import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER } from './sample';
 import { useRef } from 'react';
 import type { ImportedReport } from '../import/types';
 import type { Party } from './useReview';
 
 type Stage =
   | { at: 'start' }
-  | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number> }
+  | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number>; deposit?: number }
   | { at: 'shared' | 'verify' | 'pack'; code: string };
 
 const PAGES = { r: 'shared', verify: 'verify', pack: 'pack' } as const;
@@ -34,7 +34,8 @@ export function App() {
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);
-  const [party, setParty] = useState<Party>('tenant');
+  // Whoever holds the reports, usually the landlord or agent, runs the check; a shared link names the other party.
+  const [party, setParty] = useState<Party>(() => (new URLSearchParams(location.search).get('as') === 'tenant' ? 'tenant' : 'landlord'));
   const [device, setDevice] = useState<DeviceStatus | 'checking' | 'preparing'>('checking');
   const [progress, setProgress] = useState(0);
 
@@ -43,13 +44,13 @@ export function App() {
   }, []);
 
   /** Chrome only fetches the model after a click, so the first review also prepares it. */
-  async function begin(target: Loaded, earlier: Loaded[], mode: Mode = 'live', deductions?: Record<string, number>) {
+  async function begin(target: Loaded, earlier: Loaded[], mode: Mode = 'live', deductions?: Record<string, number>, deposit?: number) {
     if (mode === 'live' && (device === 'downloadable' || device === 'downloading')) {
       setDevice('preparing');
       await prepareTextDevice(app, setProgress);
       setDevice(await textDeviceStatus());
     }
-    setStage({ at: 'review', target, earlier, mode, deductions });
+    setStage({ at: 'review', target, earlier, mode, deductions, deposit });
   }
 
   return (
@@ -87,6 +88,7 @@ export function App() {
           key={stage.mode}
           mode={stage.mode}
           deductions={stage.deductions}
+          deposit={stage.deposit}
           onRecorded={() => setStage({ ...stage, mode: 'recorded' })}
           onBack={() => setStage({ at: 'start' })}
           onShared={(code) => {
@@ -108,7 +110,7 @@ export function App() {
   );
 }
 
-function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>) => void }) {
+function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>, deposit?: number) => void }) {
   const [loaded, setLoaded] = useState<Loaded[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -119,7 +121,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
 
   async function sample(mode: Mode) {
     const { target, earlier } = await loadSample();
-    onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample earlier report', report: earlier }], mode, SAMPLE_DEDUCTIONS);
+    onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample earlier report', report: earlier }], mode, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT);
   }
 
   async function onFiles(files: FileList | null) {
@@ -144,7 +146,7 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       <section className="hero">
         <div className="hero-copy">
           <h1>Was that mark already there?</h1>
-          <p className="lede">See which “new” damage was already there before you moved in.</p>
+          <p className="lede">See which “new” damage on a check-out report was already there before the tenancy began.</p>
           <p className="who">Whoever holds the reports runs the check, usually the landlord or letting agent. The other side gets a code to agree, dispute and sign.</p>
           <div className="actions">
             <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>

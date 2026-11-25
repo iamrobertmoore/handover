@@ -51,6 +51,11 @@ export interface SharedReview {
   ledger: SharedCheck[];
   /** The one upload that made this document: how many characters of report text, and who agreed to send them. */
   shared: { chars: number; by: Party; at: string };
+  /** How the first check ran: Gemini Nano on the sharer's device, Gemini Nano's recorded answers replayed (the
+   *  sample only), or Gemini in the cloud with the sharer's consent. Absent on reviews shared before it was kept. */
+  run?: 'live' | 'recorded' | 'cloud';
+  /** The deposit held, in pounds, when the party who shared gave it. */
+  deposit?: number;
 }
 
 export const lineKey = (id: string) => id.replace(/[.\s/]/g, '_');
@@ -58,7 +63,7 @@ export const lineKey = (id: string) => id.replace(/[.\s/]/g, '_');
 /** Builds the document a party shares. Lines still being checked are not shareable yet. */
 export function toShared(
   lines: ClaimLine[],
-  opts: { by: Party; checkOutDate: string | null; checkedAgainst: string[]; stances: Record<string, Partial<Record<Party, Stance>>>; checks: Check[]; amounts?: Record<string, number>; at?: string },
+  opts: { by: Party; checkOutDate: string | null; checkedAgainst: string[]; stances: Record<string, Partial<Record<Party, Stance>>>; checks: Check[]; amounts?: Record<string, number>; at?: string; run?: SharedReview['run']; deposit?: number },
 ): SharedReview {
   const at = opts.at ?? new Date().toISOString();
   const shared = lines
@@ -78,6 +83,8 @@ export function toShared(
     signatures: {},
     ledger: opts.checks.map((c) => ({ ...c, device: 'chrome' as const })),
     shared: { chars: 0, by: opts.by, at },
+    ...(opts.run ? { run: opts.run } : {}),
+    ...(opts.deposit ? { deposit: opts.deposit } : {}),
   };
   doc.shared.chars = sharedText(doc).length;
   return doc;
@@ -117,6 +124,17 @@ export function money(doc: Pick<SharedReview, 'lines' | 'stances'>) {
     else m.open += a;
   }
   return m;
+}
+
+/**
+ * Where the deposit goes once both have signed: the landlord gets what both agreed, the scheme holds what either
+ * disputed (and anything without both views), and the rest goes back to the tenant. Null when no deposit was given.
+ */
+export function depositSplit(doc: Pick<SharedReview, 'lines' | 'stances' | 'deposit'>) {
+  if (!doc.deposit) return null;
+  const m = money(doc);
+  const held = m.disputed + m.open;
+  return { deposit: doc.deposit, toLandlord: m.agreed, held, toTenant: Math.max(0, doc.deposit - m.agreed - held) };
 }
 
 /** An unguessable code for the review link: 12 characters from a 31-letter alphabet with no look-alikes. */

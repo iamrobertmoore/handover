@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { bothSigned, money, type Party, type SharedReview } from '../core/shared';
 import { derSignature, keyPlace, publicKeyPem, statementText, verifySignature, type Verdict } from '../core/statement';
 import { formatDate } from './load';
+import { DepositLine } from './Shared';
+import { depositSplit } from '../core/shared';
 import { Sticker } from './Sticker';
 
 const PARTIES: Party[] = ['tenant', 'landlord'];
@@ -97,6 +99,7 @@ export function Verify({ code }: { code: string }) {
           {m.disputed ? <span>{pounds(m.disputed)} disputed, for the deposit scheme to decide</span> : null}
         </p>
       ) : null}
+      <DepositLine review={review} />
 
       <div className="proof-cards">
         {PARTIES.map((p) => {
@@ -133,7 +136,7 @@ export function Verify({ code }: { code: string }) {
       </div>
 
       <p className="proof-note">
-        Ask the other party to read out the key shown on their own screen when they sign. If it matches the key above, the signature is theirs.
+        Ask the other party to read out the key shown on their own screen when they sign. If it matches the key above, the signature was made with their key.
       </p>
       <p className="proof-links">
         <a href={`/r/${code}`}>Open the review</a>
@@ -177,6 +180,7 @@ export function Pack({ code }: { code: string }) {
   const cloud = review.ledger.filter((c) => c.where === 'cloud').length;
   const verifyUrl = `${location.origin}/verify/${code}`;
   const view = (key: string, p: Party) => review.stances[key]?.[p] ?? 'no view';
+  const split = depositSplit(review);
 
   return (
     <div className="packpage">
@@ -206,6 +210,14 @@ export function Pack({ code }: { code: string }) {
               <tr><th>Dropped by both as already recorded</th><td>{pounds(m.dropped)}</td></tr>
               <tr><th>Disputed, for the scheme to decide</th><td>{pounds(m.disputed)}</td></tr>
               {m.open ? <tr><th>No view yet from one or both</th><td>{pounds(m.open)}</td></tr> : null}
+              {split ? (
+                <>
+                  <tr><th>Deposit held</th><td>{pounds(split.deposit)}</td></tr>
+                  <tr><th>Back to the tenant</th><td><b>{pounds(split.toTenant)}</b></td></tr>
+                  <tr><th>To the landlord</th><td>{pounds(split.toLandlord)}</td></tr>
+                  <tr><th>Held for the scheme</th><td>{pounds(split.held)}</td></tr>
+                </>
+              ) : null}
             </tbody>
           </table>
         </section>
@@ -285,8 +297,9 @@ export function Pack({ code }: { code: string }) {
         <section>
           <h2>How the lines were checked</h2>
           <p className="pack-small">
-            Each mark was looked up in the earlier reports by an AI model on the device of whoever shared the review ({onDevice} on-device checks
-            {cloud ? `, and ${cloud} in the cloud with that party's consent` : ', none in the cloud'}). Code then confirmed every quote is really in the earlier
+            {review.run === 'recorded'
+              ? `This review was made from the recorded run of the sample flat: Gemini Nano's answers, recorded in Chrome, replayed through the same code checks (${onDevice} answers${cloud ? `, and ${cloud} cloud checks with consent` : ''}).`
+              : `Each mark was looked up in the earlier reports by an AI model on the device of whoever shared the review (${onDevice} on-device checks${cloud ? `, and ${cloud} in the cloud with that party's consent` : ', none in the cloud'}).`} Code then confirmed every quote is really in the earlier
             report before a line could count as already recorded. Only the report text was shared, {review.shared.chars.toLocaleString('en-GB')} characters, by the{' '}
             {review.shared.by}. No photos.
           </p>
