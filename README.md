@@ -2,7 +2,7 @@
 
 ![The sample flat: a recorded Gemini Nano run at 4x speed puts a sticker on each of 13 marks the check-out calls new: green for the 5 found in an earlier report under different words, yellow for the 3 it called smaller, red for what is still charged](docs/demo.gif)
 
-**A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left.**
+**A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left with a key that never leaves their phone or computer.**
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
@@ -17,7 +17,8 @@ check-out calls new in the earlier records of that room. A mark that was already
 earlier words quoted and the earlier photo beside it, and its share of the proposed deduction falls away. If the
 earlier record called it hairline, light or slight, the line stays open, because it may have got worse. Then the
 tenant and the landlord each agree or dispute every line that's left, on their own device, and sign, and the review
-shows the deduction they agreed.
+shows the deduction they agreed. Each signature covers the exact lines, amounts and views, so anyone with the code can
+check later that nothing changed, and what's still disputed goes to the deposit scheme as a printable evidence pack.
 
 Deposit disputes are common: 46,950 went to adjudication in England and Wales in the year to March 2025, and damage
 was at issue in 49% of the disputes handled by TDS Insured
@@ -36,6 +37,7 @@ Chrome, played through the same checks, with "Play 4x faster" and "Skip to the r
 | Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device. Marks the earlier tenancy's report already had, in different words, are struck through with those words quoted and the earlier photo next to the new one. Marks it called hairline or light stay open. The header shows how much of the proposed deduction is for marks already recorded, and the ledger shows 0 characters left the device. |
 | On any line marked **Needs a person to look**, click **Ask Gemini in the cloud** | The device couldn't settle it (in the sample, the brown stains, which the earlier report only covers with "some marking throughout"). Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
 | Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
+| Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/4fjdze28nxhb) | "Both signatures check out": the tenant signed in the iPhone app with a Secure Enclave key, the landlord in a browser. Your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the three files and the `openssl` command. The [evidence pack](https://gethandover.vercel.app/pack/4fjdze28nxhb) is the same review laid out for a deposit scheme. |
 
 The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
 To use your own reports, drop the PDFs on the start page. They're opened in the browser and never uploaded.
@@ -72,7 +74,7 @@ that code has found, word for word, in an earlier record.
 | 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx) |
 | 4 | App Check with reCAPTCHA Enterprise | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts) |
 | 5 | Firebase AI Logic for iOS (SDK 12.19.3), `generativeModelSession(model: .systemModel())`: Apple's on-device model, with a typed answer | The other party gets a second reading of each shared line on their own iPhone, put through the same quote check, with nothing sent anywhere | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/EarlierCheck.swift](ios/Handover/Core/EarlierCheck.swift) |
-| 6 | Firestore with rules | Lines are fixed once shared; signatures can only be added; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
+| 6 | Firestore with rules | Lines are fixed once shared; a signature must carry its key and can never be changed; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
 
 ## Measured accuracy
 
@@ -96,6 +98,18 @@ I also tested Gemini Nano on reading damage straight from 40 unseen clerk photos
 7 of 19 and gave 6 of 10 clean photos a false mark, so Handover doesn't let the model write the record from a photo.
 It reads what the clerk wrote.
 
+## Signatures anyone can check
+
+Signing writes a statement: the review code, the party, the time, and one row per line with the check-out's words,
+the verdict, the earlier quote, the proposed amount and that party's agree or dispute. The party's device signs it
+with ECDSA P-256: a non-extractable Web Crypto key kept in that browser, or a Secure Enclave key on the iPhone
+([src/core/statement.ts](src/core/statement.ts), [ios/Handover/Core/Statement.swift](ios/Handover/Core/Statement.swift)).
+`/verify/{code}` rebuilds both statements from the review as it stands and checks them in the browser; change one
+word, amount or view and the check fails. Both apps build the statement byte for byte the same way: a shared test
+file ([fixtures/statement-vectors.json](fixtures/statement-vectors.json)) has signatures made by each side, and each
+side's tests verify the other's. There are no accounts, so a key proves a signature hasn't changed, not who holds
+the key: each party can read out their key's fingerprint to the other when they sign.
+
 ## What leaves the device
 
 | When | What | Who decides |
@@ -103,6 +117,7 @@ It reads what the clerk wrote.
 | Reading and checking | Nothing | |
 | **Ask Gemini in the cloud** on one line | The clerk's words for that line and the earlier records of the same room, shown in full first | The party who clicks, recorded in the ledger |
 | **Share with the other party** | Each line, the earlier records it was checked against and what was found. No photos, PDF, names or address | The party who shares, recorded with the character count |
+| **Sign** | That party's views, the signature and the public key. The private key stays on the device | The party who signs |
 
 ## Run it yourself
 
@@ -125,6 +140,8 @@ them with answers produced by the web code itself.
 - Report import knows three clerk formats item by item or room by room. Anything else keeps every photo but may need
   more reading.
 - A review is opened by its 12-character link; there are no accounts, so each party signs under the role they choose.
+  A signature shows the review hasn't changed since it was signed; comparing key fingerprints is how the parties
+  know whose key it is.
 - The severity check reads the clerk's words (hairline, light, slight, minor, small, a count like 2x). A clerk who
   writes "crack" both times for a crack that grew is not caught.
 

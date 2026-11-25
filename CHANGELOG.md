@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Signed reviews anyone can check. Each party signs a statement of the lines, the proposed amounts and their own view
+  of each line with an ECDSA P-256 key held on their device (a non-extractable Web Crypto key in the browser, the
+  Secure Enclave on an iPhone). `/verify/{code}` checks both signatures in the browser and offers the files and the
+  openssl command to check them without the site. `/pack/{code}` is a printable evidence pack for the deposit scheme.
+  A shared test vector holds signatures made by the web and by the iPhone, and each verifies the other's. Firestore
+  rules refuse a signature without a key and any change to one once given.
+- The start page says who runs the check (whoever holds the reports, usually the landlord or agent) and labels the
+  demo as the sample flat. Recorded-smaller and to-look-at lines are counted separately.
+
 - Closed vocabulary for rooms, items and marks, and the JSON schema the model must answer in.
 - Escalation rules: schema failure or timeout, two on-device reads disagreeing on a firm mark, and a flagged item
   with no marks. Each rule has a plain-words explanation for the ledger.
