@@ -15,12 +15,15 @@ disputes each line, and signs. When both parties have signed, the review is clos
 - **See the money.** Where the review proposes a deduction for a line, the line shows it, struck through when an
   earlier record already has the mark. The top of the review gives the total proposed and how much of it is for
   marks already recorded; the signing box shows what both parties have agreed so far, what was dropped as already
-  recorded, and what is disputed and left for the deposit scheme.
+  recorded, and what is disputed and left for the deposit scheme. When the review carries the deposit, the signing
+  box also shows where it would go (and, once both have signed, where it goes): back to the tenant, to the landlord,
+  and held for the deposit scheme. The deposit is part of what each party signs.
 - **Check on this iPhone.** Each line is asked again on the phone, with the same prompt and the same answer shape
   as Chrome, through Firebase AI Logic's on-device model (Apple Foundation Models). Code then checks the answer the
   same way the web app does: a line only counts as already recorded if the quoted words really are in one of its
-  earlier records and name the same kind of mark, and the earlier sentence it comes from does not describe the mark
-  as smaller, lighter or fewer than the check-out does. When no earlier record mentions that kind of mark at all,
+  earlier records and name the same kind of mark, the earlier sentence it comes from does not put the mark in a
+  different place (a socket against a door, high level against the skirting), and that sentence does not describe
+  the mark as smaller, lighter or fewer than the check-out does. A different place sends the line to a person. When no earlier record mentions that kind of mark at all,
   code settles the line and no model is asked. Both readings are shown side by side.
 - **Nothing leaves the phone.** There is no cloud fallback in this app. Each model call is written to the shared
   ledger with 0 characters sent.
@@ -60,7 +63,7 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
 - `ParityTests` compares the Swift port with answers the web app's TypeScript gave on the same inputs: the prompt
   byte for byte, the quote check (with and without the line's words), the words for each kind of mark (840 cases),
   the size check (`worseThan`, including "light switch" and counts like 3x against 2x), the earlier sentence it reads
-  (`sentenceWith`) and the code pre-check. To refresh
+  (`sentenceWith`), the place check (`differentPlace`) and the code pre-check. To refresh
   the answers after changing `src/ai/text.ts`, run `node ios/scripts/make-parity.mjs` from the repo folder.
 - `SignFlowUITests` drives the app against a real shared review: open by code, take a view on every line and sign,
   as the tenant and then the landlord, then open by link. It is skipped unless you pass a review code, so a plain

@@ -25,7 +25,9 @@ struct LedgerView: View {
             .padding(.top, 12)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Ledger: \(onDevice) model calls on a device (\(iphone) on the iPhone), \(cloud) in the cloud")
+                Text(review.isRecorded
+                     ? "Ledger: \(onDevice - iphone) recorded Gemini Nano answers replayed, \(iphone) on the iPhone, \(cloud) in the cloud"
+                     : "Ledger: \(onDevice) model calls on a device (\(iphone) on the iPhone), \(cloud) in the cloud")
                 Text("Shared once: \(review.shared.chars) characters by the \(review.shared.by)")
             }
             .font(.footnote.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink2).multilineTextAlignment(.leading)

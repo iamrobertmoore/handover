@@ -136,7 +136,9 @@ struct ReviewView: View {
         var s = "Shared review of the check-out of \(Format.day(r.checkOutDate)). "
         if struck > 0 { s += "\(struck) \(struck == 1 ? "was" : "were") already written down in an earlier record. " }
         if !r.checkedAgainst.isEmpty { s += "Checked against \(r.checkedAgainst.joined(separator: " and ")). " }
-        return s + "Shared by the \(r.shared.by). Text only, no photos."
+        s += "Shared by the \(r.shared.by). Text only, no photos."
+        if r.isRecorded { s += " Made from the recorded run of the sample flat." }
+        return s
     }
 }
 
@@ -227,6 +229,14 @@ private struct SignaturesView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("moneyResult")
+            }
+            if let d = review.depositSplit {
+                // Where the deposit goes once both have signed; before that, where it would go on the views so far.
+                let held = d.held != 0 ? ", \(Format.pounds(d.held)) held for the deposit scheme" : ""
+                Text("Deposit \(Format.pounds(d.deposit)): \(Text(Format.pounds(d.toTenant)).fontWeight(.heavy).foregroundStyle(Theme.greenInk)) \(review.bothSigned ? "back" : "would go back") to the tenant, \(Format.pounds(d.toLandlord)) to the landlord\(held).")
+                    .font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("depositSplit")
             }
             if disputed > 0 { Text("\(disputed) line\(disputed == 1 ? "" : "s") disputed.").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.redInk) }
             VStack(alignment: .leading, spacing: 8) {

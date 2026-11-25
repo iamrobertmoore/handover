@@ -79,14 +79,17 @@ struct LineRow: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Where the earlier record is from, and where it was found: on the device of whoever shared the review, or, said
-    /// plainly in blue, in the cloud with their consent.
+    /// Where the earlier record is from, and where it was found: on the device of whoever shared the review, in the
+    /// recorded run of the sample when the review was made from it, or, said plainly in blue, in the cloud with
+    /// their consent.
     private func found(_ source: String, _ by: String) -> some View {
         let whose = Plain.whose(review.shared.by, store.party)
         return VStack(alignment: .leading, spacing: 2) {
             Text(source)
             if by == "cloud" {
                 Text("Checked in the cloud, with \(whose) consent").foregroundStyle(Theme.blueInk)
+            } else if review.isRecorded {
+                Text("From the recorded run of the sample")
             } else {
                 Text("Found on \(whose) device")
             }
@@ -200,6 +203,10 @@ enum Plain {
         if reason.hasPrefix("no usable answer") || reason.hasPrefix("no answer within") { return "No clear answer came back in time." }
         if reason == "no earlier record for this item" { return "No earlier report covers this item." }
         if reason.hasPrefix("no earlier record mentions") { return "No earlier record uses a word for this kind of mark." }
+        if reason.hasPrefix("a different place: "), !reason.contains("\n") {
+            let place = String(reason.dropFirst("a different place: ".count))
+            if !place.isEmpty { return "An earlier record has this kind of mark, but somewhere else: \(place). A person should look." }
+        }
         return reason
     }
 

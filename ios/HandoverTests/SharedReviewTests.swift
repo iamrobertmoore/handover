@@ -112,4 +112,45 @@ final class SharedReviewTests: XCTestCase {
         XCTAssertEqual(Format.pounds(m.proposed), "\u{00A3}1,470.5")
         XCTAssertEqual(Format.pounds(1250, grouped: false), "\u{00A3}1250")
     }
+
+    // The deposit and how the first check ran (depositSplit() and run in shared.ts)
+    func testReadsTheDepositAndTheRun() throws {
+        var d = moneyDoc
+        XCTAssertNil(try XCTUnwrap(SharedReview(data: d)).depositSplit, "no deposit, no split")
+        XCTAssertFalse(try XCTUnwrap(SharedReview(data: d)).isRecorded)
+        d["deposit"] = 0
+        XCTAssertNil(try XCTUnwrap(SharedReview(data: d)).depositSplit, "a deposit of 0 is no deposit, as in JavaScript")
+        d["deposit"] = 2000
+        d["run"] = "recorded"
+        let r = try XCTUnwrap(SharedReview(data: d))
+        XCTAssertTrue(r.isRecorded)
+        XCTAssertEqual(r.deposit, 2000)
+        // Agreed 120 to the landlord; disputed 1250.5 and open 60 held; the rest back to the tenant.
+        XCTAssertEqual(r.depositSplit, SharedReview.DepositSplit(deposit: 2000, toLandlord: 120, held: 1310.5, toTenant: 569.5))
+    }
+
+    func testTheTenantNeverGetsLessThanNothing() throws {
+        var d = moneyDoc
+        d["deposit"] = 1000
+        let s = try XCTUnwrap(try XCTUnwrap(SharedReview(data: d)).depositSplit)
+        XCTAssertEqual(s.toTenant, 0)
+        XCTAssertEqual(s.toLandlord, 120)
+        XCTAssertEqual(s.held, 1310.5)
+    }
+
+    @MainActor func testTheExampleSplit() throws {
+        let d: [String: Any] = [
+            "createdAt": "x", "sharedBy": "landlord", "checkedAgainst": [], "deposit": 1200,
+            "lines": [
+                ["key": "a", "room": "Hall", "item": "Walls", "mark": "scuff", "words": "scuffing", "earlier": [], "amount": 505,
+                 "state": ["kind": "new", "reason": "", "by": "on_device"]],
+                ["key": "b", "room": "Hall", "item": "Ceiling", "mark": "crack", "words": "crack", "earlier": [], "amount": 90,
+                 "state": ["kind": "new", "reason": "", "by": "on_device"]],
+            ],
+            "stances": ["a": ["tenant": "agree", "landlord": "agree"], "b": ["tenant": "dispute", "landlord": "agree"]],
+        ]
+        let s = try XCTUnwrap(try XCTUnwrap(SharedReview(data: d)).depositSplit)
+        XCTAssertEqual(s, SharedReview.DepositSplit(deposit: 1200, toLandlord: 505, held: 90, toTenant: 605))
+        XCTAssertEqual(Format.pounds(s.deposit), "\u{00A3}1,200")
+    }
 }

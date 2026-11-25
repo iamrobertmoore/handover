@@ -1,6 +1,6 @@
 // Runs the web app's own code on a fixed set of cases and prints the answers as JSON. The iPhone's tests read that
 // file (HandoverTests/Parity.json) and must give the same answers, so the Swift port cannot drift from text.ts.
-import { checkEarlier, earlierPrompt, MARK_WORDS, quoteMentions, sentenceWith, worseThan } from '../../src/ai/text';
+import { checkEarlier, differentPlace, earlierPrompt, MARK_WORDS, quoteMentions, sentenceWith, worseThan } from '../../src/ai/text';
 import { noEarlierMention } from '../../src/core/review';
 import type { Mark } from '../../src/core/vocabulary';
 
@@ -53,6 +53,10 @@ const raws: { raw: string; earlier: typeof walls; mark?: Mark; claim?: string }[
   { raw: j({ verdict: 'already recorded', source: '', quote: 'Scuffing to wall by socket' }), earlier: sample, mark: 'scuff', claim: 'scuffing to wall by socket' },
   { raw: j({ verdict: 'already recorded', source: '', quote: 'Scuffing to wall by socket' }), earlier: sample, mark: 'scuff', claim: '' },
   { raw: j({ verdict: 'not recorded', source: '', quote: '' }), earlier: ceiling, mark: 'crack', claim: 'Crack to ceiling' },
+  // With the claim: an earlier sentence that names another place sends the line to a person, before the size check.
+  { raw: j({ verdict: 'already recorded', source: 's', quote: '2x plug holes at high level' }), earlier: [{ source: 's', text: 'Rub marks to paintwork. 2x plug holes at high level.' }], mark: 'fixing hole', claim: '3x screw holes above skirting.' },
+  { raw: j({ verdict: 'already recorded', source: '', quote: 'Scuffing to wall by socket' }), earlier: sample, mark: 'scuff', claim: 'Heavy scuffing to wall by the door' },
+  { raw: j({ verdict: 'already recorded', source: '', quote: 'Scuffing to wall by socket' }), earlier: sample, mark: 'scuff', claim: 'Heavy scuffing beside power point' },
 ];
 const checks = raws.map((c) => ({ ...c, mark: c.mark ?? null, claim: c.claim ?? null, result: checkEarlier(c.raw, c.earlier, c.mark, c.claim) }));
 
@@ -105,6 +109,28 @@ const sentencePairs: [string, string][] = [
   ['Scuffing to wall by socket. 2x plug holes at high level.', '2x plug holes'],
   ['A | B. C', 'b'],
 ];
+// differentPlace(claim, earlier sentence): the places a clerk names, and when two of them differ.
+const placePairs: [string, string][] = [
+  ['3x screw holes above skirting.', '2x plug holes at high level'],
+  ['scuffing to wall by socket', 'Rub marks to paintwork beside power point'],
+  ['dirt marks to wall below switch', 'Grime to wall beneath switch'],
+  ['Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window'],
+  ['scuffing', 'Rubbing to paintwork above bed head'],
+  ['chip by the door', 'chip to plaster'],
+  ['mark by window and radiator', 'mark beside the radiator'],
+  ['scuff by the door', 'scuff by the window sill'],
+  ['marks above headboard', 'marks above bedhead'],
+  ['mould by bath', 'mould to bathroom ceiling'],
+  ['marks at low level', 'marks at high level'],
+  ['marks by sockets', 'marks by plug socket'],
+  ['marks by outlets', 'marks by switches'],
+  ['marks by the doorway', 'marks by the door'],
+  ['SCUFF BY RADIATORS', 'scuff by windows'],
+  ['marks to skirtings', 'marks to skirting board'],
+  ['', ''],
+];
+const places = placePairs.map(([claim, earlier]) => ({ claim, earlier, result: differentPlace(claim, earlier) }));
+
 const sentences = sentencePairs.map(([text, quote]) => ({ text, quote, result: sentenceWith(text, quote) }));
 
 
@@ -129,4 +155,4 @@ const noMention = [
   { mark: 'scuff' as Mark | null, earlier: sample },
 ].map((c) => ({ ...c, result: noEarlierMention(line(c.mark, c.earlier)) }));
 
-console.log(JSON.stringify({ prompts, checks, mentions, noMention, worse, sentences }, null, 1));
+console.log(JSON.stringify({ prompts, checks, mentions, noMention, worse, sentences, places }, null, 1));

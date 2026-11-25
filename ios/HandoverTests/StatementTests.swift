@@ -65,6 +65,30 @@ final class StatementTests: XCTestCase {
         XCTAssertEqual(Statement.verify(review, code: code, party: .tenant, signature: later), mismatch)
     }
 
+    /// As the deposit test in src/core/statement.test.ts.
+    func testADepositIsSignedAsAFifthHeaderLineAndChangingItBreaksTheSignature() throws {
+        var withDeposit = review!
+        withDeposit.deposit = 1200
+        let text = Statement.text(withDeposit, code: "c0de", party: .tenant, signedAt: "t")
+        XCTAssertEqual(text.components(separatedBy: "\n")[3], "signed t")
+        XCTAssertEqual(text.components(separatedBy: "\n")[4], "deposit 1200")
+        XCTAssertTrue(Statement.text(review, code: "c0de", party: .tenant, signedAt: "t").components(separatedBy: "\n")[4].hasPrefix("\(review.lines[0].key)\t"),
+                      "no deposit, no fifth header line")
+        var pence = review!
+        pence.deposit = 1250.5
+        XCTAssertEqual(Statement.text(pence, code: "c0de", party: .tenant, signedAt: "t").components(separatedBy: "\n")[4], "deposit 1250.5")
+
+        let key = DeviceKey.software(P256.Signing.PrivateKey())
+        let s = try Statement.sign(text, with: key)
+        let sig = Signature(at: "t", device: "iphone", publicKey: s.publicKey, sig: s.sig, digest: s.digest, keyStore: key.keyStore)
+        XCTAssertTrue(Statement.verify(withDeposit, code: "c0de", party: .tenant, signature: sig).ok)
+        var changed = withDeposit
+        changed.deposit = 1500
+        XCTAssertEqual(Statement.verify(changed, code: "c0de", party: .tenant, signature: sig),
+                       .failed(reason: "the signature does not match the review as it stands now"))
+        XCTAssertFalse(Statement.verify(review, code: "c0de", party: .tenant, signature: sig).ok, "dropping the deposit breaks it too")
+    }
+
     func testPlainReasons() {
         XCTAssertEqual(Statement.verify(review, code: code, party: .tenant, signature: nil), .failed(reason: "not signed yet"))
         XCTAssertEqual(Statement.verify(review, code: code, party: .tenant, signature: Signature(at: "x", device: "chrome")),
@@ -89,7 +113,11 @@ final class StatementTests: XCTestCase {
     func testDeviceKeyIsMadeOnceAndKept() throws {
         let a = try DeviceKey.current(), b = try DeviceKey.current()
         XCTAssertEqual(a.publicKey.x963Representation, b.publicKey.x963Representation)
-        XCTAssertEqual(a.keyStore, SecureEnclave.isAvailable ? "secure-enclave" : "keychain")
+        XCTAssertEqual(a.keyStore, DeviceKey.usesSecureEnclave ? "secure-enclave" : "keychain")
+        #if targetEnvironment(simulator)
+        XCTAssertFalse(DeviceKey.usesSecureEnclave)
+        XCTAssertEqual(a.keyStore, "keychain", "the simulator never reports a Secure Enclave key")
+        #endif
     }
 
     func testFieldsAreFlattenedAndTrimmedLikeJavaScript() {

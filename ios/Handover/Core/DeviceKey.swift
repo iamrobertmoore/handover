@@ -1,6 +1,7 @@
 // This iPhone's signing key. Made once and kept in the Keychain for this device only. Where the phone has a Secure
 // Enclave the private key is made inside it and never leaves it: the Keychain holds only the enclave's wrapped handle.
-// Elsewhere (the simulator) it is a plain P-256 key kept in the Keychain.
+// Elsewhere it is a plain P-256 key kept in the Keychain. The simulator always uses the plain key and says so, since
+// whatever it reports as an enclave is not a phone's hardware.
 import CryptoKit
 import Foundation
 import Security
@@ -32,9 +33,18 @@ nonisolated enum DeviceKey {
         }
     }
 
+    /// Whether this device signs inside a Secure Enclave: on a real iPhone that has one, never on the simulator.
+    static var usesSecureEnclave: Bool {
+        #if targetEnvironment(simulator)
+        false
+        #else
+        SecureEnclave.isAvailable
+        #endif
+    }
+
     /// The key this iPhone signs with, made the first time it is needed and the same one every time after.
     static func current() throws -> DeviceKey {
-        if SecureEnclave.isAvailable {
+        if usesSecureEnclave {
             if let d = Keychain.read(account: "secure-enclave") {
                 return .enclave(try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: d))
             }

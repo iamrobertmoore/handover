@@ -76,6 +76,14 @@ nonisolated struct SharedReview: Equatable, Sendable {
     var signatures: [String: Signature]
     var ledger: [LedgerEntry]
     var shared: Upload
+    /// How the first check ran: "live" (Gemini Nano on the sharer's device), "recorded" (Gemini Nano's recorded
+    /// answers replayed, the sample only) or "cloud" (Gemini in the cloud with consent). Nil on older reviews.
+    var run: String? = nil
+    /// The deposit held, in pounds, when the party who shared gave it. Nil when none was given.
+    var deposit: Double? = nil
+
+    /// The first check replayed Gemini Nano's recorded answers for the sample rather than running live.
+    var isRecorded: Bool { run == "recorded" }
 
     /// The one upload that made this document: how many characters of report text, and who agreed to send them.
     struct Upload: Equatable, Sendable {
@@ -118,6 +126,20 @@ nonisolated struct SharedReview: Equatable, Sendable {
         return m
     }
 
+    /// Where the deposit goes, as depositSplit() in shared.ts: the landlord gets what both agreed, the scheme holds
+    /// what either disputed and anything without both views, and the rest goes back to the tenant, never below zero.
+    /// Nil when no deposit was given.
+    struct DepositSplit: Equatable, Sendable {
+        var deposit: Double, toLandlord: Double, held: Double, toTenant: Double
+    }
+
+    var depositSplit: DepositSplit? {
+        guard let deposit, deposit != 0, !deposit.isNaN else { return nil }
+        let m = money
+        let held = m.disputed + m.open
+        return DepositSplit(deposit: deposit, toLandlord: m.agreed, held: held, toTenant: max(0, deposit - m.agreed - held))
+    }
+
     var rooms: [(room: String, lines: [SharedLine])] {
         var order: [String] = []
         var by: [String: [SharedLine]] = [:]
@@ -145,6 +167,8 @@ nonisolated extension SharedReview {
         ledger = (d["ledger"] as? [[String: Any]] ?? []).compactMap(LedgerEntry.init(data:))
         let shared = d["shared"] as? [String: Any] ?? [:]
         self.shared = Upload(chars: int(shared["chars"]), by: shared["by"] as? String ?? sharedBy, at: shared["at"] as? String ?? createdAt)
+        run = d["run"] as? String
+        deposit = (d["deposit"] as? NSNumber)?.doubleValue
     }
 }
 

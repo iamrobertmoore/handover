@@ -9,10 +9,12 @@ import Foundation
 nonisolated enum Statement {
     static let version = "handover-statement-v1"
 
-    /// The statement text: a header block, then one row per review line in the review's own order, with key, room,
+    /// The statement text: a header block (with a fifth line for the deposit when the review has one), then one row per review line in the review's own order, with key, room,
     /// item, the clerk's words, the verdict, the earlier quote, the proposed deduction and this party's view.
     static func text(_ review: SharedReview, code: String, party: Party, signedAt: String) -> String {
-        let head = [version, "review \(field(code))", "party \(party.rawValue)", "signed \(field(signedAt))"]
+        var head = [version, "review \(field(code))", "party \(party.rawValue)", "signed \(field(signedAt))"]
+        // The deposit is signed too when one was given; a review without one keeps the original four header lines.
+        if let deposit = review.deposit, deposit != 0, !deposit.isNaN { head.append("deposit \(field(jsNumber(deposit)))") }
         let rows = review.lines.map { l -> String in
             let (kind, quote): (String, String) = switch l.state {
             case let .already(_, q, _): ("already", q)

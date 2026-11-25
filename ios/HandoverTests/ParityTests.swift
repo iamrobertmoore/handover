@@ -1,5 +1,5 @@
 // Compares the Swift port with answers the web app's own TypeScript gave (Parity.json, made by
-// ios/scripts/make-parity.mjs). Any drift between text.ts and EarlierCheck.swift fails here.
+// ios/scripts/make-parity.mjs). Any drift between text.ts and EarlierCheck.swift fails here, the place check included.
 @testable import Handover
 import XCTest
 
@@ -37,7 +37,7 @@ final class ParityTests: XCTestCase {
 
     func testCheckEarlierGivesTheWebAppsAnswer() {
         let cases = fixture["checks"] as! [[String: Any]]
-        XCTAssertEqual(cases.count, 27)
+        XCTAssertEqual(cases.count, 30)
         for c in cases {
             let got = EarlierCheck.check(raw: c["raw"] as! String, earlier: records(c["earlier"]), mark: c["mark"] as? String, claim: c["claim"] as? String)
             XCTAssertEqual(got, expected(c["result"] as! [String: Any]), c["raw"] as! String)
@@ -65,6 +65,15 @@ final class ParityTests: XCTestCase {
         for c in cases {
             let claim = c["claim"] as! String, earlier = c["earlier"] as! String
             XCTAssertEqual(EarlierCheck.worseThan(claim, earlier), c["result"] as? String, "\(claim) | \(earlier)")
+        }
+    }
+
+    func testDifferentPlaceAgrees() {
+        let cases = fixture["places"] as! [[String: Any]]
+        XCTAssertEqual(cases.count, 17)
+        for c in cases {
+            let claim = c["claim"] as! String, earlier = c["earlier"] as! String
+            XCTAssertEqual(EarlierCheck.differentPlace(claim, earlier), c["result"] as? String, "\(claim) | \(earlier)")
         }
     }
 

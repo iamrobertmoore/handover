@@ -137,6 +137,34 @@ final class EarlierCheckTests: XCTestCase {
         XCTAssertEqual(EarlierCheck.check(raw: raw, earlier: earlier, mark: "crack"), .already(source: earlier[0].source, quote: "crack to ceiling at corner above window"), "no claim, no size check")
     }
 
+    // differentPlace, as src/ai/place.test.ts
+    func testSendsAMarkToAPersonWhenTheEarlierRecordNamesAnotherPlace() {
+        XCTAssertEqual(EarlierCheck.differentPlace("3x screw holes above skirting.", "2x plug holes at high level"),
+                       "the earlier record is at high level, the check-out above the skirting")
+        let raw = json(["verdict": "already recorded", "source": "s", "quote": "2x plug holes at high level"])
+        let v = EarlierCheck.check(raw: raw, earlier: [EarlierRecord(source: "s", text: "Rub marks to paintwork. 2x plug holes at high level.")],
+                                   mark: "fixing hole", claim: "3x screw holes above skirting.")
+        XCTAssertEqual(v, .unclear(reason: "a different place: the earlier record is at high level, the check-out above the skirting"),
+                       "the place check runs before the size check, which would otherwise say the count went up")
+    }
+
+    func testLetsTheSamePlaceThroughUnderOtherWordsOrWhenEitherSideNamesNoPlace() {
+        XCTAssertNil(EarlierCheck.differentPlace("scuffing to wall by socket", "Rub marks to paintwork beside power point"))
+        XCTAssertNil(EarlierCheck.differentPlace("dirt marks to wall below switch", "Grime to wall beneath switch"))
+        XCTAssertNil(EarlierCheck.differentPlace("Crack to ceiling at corner above window", "Hairline crack to ceiling at corner above window"))
+        XCTAssertNil(EarlierCheck.differentPlace("scuffing", "Rubbing to paintwork above bed head"))
+        XCTAssertNil(EarlierCheck.differentPlace("chip by the door", "chip to plaster"))
+    }
+
+    func testAcceptsAMatchWhenAnyNamedPlaceIsShared() {
+        XCTAssertNil(EarlierCheck.differentPlace("mark by window and radiator", "mark beside the radiator"))
+    }
+
+    @MainActor func testSaysADifferentPlaceInPlainWords() {
+        XCTAssertEqual(Plain.reason("a different place: the earlier record is at high level, the check-out above the skirting"),
+                       "An earlier record has this kind of mark, but somewhere else: the earlier record is at high level, the check-out above the skirting. A person should look.")
+    }
+
     func testAWorseLineIsStoredAsAlreadyRecordedWithTheReason() {
         let v = EarlierVerdict.worse(source: "s", quote: "q", why: #"the earlier record says "hairline""#)
         XCTAssertEqual(v.word, "already recorded")

@@ -1,4 +1,5 @@
-// The second reading, ported from src/ai/text.ts (earlierPrompt, earlierSchema, checkEarlier, worseThan) and
+// The second reading, ported from src/ai/text.ts (earlierPrompt, earlierSchema, checkEarlier, worseThan,
+// differentPlace) and
 // src/core/review.ts (noEarlierMention). The iPhone asks its model exactly what Chrome asked, and code checks the
 // answer the same way, so the two readings can be compared line by line.
 import Foundation
@@ -115,8 +116,38 @@ nonisolated enum EarlierCheck {
         return nil
     }
 
+    /// Places on an item a clerk names. Two words in one group are the same place ("socket" and "power point").
+    static let places: [(name: String, re: NSRegularExpression)] = [
+        ("by a socket", #"\b(socket|power point|plug socket|outlet)s?\b"#),
+        ("by a switch", #"\bswitch(es)?\b"#),
+        ("above the skirting", #"\bskirting"#),
+        ("at high level", #"\bhigh level\b"#),
+        ("at low level", #"\blow level\b"#),
+        ("by the window", #"\bwindows?\b|\bsill\b"#),
+        ("by the door", #"\bdoors?\b"#),
+        ("by the radiator", #"\bradiators?\b"#),
+        ("above the bed", #"\bbed ?head|\bheadboard"#),
+        ("by the bath", #"\bbath\b"#),
+    ].map { ($0.0, try! NSRegularExpression(pattern: $0.1)) }
+
+    private static func placesIn(_ s: String) -> [String] {
+        let l = s.lowercased()
+        return places.filter { $0.re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)) != nil }.map(\.name)
+    }
+
+    /// Code check: when the check-out and the earlier record both say where a mark is, and name different places, the
+    /// earlier record is about another mark ("screw holes above skirting" is not "plug holes at high level"). Such a
+    /// line goes to a person. Returns why, or nil.
+    static func differentPlace(_ claim: String, _ earlier: String) -> String? {
+        let c = placesIn(claim)
+        let e = placesIn(earlier)
+        guard let cf = c.first, let ef = e.first, !c.contains(where: { e.contains($0) }) else { return nil }
+        return "the earlier record is \(ef), the check-out \(cf)"
+    }
+
     /// Code check: "already recorded" stands only if the quote really is in an earlier record and names the mark.
-    /// With the claim (the line's words), an earlier sentence that says the mark was smaller makes it `.worse`.
+    /// With the claim (the line's words), an earlier sentence that names another place makes it `.unclear`, and one
+    /// that says the mark was smaller makes it `.worse`.
     static func check(raw: String, earlier: [EarlierRecord], mark: String? = nil, claim: String? = nil) -> EarlierVerdict {
         guard let data = raw.data(using: .utf8),
               let any = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
@@ -137,7 +168,11 @@ nonisolated enum EarlierCheck {
         if let mark, !MarkWords.quoteMentions(mark, quote) {
             return .unclear(reason: "the quote does not mention a \(mark)")
         }
-        if let claim, !claim.isEmpty, let why = worseThan(claim, sentenceWith(hit.text, quote)) {
+        let sentence = sentenceWith(hit.text, quote)
+        if let claim, !claim.isEmpty, let elsewhere = differentPlace(claim, sentence) {
+            return .unclear(reason: "a different place: \(elsewhere)")
+        }
+        if let claim, !claim.isEmpty, let why = worseThan(claim, sentence) {
             return .worse(source: hit.source, quote: quote, why: why)
         }
         return .already(source: hit.source, quote: quote)

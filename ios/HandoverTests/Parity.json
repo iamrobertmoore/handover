@@ -414,10 +414,8 @@
    "mark": "hole",
    "claim": "3x screw holes above skirting",
    "result": {
-    "verdict": "already recorded",
-    "source": "2024 report, entrance hall, walls",
-    "quote": "2x plug holes at high level",
-    "worse": "the earlier record counts 2, the check-out 3"
+    "verdict": "unclear",
+    "reason": "a different place: the earlier record is at high level, the check-out above the skirting"
    }
   },
   {
@@ -493,6 +491,61 @@
    "claim": "Crack to ceiling",
    "result": {
     "verdict": "not recorded"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"s\",\"quote\":\"2x plug holes at high level\"}",
+   "earlier": [
+    {
+     "source": "s",
+     "text": "Rub marks to paintwork. 2x plug holes at high level."
+    }
+   ],
+   "mark": "fixing hole",
+   "claim": "3x screw holes above skirting.",
+   "result": {
+    "verdict": "unclear",
+    "reason": "a different place: the earlier record is at high level, the check-out above the skirting"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Scuffing to wall by socket\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "scuff",
+   "claim": "Heavy scuffing to wall by the door",
+   "result": {
+    "verdict": "unclear",
+    "reason": "a different place: the earlier record is by a socket, the check-out by the door"
+   }
+  },
+  {
+   "raw": "{\"verdict\":\"already recorded\",\"source\":\"\",\"quote\":\"Scuffing to wall by socket\"}",
+   "earlier": [
+    {
+     "source": "2024 check-in, front door and entrance hall, walls",
+     "text": "Light marks throughout."
+    },
+    {
+     "source": "2024 report, entrance hall, walls",
+     "text": "Scuffing to wall by socket. 2x plug holes at high level."
+    }
+   ],
+   "mark": "scuff",
+   "claim": "Heavy scuffing beside power point",
+   "result": {
+    "verdict": "already recorded",
+    "source": "2024 report, entrance hall, walls",
+    "quote": "Scuffing to wall by socket",
+    "worse": "the check-out says \"heavy\""
    }
   }
  ],
@@ -4966,6 +5019,93 @@
    "text": "A | B. C",
    "quote": "b",
    "result": "B"
+  }
+ ],
+ "places": [
+  {
+   "claim": "3x screw holes above skirting.",
+   "earlier": "2x plug holes at high level",
+   "result": "the earlier record is at high level, the check-out above the skirting"
+  },
+  {
+   "claim": "scuffing to wall by socket",
+   "earlier": "Rub marks to paintwork beside power point",
+   "result": null
+  },
+  {
+   "claim": "dirt marks to wall below switch",
+   "earlier": "Grime to wall beneath switch",
+   "result": null
+  },
+  {
+   "claim": "Crack to ceiling at corner above window",
+   "earlier": "Hairline crack to ceiling at corner above window",
+   "result": null
+  },
+  {
+   "claim": "scuffing",
+   "earlier": "Rubbing to paintwork above bed head",
+   "result": null
+  },
+  {
+   "claim": "chip by the door",
+   "earlier": "chip to plaster",
+   "result": null
+  },
+  {
+   "claim": "mark by window and radiator",
+   "earlier": "mark beside the radiator",
+   "result": null
+  },
+  {
+   "claim": "scuff by the door",
+   "earlier": "scuff by the window sill",
+   "result": "the earlier record is by the window, the check-out by the door"
+  },
+  {
+   "claim": "marks above headboard",
+   "earlier": "marks above bedhead",
+   "result": null
+  },
+  {
+   "claim": "mould by bath",
+   "earlier": "mould to bathroom ceiling",
+   "result": null
+  },
+  {
+   "claim": "marks at low level",
+   "earlier": "marks at high level",
+   "result": "the earlier record is at high level, the check-out at low level"
+  },
+  {
+   "claim": "marks by sockets",
+   "earlier": "marks by plug socket",
+   "result": null
+  },
+  {
+   "claim": "marks by outlets",
+   "earlier": "marks by switches",
+   "result": "the earlier record is by a switch, the check-out by a socket"
+  },
+  {
+   "claim": "marks by the doorway",
+   "earlier": "marks by the door",
+   "result": null
+  },
+  {
+   "claim": "SCUFF BY RADIATORS",
+   "earlier": "scuff by windows",
+   "result": "the earlier record is by the window, the check-out by the radiator"
+  },
+  {
+   "claim": "marks to skirtings",
+   "earlier": "marks to skirting board",
+   "result": null
+  },
+  {
+   "claim": "",
+   "earlier": "",
+   "result": null
   }
  ]
 }
