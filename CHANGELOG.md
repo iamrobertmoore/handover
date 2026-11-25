@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- A place check in code: when the check-out and the earlier record both say where a mark is and the places differ
+  ("screw holes above skirting" against "plug holes at high level"), the line goes to a person instead of counting
+  as a match.
+- A shared review keeps how its first check ran (live on the device, the recorded run of the sample, or the cloud),
+  and the review, the pack and the iPhone say so.
+- The deposit held can be given; once both sign, the review shows what goes back to the tenant, what goes to the
+  landlord and what the scheme holds, and the deposit is part of what each party signs. Landlord is the default role.
+
 - Signed reviews anyone can check. Each party signs a statement of the lines, the proposed amounts and their own view
   of each line with an ECDSA P-256 key held on their device (a non-extractable Web Crypto key in the browser, the
   Secure Enclave on an iPhone). `/verify/{code}` checks both signatures in the browser and offers the files and the
