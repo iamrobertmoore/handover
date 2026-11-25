@@ -98,6 +98,10 @@
   --glow-green: rgb(18 183 106 / 0.45);
   --glow-yellow: rgb(255 196 0 / 0.4);
   --spot: rgb(18 183 106 / 0.10);
+  --logo-drop: rgb(0 0 0 / 0.35);
+  --on-ink: #0b0b0c;
+  --ink-bright: #ffffff;
+  --ink-glow: rgb(255 255 255 / 0.18);
   color-scheme: dark;
 }
 
@@ -118,7 +122,7 @@ button:disabled { cursor: not-allowed; }
   padding: var(--s3) max(var(--s6), calc((100% - 1120px) / 2 + var(--s6))); }
 .brand { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: inherit; text-decoration: none; border-radius: var(--r-pill); }
 .brand:hover .logo-flap { transform: rotate(-14deg); }
-.logo-mark { flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+.logo-mark { flex: none; filter: drop-shadow(0 1px 2px var(--logo-drop)); }
 .logo-flap { transform-origin: 44px 20px; transition: transform var(--dur-short) var(--ease-out); animation: peel 900ms var(--ease-out) 300ms both; }
 @keyframes peel { 40% { transform: rotate(-22deg); } }
 .seg-label { margin-left: auto; font-size: 14px; color: var(--bar-soft); }
@@ -444,8 +448,8 @@ label.money input:hover { border-color: var(--ink-3); }
 .drop { border-style: dashed; border-width: 2px; background: var(--raised); }
 .room ul { border-top-color: var(--ink-3); }
 .line.already { background: none; }
-.primary { background: var(--ink); color: #0b0b0c; }
-.primary:hover:not(:disabled) { background: #ffffff; box-shadow: 0 0 24px rgb(255 255 255 / 0.18); }
+.primary { background: var(--ink); color: var(--on-ink); }
+.primary:hover:not(:disabled) { background: var(--ink-bright); box-shadow: 0 0 24px var(--ink-glow); }
 .consent { background: var(--raised); }
 .demo-verdict { background: var(--raised-2); }
 .how-pic { background: var(--raised); }
