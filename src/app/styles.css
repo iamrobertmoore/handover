@@ -152,6 +152,6 @@ blockquote { margin: 0 0 4px; font-size: 15px; border-left: 2px solid var(--penc
 .sign small { grid-column: 1 / -1; font: 12px var(--mono); color: var(--pencil); }
 .sign.closed { border-color: var(--device); box-shadow: inset 3px 0 0 var(--device); }
 .sign.closed .verdict { color: var(--device); }
-.sig { text-transform: capitalize; }
+.sig + .sig::before { content: " · "; }
 .second { margin: 8px 0 0; font-size: 13px; color: var(--soft); }
 .seg button:disabled { opacity: 0.6; }

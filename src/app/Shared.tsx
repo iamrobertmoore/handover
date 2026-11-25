@@ -117,7 +117,7 @@ function Signatures({ review, party, other, disputed, onSign }: { review: Shared
             const s = review.signatures[p];
             return (
               <span key={p} className="sig">
-                {p}: {s ? `signed on ${s.device === 'iphone' ? 'iPhone' : 'Chrome'}, ${new Date(s.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'not signed'}
+                {p === 'tenant' ? 'Tenant' : 'Landlord'}: {s ? `signed on ${s.device === 'iphone' ? 'iPhone' : 'Chrome'}, ${new Date(s.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'not signed'}
               </span>
             );
           })}
