@@ -47,7 +47,10 @@ struct ReviewView: View {
                               onKeep: { store.keepOnPhone() },
                               onSend: {
                                   guard let line = store.review?.lines.first(where: { $0.key == request.lineKey }) else { store.keepOnPhone(); return }
-                                  Task { await store.sendToCloud(line) }
+                                  switch request.purpose {
+                                  case .doubleCheck: Task { await store.sendToCloud(line) }
+                                  case .writeCase: Task { await store.sendCaseToCloud(line) }
+                                  }
                               })
         }
     }

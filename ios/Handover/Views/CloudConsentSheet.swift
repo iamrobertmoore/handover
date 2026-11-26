@@ -12,7 +12,7 @@ struct CloudConsentSheet: View {
     /// The text scrolls in its own box, so both choices stay on screen however long the line's records are.
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Send this text to the cloud?")
+            Text(request.purpose == .writeCase ? "Send this to the cloud to write your case?" : "Send this text to the cloud?")
                 .font(.system(size: 24, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.ink)
                 .accessibilityIdentifier("consentTitle")
             Text(explanation)
@@ -64,6 +64,11 @@ struct CloudConsentSheet: View {
     }
 
     private var explanation: String {
+        if request.purpose == .writeCase {
+            return "Apple\u{2019}s model is not available on this iPhone. Exactly the text below leaves this iPhone, sent through Firebase to "
+                + "\(CloudModel.name): the clerks\u{2019} words for this mark and your own reason, if you gave one. No photos, names or address. "
+                + "Code checks the answer before you see it, and nothing is saved until you choose to."
+        }
         let why = deviceReady ? "Your iPhone\u{2019}s own model gave no answer for this line." : "Apple\u{2019}s model is not available on this iPhone."
         let after = deviceReady ? " If Apple\u{2019}s model answers this time, nothing is sent." : ""
         return "\(why) Gemini in the cloud reads text more reliably. Exactly the text below leaves this iPhone, sent through Firebase to "

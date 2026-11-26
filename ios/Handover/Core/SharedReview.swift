@@ -1,5 +1,6 @@
 // The shared review document, reviews/{code} in Firestore. The contract is src/core/shared.ts: this file only reads
-// it and builds the four kinds of change the rules allow (stances, signatures, second opinions, ledger entries).
+// it and builds the five kinds of change the rules allow (stances, signatures, second opinions, ledger entries and
+// each party's own case for the deposit scheme).
 import Foundation
 
 nonisolated enum Party: String, CaseIterable, Identifiable, Sendable {
@@ -17,6 +18,16 @@ nonisolated enum LineState: Equatable, Sendable {
     case worse(source: String, quote: String, by: String, why: String)
     case new(reason: String, by: String)
     case look(reason: String)
+
+    /// The verdict word the web app stores as `state.kind`.
+    var kind: String {
+        switch self {
+        case .already: "already"
+        case .worse: "worse"
+        case .new: "new"
+        case .look: "look"
+        }
+    }
 }
 
 nonisolated struct SharedLine: Identifiable, Equatable, Sendable {
@@ -29,7 +40,33 @@ nonisolated struct SharedLine: Identifiable, Equatable, Sendable {
     var state: LineState
     /// The deduction proposed for this mark, in pounds. Nil when none was given.
     var amount: Double?
+    /// Why the two records describe the same mark, in the model's one sentence, checked by code where the review was
+    /// made. Nil on lines without one and on older reviews.
+    var match: Match? = nil
     var id: String { key }
+
+    struct Match: Equatable, Sendable {
+        var sentence: String
+        /// Where the answer came from, as Firebase AI Logic reported it ("on_device" or "in_cloud").
+        var src: String
+
+        var isCloud: Bool { src.contains("in_cloud") }
+    }
+}
+
+/// A party's statement for the deposit scheme about one line: drafted on their device, checked by code, then theirs.
+/// Signed with that party's statement (Statement.swift) as a "case" row.
+nonisolated struct PartyCase: Equatable, Sendable {
+    var text: String
+    /// Who drafted the words that were saved: "on_device", "in_cloud" or "code".
+    var src: String
+    /// "chrome" or "iphone".
+    var device: String
+    /// True when the party changed the draft before saving it.
+    var edited: Bool
+    var at: String
+    /// The sentences the model wrote, so a page can show which words are the model's. Not part of the signature.
+    var modelSentences: [String]? = nil
 }
 
 nonisolated struct SecondOpinion: Equatable, Sendable {
@@ -111,6 +148,8 @@ nonisolated struct SharedReview: Equatable, Sendable {
     var run: String? = nil
     /// The deposit held, in pounds, when the party who shared gave it. Nil when none was given.
     var deposit: Double? = nil
+    /// Each party's own statements for the deposit scheme, by party and then line key. Empty on older reviews.
+    var cases: [String: [String: PartyCase]] = [:]
 
     /// The first check replayed Gemini Nano's recorded answers for the sample rather than running live.
     var isRecorded: Bool { run == "recorded" }
@@ -124,6 +163,14 @@ nonisolated struct SharedReview: Equatable, Sendable {
 
     func stance(_ key: String, _ party: Party) -> Stance? { stances[key]?[party.rawValue].flatMap(Stance.init) }
     func signature(_ party: Party) -> Signature? { signatures[party.rawValue] }
+    func partyCase(_ party: Party, _ key: String) -> PartyCase? { cases[party.rawValue]?[key] }
+
+    /// A line goes to the deposit scheme when money is proposed for it and either party disputes it, as needsCase()
+    /// in shared.ts.
+    func needsCase(_ line: SharedLine) -> Bool {
+        guard let a = line.amount, a != 0, !a.isNaN else { return false }
+        return (stances[line.key] ?? [:]).values.contains(Stance.dispute.rawValue)
+    }
 
     /// Lines the check-out still holds against the tenant: everything not struck by an earlier record. A line an
     /// earlier record has only in a smaller form is not struck, so it still counts.
@@ -199,6 +246,24 @@ nonisolated extension SharedReview {
         self.shared = Upload(chars: int(shared["chars"]), by: shared["by"] as? String ?? sharedBy, at: shared["at"] as? String ?? createdAt)
         run = d["run"] as? String
         deposit = (d["deposit"] as? NSNumber)?.doubleValue
+        cases = (d["cases"] as? [String: Any] ?? [:]).compactMapValues { byKey in
+            (byKey as? [String: Any])?.compactMapValues { ($0 as? [String: Any]).flatMap(PartyCase.init(data:)) }
+        }
+    }
+}
+
+nonisolated extension PartyCase {
+    init?(data d: [String: Any]) {
+        guard let text = d["text"] as? String else { return nil }
+        self.init(text: text, src: d["src"] as? String ?? "code", device: d["device"] as? String ?? "chrome", edited: d["edited"] as? Bool ?? false,
+                  at: d["at"] as? String ?? "", modelSentences: d["modelSentences"] as? [String])
+    }
+
+    /// Firestore refuses nil, so absent fields are left out, as the web app's JSON round trip does.
+    var data: [String: Any] {
+        var d: [String: Any] = ["text": text, "src": src, "device": device, "edited": edited, "at": at]
+        if let modelSentences { d["modelSentences"] = modelSentences }
+        return d
     }
 }
 
@@ -220,6 +285,9 @@ nonisolated extension SharedLine {
                                      why: s["why"] as? String ?? "")
         case "new": state = .new(reason: s["reason"] as? String ?? "", by: s["by"] as? String ?? "code")
         default: state = .look(reason: s["reason"] as? String ?? "")
+        }
+        if let m = d["match"] as? [String: Any], let sentence = m["sentence"] as? String {
+            match = Match(sentence: sentence, src: m["src"] as? String ?? "on_device")
         }
     }
 }

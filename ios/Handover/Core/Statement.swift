@@ -10,7 +10,9 @@ nonisolated enum Statement {
     static let version = "handover-statement-v1"
 
     /// The statement text: a header block (with a fifth line for the deposit when the review has one), then one row per review line in the review's own order, with key, room,
-    /// item, the clerk's words, the verdict, the earlier quote, the proposed deduction and this party's view.
+    /// item, the clerk's words, the verdict, the earlier quote, the proposed deduction and this party's view. Then one
+    /// row for each of this party's own cases for the deposit scheme, in the review's line order: "case", the line key,
+    /// the words. A review without cases builds the same text as before, so older signatures still check.
     static func text(_ review: SharedReview, code: String, party: Party, signedAt: String) -> String {
         var head = [version, "review \(field(code))", "party \(party.rawValue)", "signed \(field(signedAt))"]
         // The deposit is signed too when one was given; a review without one keeps the original four header lines.
@@ -26,12 +28,22 @@ nonisolated enum Statement {
             let stance = review.stances[l.key]?[party.rawValue] ?? ""
             return [l.key, l.room, l.item, l.words, kind, quote, amount, stance].map(field).joined(separator: "\t")
         }
-        return (head + rows).joined(separator: "\n") + "\n"
+        let mine = review.cases[party.rawValue] ?? [:]
+        let cases = review.lines.compactMap { l -> String? in
+            guard let c = mine[l.key], !c.text.isEmpty else { return nil }
+            return ["case", l.key, c.text].map(field).joined(separator: "\t")
+        }
+        return (head + rows + cases).joined(separator: "\n") + "\n"
     }
 
     /// A field as it appears in the statement: each run of tabs and line breaks becomes one space, then the ends are
     /// trimmed the way JavaScript's String.prototype.trim does. Runs of plain spaces inside stay as they are.
     static func field(_ s: String) -> String {
+        jsTrim(flattened(s))
+    }
+
+    /// Each run of tabs and line breaks becomes one space.
+    private static func flattened(_ s: String) -> String {
         var out = String.UnicodeScalarView()
         var inBreak = false
         for u in s.unicodeScalars {
@@ -43,7 +55,12 @@ nonisolated enum Statement {
                 inBreak = false
             }
         }
-        var scalars = Array(out)
+        return String(out)
+    }
+
+    /// JavaScript's String.prototype.trim.
+    static func jsTrim(_ s: String) -> String {
+        var scalars = Array(s.unicodeScalars)
         while let f = scalars.first, jsWhitespace.contains(f.value) { scalars.removeFirst() }
         while let l = scalars.last, jsWhitespace.contains(l.value) { scalars.removeLast() }
         var v = String.UnicodeScalarView()
@@ -53,7 +70,7 @@ nonisolated enum Statement {
 
     /// What JavaScript's trim removes: WhiteSpace (tab, VT, FF, space, NBSP, BOM and the Zs spaces) and
     /// LineTerminator (LF, CR, LS, PS). Not the same set as Foundation's whitespacesAndNewlines.
-    private static let jsWhitespace: Set<UInt32> = [
+    static let jsWhitespace: Set<UInt32> = [
         0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0xA0, 0x1680, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006,
         0x2007, 0x2008, 0x2009, 0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF,
     ]

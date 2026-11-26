@@ -63,6 +63,9 @@ targets:
       # The web app's signed-statement vectors, read in place so the two apps test against one file.
       - path: ../fixtures/statement-vectors.json
         buildPhase: resources
+      # The web app's "Write my case" checks, statements and prompts, read in place as well.
+      - path: ../fixtures/case-checks.json
+        buildPhase: resources
     dependencies:
       - target: Handover
     settings:

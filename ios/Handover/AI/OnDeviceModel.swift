@@ -2,7 +2,8 @@
 //
 // Two ways to ask, and the choice between them is the party's, never the SDK's:
 // - `OnDeviceModel.ask` uses Apple's on-device model on its own (`.systemModel()`, the SDK's on-device-only mode).
-//   Nothing it reads leaves the iPhone. This is what "Double-check on my iPhone" runs.
+//   Nothing it reads leaves the iPhone. This is what "Double-check on my iPhone" runs, and what "Write my case" asks
+//   for its one or two sentences (`OnDeviceModel.askSentence`).
 // - `CloudModel.ask(_:)` uses the SDK's hybrid model, Apple's model first and Gemini in the cloud second, on the
 //   Agent Platform (Vertex AI) backend at `global`, as the web app does.
 //
@@ -24,6 +25,12 @@ nonisolated struct EarlierAnswer {
     var verdict: String
     var source: String
     var quote: String
+}
+
+/// The shape of `sentenceSchema()` in src/ai/case.ts: one sentence for "Write my case".
+@Generable
+nonisolated struct SentenceAnswer {
+    var sentence: String
 }
 
 nonisolated enum DeviceModelStatus: Equatable, Sendable {
@@ -61,13 +68,29 @@ nonisolated struct ModelAnswer: Equatable, Sendable {
     }
 }
 
+/// What a cloud ask is for: a line's double-check, or the sentences of a party's case for the deposit scheme.
+nonisolated enum CloudPurpose: String, Equatable, Sendable {
+    case doubleCheck = "double-check"
+    case writeCase = "write case"
+}
+
 /// The words a cloud ask would send for one line, shown in full on the consent sheet before anything leaves.
 nonisolated struct CloudRequest: Identifiable, Equatable, Sendable {
     var lineKey: String
     var prompt: String
-    var id: String { lineKey }
+    var purpose: CloudPurpose = .doubleCheck
+    /// For a case: each prompt that may be sent, in order. `prompt` is all of them, as the sheet shows them.
+    var parts: [String] = []
+    /// For a case: the party's own reason, as typed, that the prompts were built with.
+    var note: String = ""
+    var id: String { "\(purpose.rawValue) \(lineKey)" }
     /// The count the sheet shows and the ledger records as sent.
     var characters: Int { prompt.count }
+
+    /// The sentences a case asks for, joined as the web app's consent dialog shows them.
+    static func writeCase(lineKey: String, prompts: [String], note: String) -> CloudRequest {
+        CloudRequest(lineKey: lineKey, prompt: prompts.joined(separator: "\n\n"), purpose: .writeCase, parts: prompts, note: note)
+    }
 }
 
 /// A party's yes to sending one request. Only ReviewStore.sendToCloud makes one, from the request on the sheet.
@@ -80,6 +103,8 @@ nonisolated struct CloudConsent: Equatable, Sendable {
 typealias DeviceAsk = @Sendable (String) async throws -> ModelAnswer
 /// Asks with a party's consent: the only way to reach the cloud.
 typealias ConsentedAsk = @Sendable (CloudConsent) async throws -> ModelAnswer
+/// Asks for one of the prompts a party consented to, for a case: the only way a case's sentence reaches the cloud.
+typealias ConsentedSentenceAsk = @Sendable (CloudConsent, String) async throws -> ModelAnswer
 
 nonisolated enum OnDeviceModel {
     static let label = "Apple on-device"
@@ -110,6 +135,13 @@ nonisolated enum OnDeviceModel {
     static func ask(_ prompt: String) async throws -> ModelAnswer {
         let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
         let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
+        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+    }
+
+    /// One sentence for "Write my case", in a fresh session, on the iPhone only.
+    static func askSentence(_ prompt: String) async throws -> ModelAnswer {
+        let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
+        let response = try await session.respond(to: prompt, generating: SentenceAnswer.self)
         return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
     }
 
@@ -156,12 +188,26 @@ nonisolated enum CloudModel {
 
     /// The SDK's hybrid model, Apple's model first and Gemini second, built only here and only with a consent.
     static func ask(_ consent: CloudConsent) async throws -> ModelAnswer {
+        guard consent.request.purpose == .doubleCheck else { throw NotConsented() }
         let ai = FirebaseAI.firebaseAI(backend: .agentPlatform(location: location))
         let hybrid = HybridModelProvider.hybridModel(primary: OnDeviceModel.systemModel, secondary: GeminiModelProvider.geminiModel(name: name))
         let session = ai.generativeModelSession(model: hybrid)
         let response = try await session.respond(to: consent.request.prompt, generating: EarlierAnswer.self)
         return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
     }
+
+    /// One of the prompts on a consented case request, through the same hybrid model. A prompt that was not on the
+    /// sheet is refused before anything is built.
+    static func askSentence(_ consent: CloudConsent, prompt: String) async throws -> ModelAnswer {
+        guard consent.request.purpose == .writeCase, consent.request.parts.contains(prompt) else { throw NotConsented() }
+        let ai = FirebaseAI.firebaseAI(backend: .agentPlatform(location: location))
+        let hybrid = HybridModelProvider.hybridModel(primary: OnDeviceModel.systemModel, secondary: GeminiModelProvider.geminiModel(name: name))
+        let session = ai.generativeModelSession(model: hybrid)
+        let response = try await session.respond(to: prompt, generating: SentenceAnswer.self)
+        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+    }
+
+    struct NotConsented: Error {}
 
     /// Anything not reported as Apple's model is counted as the cloud, so a send is never under-recorded.
     static func answeredBy(_ modelVersion: String) -> ModelWhere { modelVersion == onDeviceVersion ? .onDevice : .cloud }

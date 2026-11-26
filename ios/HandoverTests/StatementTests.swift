@@ -137,6 +137,76 @@ final class StatementTests: XCTestCase {
         for (d, s) in cases { XCTAssertEqual(Statement.jsNumber(d), s, "\(d)") }
     }
 
+    // MARK: Each party's own case, signed as "case" rows after the lines
+
+    private func withCases() throws -> (review: SharedReview, cases: [[String: String]]) {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "statement-vectors", withExtension: "json"))
+        let v = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let w = try XCTUnwrap(v["withCases"] as? [String: Any])
+        let review = try XCTUnwrap(SharedReview(data: try XCTUnwrap(w["review"] as? [String: Any])))
+        let cases = try XCTUnwrap(w["cases"] as? [[String: String]])
+        XCTAssertEqual(cases.count, 2)
+        return (review, cases)
+    }
+
+    func testCasesAreReadFromTheReview() throws {
+        let (r, _) = try withCases()
+        let tenant = try XCTUnwrap(r.partyCase(.tenant, "7_1-0"))
+        XCTAssertEqual(tenant.src, "on_device")
+        XCTAssertEqual(tenant.device, "chrome")
+        XCTAssertFalse(tenant.edited)
+        XCTAssertNil(tenant.modelSentences)
+        XCTAssertEqual(r.partyCase(.landlord, "2_1-0")?.edited, true)
+        XCTAssertNil(r.partyCase(.tenant, "2_1-0"))
+        XCTAssertTrue(review.cases.isEmpty, "a review without cases reads as none")
+    }
+
+    func testCaseRowsMatchTheWebAppByteForByte() throws {
+        let (r, cases) = try withCases()
+        for c in cases {
+            let party = Party(rawValue: c["party"]!)!
+            let text = Statement.text(r, code: code, party: party, signedAt: c["signedAt"]!)
+            XCTAssertEqual(Array(text.utf8), Array(c["text"]!.utf8), "\(party)")
+            XCTAssertEqual(Statement.digest(text), c["digest"]!, "\(party)")
+            XCTAssertEqual(text.components(separatedBy: "\n").filter { $0.hasPrefix("case\t") }.count, 1, "only this party's own case is signed")
+        }
+    }
+
+    func testWebSignaturesOverCasesVerifyAndAnyChangeToACaseBreaksThem() throws {
+        let (r, cases) = try withCases()
+        for c in cases {
+            let party = Party(rawValue: c["party"]!)!
+            XCTAssertTrue(Statement.verify(r, code: code, party: party, signature: signature(c)).ok, "\(party)")
+        }
+        let tenant = signature(cases.first { $0["party"] == "tenant" }!)
+        var edited = r
+        edited.cases["tenant"]?["7_1-0"]?.text += " Edited."
+        XCTAssertFalse(Statement.verify(edited, code: code, party: .tenant, signature: tenant).ok)
+        var removed = r
+        removed.cases["tenant"] = nil
+        XCTAssertFalse(Statement.verify(removed, code: code, party: .tenant, signature: tenant).ok)
+        var theirs = r
+        theirs.cases["landlord"]?["2_1-0"]?.text = "Changed by the landlord."
+        XCTAssertTrue(Statement.verify(theirs, code: code, party: .tenant, signature: tenant).ok, "the other party's case is not in this party's statement")
+        var sentences = r
+        sentences.cases["tenant"]?["7_1-0"]?.modelSentences = ["I dispute the \u{00A3}90 deduction."]
+        XCTAssertTrue(Statement.verify(sentences, code: code, party: .tenant, signature: tenant).ok, "modelSentences are not signed")
+    }
+
+    func testAnIPhoneSignatureOverACaseVerifies() throws {
+        var (r, _) = try withCases()
+        r.cases["tenant"]?["2_1-0"] = PartyCase(text: "Line one\twith a tab\nand a break.", src: "on_device", device: "iphone", edited: false, at: "t",
+                                                modelSentences: [])
+        let text = Statement.text(r, code: code, party: .tenant, signedAt: "t")
+        let rows = text.components(separatedBy: "\n").filter { $0.hasPrefix("case\t") }
+        XCTAssertEqual(rows, ["case\t2_1-0\tLine one with a tab and a break.", "case\t7_1-0\tThe clerk\u{2019}s report from an earlier tenancy recorded \"Hairline crack to ceiling at corner above window\". I dispute the \u{00A3}90 deduction."],
+                       "in review line order, fields cleaned like the others")
+        let key = DeviceKey.software(P256.Signing.PrivateKey())
+        let s = try Statement.sign(text, with: key)
+        let sig = Signature(at: "t", device: "iphone", publicKey: s.publicKey, sig: s.sig, digest: s.digest, keyStore: key.keyStore)
+        XCTAssertTrue(Statement.verify(r, code: code, party: .tenant, signature: sig).ok)
+    }
+
     /// One statement signed here, printed for the web app's tests to check an iPhone-made signature.
     func testPrintsAnIPhoneMadeVector() throws {
         let key = DeviceKey.software(P256.Signing.PrivateKey())

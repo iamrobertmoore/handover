@@ -44,6 +44,14 @@ disputes each line, and signs. When both parties have signed, the review is clos
   choice reads "Agree: drop" or "Dispute: charge"; on any other line "Agree: charge" or "Dispute". The other party's
   view is said in the same words ("landlord says drop", "tenant disputes"). The stored values stay `agree` and
   `dispute`. A signature cannot be taken back.
+- **Write my case.** On a disputed line with money on it, each party can have a short statement for the deposit
+  scheme written. Code writes it from the reports and states the party's position; Apple's on-device model writes at
+  most two sentences (why the two clerks' words describe the same mark, and the party's own reason), reusing the line's
+  "Why it's the same mark" when it has one. Code checks each sentence as the web app does (`Core/CaseWriter.swift`):
+  quotes in the reports, no new numbers, words from both descriptions, no side, money or invented papers; two tries,
+  then it is left out. Without Apple's model, Gemini in the cloud is asked only after the consent sheet. The party can
+  edit, save or discard the draft; a saved case is signed as a `case` row of their statement, and the ledger records
+  "write case".
 - **The signing key stays on this iPhone.** On a real iPhone with a Secure Enclave the key is made inside it and
   never leaves it. Where there is none, and always in the simulator, it is a P-256 key kept in the Keychain for this
   device only (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, never synchronised), so it cannot travel to
@@ -80,7 +88,8 @@ checks every quote against the earlier record before it counts.
 5. In Chrome, share a review from the web app and enter its code on the phone.
 
 The Firestore rules the app relies on are in `../firestore.rules`: a review can be read by anyone holding its code,
-the lines never change, and only stances, signatures, second readings and ledger entries can be added.
+the lines never change, and only stances, signatures, second readings, ledger entries and each party's cases (frozen
+once that party signs) can be added.
 
 ## Tests
 
@@ -93,6 +102,10 @@ xcodebuild -scheme Handover -destination 'platform=iOS Simulator,name=iPhone 17'
   once with exactly the words shown, and a cloud answer is recorded with `where`, `model`, `consentBy` and `sent`. A
   fake that reports Gemini's `modelVersion` is stored as the cloud; one that reports Apple's is stored as on the device
   with 0 characters sent. It also checks the badge and the Agree / Dispute words. No test reaches the real cloud.
+- `CaseWriterTests` runs every check, statement and prompt in `../fixtures/case-checks.json`, the file the web app's
+  tests use, and must match them word for word; it also drafts with fake models (two tries, reuse of the line's
+  sentence, no consent no cloud). `StatementTests` builds the `withCases` statements byte for byte and checks their
+  signatures.
 - `KeychainTests` checks the signing key's Keychain item is device-only and not synchronised, and that an item stored
   the old way (or synchronised) is moved to those settings with the same key.
 - `ParityTests` compares the Swift port with answers the web app's TypeScript gave on the same inputs: the prompt

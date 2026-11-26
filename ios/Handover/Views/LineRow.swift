@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One claimed-new mark, as a row on the wall led by its sticker: the clerk's words, the first check, this iPhone's
-/// double-check, and this party's view. Rows are separated by a 1pt rule, never boxed. The first time the review
+/// double-check, this party's view and, on a line going to the deposit scheme, each party's case. Rows are separated by a 1pt rule, never boxed. The first time the review
 /// loads, the rows rise in one after another and each sticker slaps on as its row arrives.
 struct LineRow: View {
     let store: ReviewStore
@@ -45,6 +45,7 @@ struct LineRow: View {
                         .font(.footnote).foregroundStyle(Theme.ink3)
                 }
                 .padding(.top, 4)
+                CaseBox(store: store, review: review, line: line)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -97,7 +98,28 @@ struct LineRow: View {
         .font(.footnote).foregroundStyle(Theme.ink2)
     }
 
-    @ViewBuilder private var evidence: some View {
+    /// The first check's evidence and, when the review has one, the model's sentence on why the two records describe
+    /// the same mark.
+    private var evidence: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            verdictEvidence
+            if let match = line.match { matchNote(match) }
+        }
+    }
+
+    /// "Why it's the same mark": the model's one sentence, highlighted as the model's words, and where it ran.
+    private func matchNote(_ m: SharedLine.Match) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Why it\u{2019}s the same mark").font(.footnote.weight(.bold)).foregroundStyle(Theme.ink)
+            Text(ModelWords.highlighted(m.sentence, model: [m.sentence])).font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Plain.matchBy(m, review: review)).font(.caption).foregroundStyle(m.isCloud ? Theme.blueInk : Theme.ink2)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("match-\(line.key)")
+    }
+
+    @ViewBuilder private var verdictEvidence: some View {
         switch line.state {
         case let .already(source, quote, by):
             VStack(alignment: .leading, spacing: 6) {
@@ -219,6 +241,239 @@ private struct Readings: View {
     }
 }
 
+/// "Write my case": on a line going to the deposit scheme, this party can have a short statement written from the
+/// facts of that line. Code writes the statement and the party's position; Apple's model, on this iPhone, writes the
+/// sentence on why two clerks' words describe the same mark (or the party's own reason in one sentence), and code
+/// checks it. Saved, the statement is part of what this party signs. The other party's saved case shows read-only.
+private struct CaseBox: View {
+    let store: ReviewStore
+    let review: SharedReview
+    let line: SharedLine
+    @State private var note = ""
+    @State private var text = ""
+    @State private var editing = false
+
+    var body: some View {
+        let party = store.party
+        let mine = review.partyCase(party, line.key)
+        let theirs = review.partyCase(party.other, line.key)
+        let signed = review.signature(party) != nil
+        let open = review.needsCase(line) && review.stance(line.key, party) != nil
+        if open || theirs != nil {
+            VStack(alignment: .leading, spacing: 16) {
+                if let theirs {
+                    saved(theirs, title: "The \(party.other.rawValue)\u{2019}s case",
+                          byline: Plain.drafter(theirs, line: line, review: review) + (theirs.edited ? ", then edited by them" : "") + ".")
+                        .accessibilityIdentifier("theirCase-\(line.key)")
+                }
+                if open {
+                    if let mine {
+                        VStack(alignment: .leading, spacing: 8) {
+                            saved(mine, title: "Your case for the deposit scheme",
+                                  byline: Plain.drafter(mine, line: line, review: review) + (mine.edited ? ", then edited by you" : "") + ". "
+                                      + (signed ? "Signed with your view." : "It is signed with your view when you sign."))
+                                .accessibilityIdentifier("myCase-\(line.key)")
+                            if !signed {
+                                Button("Remove it") { Task { await store.removeCase(line) } }
+                                    .font(.footnote.weight(.semibold)).underline().foregroundStyle(Theme.ink)
+                                    .frame(minHeight: Theme.hit)
+                                    .accessibilityIdentifier("removeCase-\(line.key)")
+                            }
+                        }
+                    } else if let draft = store.drafts[line.key] {
+                        drafted(draft, signed: signed)
+                    } else if !signed {
+                        ask
+                    }
+                }
+            }
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onAppear { if text.isEmpty, let d = store.drafts[line.key] { text = d.text } }
+            .onChange(of: store.drafts[line.key]) { _, d in
+                text = d?.text ?? ""
+                editing = false
+            }
+        }
+    }
+
+    private func label(_ s: String) -> some View {
+        Text(s).font(.footnote.weight(.bold)).foregroundStyle(Theme.ink)
+    }
+
+    private func saved(_ c: PartyCase, title: String, byline: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            label(title)
+            Text(ModelWords.highlighted(c.text, model: c.modelSentences ?? [])).font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            Text(byline).font(.caption).foregroundStyle(c.src == CaseSource.inCloud.rawValue ? Theme.blueInk : Theme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 12)
+        .overlay(alignment: .leading) { Capsule().fill(Theme.rule).frame(width: 3) }
+    }
+
+    /// The draft, with the model's sentences highlighted, what code checked, and Save, Edit and Discard.
+    private func drafted(_ d: DraftedCase, signed: Bool) -> some View {
+        let reusedOnly = d.tries.isEmpty && line.match.map { d.sentences[.sameMark] == $0.sentence } == true
+        return VStack(alignment: .leading, spacing: 10) {
+            label("Your case for the deposit scheme")
+            if editing {
+                TextEditor(text: $text)
+                    .font(.subheadline).foregroundStyle(Theme.ink)
+                    .scrollContentBackground(.hidden)
+                    .padding(8)
+                    .frame(minHeight: 140)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
+                    .accessibilityLabel("Your case")
+                    .accessibilityIdentifier("caseEditor-\(line.key)")
+            } else {
+                Text(ModelWords.highlighted(text, model: d.modelSentences)).font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("caseDraft-\(line.key)")
+            }
+            Group {
+                if !d.sentences.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(reusedOnly ? Plain.matchBy(line.match!, review: review)
+                             : "\(d.src == .inCloud ? "Gemini in the cloud" : "Apple\u{2019}s on-device model, on this iPhone"), \(Format.seconds(d.ms))")
+                            .font(.caption.weight(.semibold)).foregroundStyle(d.src == .inCloud ? Theme.blueInk : Theme.greenInk)
+                        Text(reusedOnly
+                             ? "The highlighted sentence is this line\u{2019}s \u{201C}Why it\u{2019}s the same mark\u{201D}, checked again by code: its quotes are in the reports, it uses words from both descriptions, and it adds no number, money or side. No new model call. Code wrote the rest, including your position."
+                             : "The highlighted words are the model\u{2019}s. Code checked them: their quotes are in the reports, they use the reports\u{2019} or your own words, and they add no number, money or side. Code wrote the rest, including your position.")
+                    }
+                } else if !d.tries.isEmpty {
+                    Text("The model\u{2019}s sentence didn\u{2019}t pass code\u{2019}s check (\(d.tries.flatMap(\.problems).prefix(2).joined(separator: "; "))), so code wrote the statement from the reports alone.")
+                } else {
+                    Text("Code wrote this from the reports. Add your own reason above to have it put in words.")
+                }
+            }
+            .font(.footnote).foregroundStyle(Theme.ink2)
+            .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { draftButtons(signed: signed) }
+                VStack(alignment: .leading, spacing: 8) { draftButtons(signed: signed) }
+            }
+        }
+    }
+
+    @ViewBuilder private func draftButtons(signed: Bool) -> some View {
+        let ok = !Statement.jsTrim(text).isEmpty && !signed
+        Button { Task { await store.saveCase(line, text: text) } } label: {
+            Text("Save to the review").font(.footnote.weight(.bold))
+                .padding(.horizontal, 16).frame(minHeight: Theme.hit - 8)
+                .primaryCapsule(ok)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .disabled(!ok)
+        .accessibilityIdentifier("saveCase-\(line.key)")
+        if !editing {
+            Button("Edit it") { editing = true }
+                .font(.footnote.weight(.semibold)).underline().foregroundStyle(Theme.ink)
+                .frame(minHeight: Theme.hit)
+                .accessibilityIdentifier("editCase-\(line.key)")
+        }
+        Button("Discard") { store.discardDraft(line) }
+            .font(.footnote.weight(.semibold)).underline().foregroundStyle(Theme.ink)
+            .frame(minHeight: Theme.hit)
+            .accessibilityIdentifier("discardCase-\(line.key)")
+    }
+
+    /// The party's optional reason and the button that drafts the case: on this iPhone, or with Gemini in the cloud
+    /// behind the consent sheet when Apple's model is not available and a sentence is needed.
+    private var ask: some View {
+        let party = store.party
+        let asks = store.caseFacts(line, note: note).map(CaseWriter.sentencesFor) ?? []
+        let needsModel = store.caseNeedsModel(line, note: note)
+        let ready = store.deviceStatus.isReady
+        let busy = store.drafting.contains(line.key)
+        let cloudBusy = busy && store.cloudSending == line.key
+        let isNew = if case .new = line.state { true } else { false }
+        return VStack(alignment: .leading, spacing: 10) {
+            label(isNew && party == .tenant ? "No earlier report has this mark. Why do you dispute it? A few words" : "Anything to add, in a few words (optional)")
+            TextField("", text: $note, prompt: Text(party == .tenant ? "e.g. it was there when I moved in" : "e.g. the wall was repainted before this tenancy").foregroundStyle(Theme.ink3))
+                .font(.subheadline).foregroundStyle(Theme.ink)
+                .padding(.horizontal, 12).frame(minHeight: Theme.hit)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
+                .onChange(of: note) { if note.count > 300 { note = String(note.prefix(300)) } }
+                .disabled(busy)
+                .accessibilityIdentifier("caseNote-\(line.key)")
+            if !needsModel || ready {
+                Button { Task { await store.writeCase(line, note: note) } } label: {
+                    HStack(spacing: 8) {
+                        if busy { ScanIndicator(size: 8) }
+                        Text(busy ? "Writing on this iPhone" : needsModel ? "Write my case on my iPhone" : "Write my case")
+                    }
+                    .font(.footnote.weight(.bold))
+                    .padding(.horizontal, 16).frame(minHeight: Theme.hit - 8)
+                    .primaryCapsule(!busy)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .disabled(busy)
+                .accessibilityIdentifier("writeCase-\(line.key)")
+            } else {
+                // Never sends by itself: it opens the consent sheet, which shows the exact words first.
+                Button { store.askCloudCase(line, note: note) } label: {
+                    HStack(spacing: 8) {
+                        if cloudBusy { ScanIndicator(size: 8) }
+                        Text(cloudBusy ? "Asking Gemini in the cloud" : "Write my case with Gemini in the cloud")
+                    }
+                    .font(.footnote.weight(.bold))
+                    .padding(.horizontal, 16).frame(minHeight: Theme.hit - 8)
+                    .cloudCapsule(!busy)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .disabled(busy)
+                .accessibilityIdentifier("writeCaseCloud-\(line.key)")
+            }
+            Text(asks.isEmpty
+                 ? "Code writes it from the reports; no model is needed for this line."
+                 : !needsModel
+                 ? "Code writes it from the reports and the explanation already on this line. No new model call."
+                 : ready
+                 ? "Apple\u{2019}s on-device model, on this iPhone, \(asks == [.ownReason] ? "puts your reason in one sentence" : "explains why the two clerks\u{2019} words describe the same mark"). Code writes the rest. Nothing leaves this iPhone until you save it."
+                 : "Apple\u{2019}s model is not available on this iPhone. Gemini in the cloud can write the sentence after you see exactly what it is sent.")
+                .font(.footnote).foregroundStyle(Theme.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// A statement with the model's own sentences marked on a soft green, so anyone can see which words the model wrote,
+/// as CaseText in CaseBox.tsx.
+enum ModelWords {
+    static let highlight = Theme.green.opacity(0.22)
+
+    static func highlighted(_ text: String, model: [String]) -> AttributedString {
+        var out = AttributedString()
+        var rest = Substring(text)
+        for m in model where !m.isEmpty && text.contains(m) {
+            guard let r = rest.range(of: m) else { continue }
+            var plain = AttributedString(String(rest[..<r.lowerBound]))
+            plain.foregroundColor = Theme.ink
+            var marked = AttributedString(m)
+            marked.foregroundColor = Theme.ink
+            marked.backgroundColor = highlight
+            out += plain
+            out += marked
+            rest = rest[r.upperBound...]
+        }
+        var tail = AttributedString(String(rest))
+        tail.foregroundColor = Theme.ink
+        out += tail
+        return out
+    }
+}
+
 /// Where a double-check ran, as the SDK reported it: green for this iPhone, blue for the cloud.
 private struct SourceBadge: View {
     let text: String
@@ -308,6 +563,32 @@ enum Plain {
         }
         if !OnDeviceModel.needsModel(line) { return "Settled by code on this iPhone, no model asked" }
         return "Apple on-device model"
+    }
+
+    /// Where a line's "Why it's the same mark" sentence was written, as Shared.tsx says it.
+    static func matchBy(_ m: SharedLine.Match, review: SharedReview) -> String {
+        if m.isCloud { return "Gemini in the cloud, with consent" }
+        if review.isRecorded { return "Gemini Nano, recorded answer replayed" }
+        return "Gemini Nano, on the \(review.sharedBy)\u{2019}s device"
+    }
+
+    /// Who wrote a saved case, as drafter() in CaseBox.tsx. A sentence reused from the line's "Why it's the same mark"
+    /// was written where that sentence was, not on the device that saved the case, so the byline names both.
+    static func drafter(_ c: PartyCase, line: SharedLine, review: SharedReview) -> String {
+        let sentences = c.modelSentences ?? []
+        let reused = line.match.map { sentences.contains($0.sentence) } ?? false
+        let own = sentences.contains { $0 != line.match?.sentence }
+        let device = c.device == "iphone" ? "Apple\u{2019}s on-device model, on the iPhone" : "Gemini Nano, on the device"
+        switch c.src {
+        case CaseSource.onDevice.rawValue:
+            let who = reused ? (own ? "\(matchBy(line.match!, review: review)) and \(device)" : matchBy(line.match!, review: review)) : device
+            return "Highlighted words by \(who), checked by code; the rest written by code from the reports"
+        case CaseSource.inCloud.rawValue:
+            let who = reused && !line.match!.isCloud ? "\(matchBy(line.match!, review: review)) and Gemini in the cloud, with consent" : "Gemini in the cloud, with consent"
+            return "Highlighted words by \(who); the rest by code from the reports"
+        default:
+            return "Written by code from the reports"
+        }
     }
 
     static func secondWho(_ o: SecondOpinion) -> String { o.isCloud ? "Gemini in the cloud, sent from this iPhone with your consent" : "Your iPhone" }
