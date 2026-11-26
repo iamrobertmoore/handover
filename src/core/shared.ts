@@ -22,6 +22,8 @@ export interface SharedLine {
   amount?: number;
   /** The photo check's verdict and where it ran (text only: the photos themselves are never shared). */
   photo?: { verdict: string; src: string };
+  /** Why the two records describe the same mark, in the model's one sentence, checked by code. */
+  match?: { sentence: string; src: string };
 }
 
 /** A second reading of a line by another device's own on-device model (the iPhone's). */
@@ -35,6 +37,19 @@ export interface SecondOpinion {
   at: string;
   /** Where the second reading ran: on the iPhone (absent on older reviews), or in the cloud with that party's consent. */
   where?: 'on_device' | 'cloud';
+}
+
+/** A party's statement for the deposit scheme about one line: drafted on their device, checked by code, then theirs. */
+export interface PartyCase {
+  text: string;
+  /** Who drafted the words that were saved: the model on the device, the model in the cloud with consent, or code. */
+  src: 'on_device' | 'in_cloud' | 'code';
+  device: Device;
+  /** True when the party changed the draft before saving it. */
+  edited: boolean;
+  at: string;
+  /** The sentences the model wrote, so a page can show which words are the model's. Not part of the signature. */
+  modelSentences?: string[];
 }
 
 export interface SharedCheck extends Check {
@@ -60,6 +75,8 @@ export interface SharedReview {
   run?: 'live' | 'recorded' | 'cloud';
   /** The deposit held, in pounds, when the party who shared gave it. */
   deposit?: number;
+  /** Each party's own statements for the deposit scheme, by line key. Signed with that party's statement. */
+  cases?: Partial<Record<Party, Record<string, PartyCase>>>;
 }
 
 export const lineKey = (id: string) => id.replace(/[.\s/]/g, '_');
@@ -72,7 +89,7 @@ export function toShared(
   const at = opts.at ?? new Date().toISOString();
   const shared = lines
     .filter((l): l is ClaimLine & { state: SharedLine['state'] } => l.state.kind !== 'checking')
-    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}), ...(l.photo ? { photo: { verdict: l.photo.verdict, src: l.photo.src } } : {}) }));
+    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}), ...(l.photo ? { photo: { verdict: l.photo.verdict, src: l.photo.src } } : {}), ...(l.match ? { match: { sentence: l.match.sentence, src: l.match.src } } : {}) }));
   const stances: SharedReview['stances'] = {};
   for (const [id, s] of Object.entries(opts.stances)) stances[lineKey(id)] = s;
   const doc: SharedReview = {
@@ -116,6 +133,10 @@ export const bothSigned = (doc: SharedReview) => Boolean(doc.signatures.tenant &
 
 /** The money, from the stances: a deduction stands where both agree with a line that still counts; it falls where
  *  both agree a mark was already recorded; anything either party disputes is left for the deposit scheme. */
+/** A line goes to the deposit scheme when money is proposed for it and either party disputes it. */
+export const needsCase = (doc: Pick<SharedReview, 'stances'>, line: Pick<SharedLine, 'key' | 'amount'>) =>
+  Boolean(line.amount) && Object.values(doc.stances[line.key] ?? {}).includes('dispute');
+
 export function money(doc: Pick<SharedReview, 'lines' | 'stances'>) {
   const m = { proposed: 0, alreadyRecorded: 0, agreed: 0, dropped: 0, disputed: 0, open: 0 };
   for (const l of doc.lines) {

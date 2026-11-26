@@ -56,6 +56,14 @@ describe('the shared test vector (the iPhone app checks the same file)', () => {
       expect(v).toMatchObject({ ok: true, digest: c.digest });
     });
   }
+  for (const c of vectors.withCases.cases) {
+    it(`builds the ${c.party} text with their case row and verifies it`, async () => {
+      const review = vectors.withCases.review as unknown as SharedReview;
+      expect(statementText(review, vectors.code, c.party as 'tenant', c.signedAt)).toBe(c.text);
+      expect(c.text).toMatch(/\ncase\t/);
+      expect(await verifySignature(review, vectors.code, c.party as 'tenant', { at: c.signedAt, device: 'chrome', publicKey: c.publicKey, sig: c.sig })).toMatchObject({ ok: true, digest: c.digest });
+    });
+  }
   it('turns a signature into DER and a key into PEM for openssl', async () => {
     const der = derSignature(vectors.cases[0].sig);
     expect(der[0]).toBe(0x30);
@@ -74,5 +82,32 @@ describe('a deposit', () => {
     const signed = { at: 't', device: 'chrome' as const, ...(await signStatement(keys, text)) };
     expect(await verifySignature(withDeposit, 'c0de', 'tenant', signed)).toMatchObject({ ok: true });
     expect(await verifySignature({ ...review, deposit: 1500 }, 'c0de', 'tenant', signed)).toMatchObject({ ok: false, why: 'changed' });
+  });
+});
+
+describe("a party's statement for the deposit scheme", () => {
+  const withCase = {
+    ...review,
+    cases: {
+      tenant: { '7_1-0': { text: 'The earlier report recorded "Hairline crack to ceiling at corner above window".\tI dispute the £90.', src: 'on_device' as const, device: 'chrome' as const, edited: false, at: 't' } },
+      landlord: { '7_1-0': { text: 'I keep the £90.', src: 'code' as const, device: 'chrome' as const, edited: false, at: 't' } },
+    },
+  };
+
+  it("is signed after the lines as a case row, only in that party's own statement", () => {
+    const text = statementText(withCase, 'c0de', 'tenant', 't');
+    expect(text.endsWith('case\t7_1-0\tThe earlier report recorded "Hairline crack to ceiling at corner above window". I dispute the £90.\n')).toBe(true);
+    expect(text).not.toContain('I keep the £90');
+    expect(statementText(review, 'c0de', 'tenant', 't')).toBe(statementText({ ...review, cases: {} }, 'c0de', 'tenant', 't'));
+  });
+
+  it('breaks the signature when the statement is changed after signing', async () => {
+    const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])) as CryptoKeyPair;
+    const signed = { at: 't', device: 'chrome' as const, ...(await signStatement(keys, statementText(withCase, 'c0de', 'tenant', 't'))) };
+    expect(await verifySignature(withCase, 'c0de', 'tenant', signed)).toMatchObject({ ok: true });
+    const changed = { ...withCase, cases: { ...withCase.cases, tenant: { '7_1-0': { ...withCase.cases.tenant['7_1-0'], text: 'I dispute the £90.' } } } };
+    expect(await verifySignature(changed, 'c0de', 'tenant', signed)).toMatchObject({ ok: false, why: 'changed' });
+    // The other party's statement is not in this party's signature.
+    expect(await verifySignature({ ...withCase, cases: { tenant: withCase.cases.tenant } }, 'c0de', 'tenant', signed)).toMatchObject({ ok: true });
   });
 });

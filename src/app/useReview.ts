@@ -5,6 +5,7 @@ import type { ImportedReport } from '../import/types';
 import type { TextModel } from '../ai/text';
 import { checkLine, linesForNote, notesToRead, photoPair, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
 import { checkPhotos, photoPrompt, toBase64, type ImageModel } from '../ai/photo-check';
+import { explainMatch, sameMarkPrompt } from '../ai/case';
 
 export type Party = 'tenant' | 'landlord';
 export type Stance = 'agree' | 'dispute';
@@ -83,7 +84,22 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
     [cloud, log, setState],
   );
 
+  /** "Why is this the same mark?": asks the first-pass model (on the device, or the sample's cloud run after its consent). */
+  const explain = useCallback(
+    async (line: ClaimLine) => {
+      const s = line.state;
+      if (s.kind !== 'already' && s.kind !== 'worse') return;
+      const m = { room: line.room, item: line.item, words: line.words, source: s.source, quote: s.quote };
+      const r = await explainMatch(device, m);
+      if (r.match) setLines((ls) => ls.map((l) => (l.id === line.id ? { ...l, match: r.match! } : l)));
+      const ran: Where = r.match?.src.includes('in_cloud') || where === 'cloud' ? 'cloud' : 'on_device';
+      log({ where: ran, step: 'explain match', ms: r.ms, sent: ran === 'cloud' ? sameMarkPrompt(m).length * r.tries.length : 0, outcome: r.match ? 'sentence passed the check' : `no sentence passed (${r.tries.flat()[0] ?? 'no answer'})`, consentBy: ran === 'cloud' ? consentBy : undefined, at: new Date().toISOString() });
+      return r.match;
+    },
+    [device, log, where, consentBy],
+  );
+
   const take = useCallback((id: string, party: Party, stance: Stance) => setStances((s) => ({ ...s, [id]: { ...s[id], [party]: stance } })), []);
 
-  return { lines, checks, progress, stances, askCloud, askPhotos, take };
+  return { lines, checks, progress, stances, askCloud, askPhotos, explain, take };
 }

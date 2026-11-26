@@ -116,5 +116,134 @@
       "sig": "uXVGafI8xYzlkjIfMBAV0NKatg0wManXKlTUKHsIhXjDUJHCRZIlhfyxFaIYHFgijAFmrMU-b9SpxCzrNhMHCQ",
       "digest": "31e4fe98fcaed5106854615dc7d94f60fa1bbf6a1e97a8e56daafedf4ad4c29f"
     }
-  ]
+  ],
+  "withCases": {
+    "note": "The same review with each party’s statement for the deposit scheme: signed as \"case\" rows after the lines.",
+    "review": {
+      "v": 1,
+      "createdAt": "2026-11-26T09:00:00.000Z",
+      "sharedBy": "landlord",
+      "checkOutDate": "2026-11-20",
+      "checkedAgainst": [
+        "the 2024 report"
+      ],
+      "lines": [
+        {
+          "key": "2_1-0",
+          "room": "Front Door and Entrance Hall",
+          "item": "Walls",
+          "mark": "scuff",
+          "words": "scuffing to wall by socket",
+          "earlier": [],
+          "state": {
+            "kind": "already",
+            "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+            "quote": "Rub marks to paintwork beside power point.",
+            "by": "on_device"
+          },
+          "amount": 45
+        },
+        {
+          "key": "7_1-0",
+          "room": "Bedroom One (Front)",
+          "item": "Ceiling",
+          "mark": "crack",
+          "words": "Crack to ceiling\tat corner above window",
+          "earlier": [],
+          "state": {
+            "kind": "worse",
+            "source": "s",
+            "quote": "Hairline crack to ceiling at corner above window",
+            "by": "on_device",
+            "why": "w"
+          },
+          "amount": 90.5
+        },
+        {
+          "key": "3_1-0",
+          "room": "Stairs and Landing",
+          "item": "Walls",
+          "mark": "chip",
+          "words": "Chip to plaster",
+          "earlier": [],
+          "state": {
+            "kind": "new",
+            "reason": "r",
+            "by": "code"
+          }
+        },
+        {
+          "key": "4_1-0",
+          "room": "Kitchen",
+          "item": "Hob",
+          "mark": "stain",
+          "words": "  Stain   to hob\n",
+          "earlier": [],
+          "state": {
+            "kind": "look",
+            "reason": "an earlier record may cover it"
+          }
+        }
+      ],
+      "stances": {
+        "2_1-0": {
+          "tenant": "agree",
+          "landlord": "agree"
+        },
+        "7_1-0": {
+          "tenant": "dispute",
+          "landlord": "agree"
+        },
+        "3_1-0": {
+          "landlord": "agree"
+        }
+      },
+      "secondOpinions": {},
+      "signatures": {},
+      "ledger": [],
+      "shared": {
+        "chars": 1200,
+        "by": "landlord",
+        "at": "2026-11-26T09:00:00.000Z"
+      },
+      "cases": {
+        "tenant": {
+          "7_1-0": {
+            "text": "The clerk’s report from an earlier tenancy recorded \"Hairline crack to ceiling at corner above window\". I dispute the £90 deduction.",
+            "src": "on_device",
+            "device": "chrome",
+            "edited": false,
+            "at": "2026-11-26T10:00:00.000Z"
+          }
+        },
+        "landlord": {
+          "2_1-0": {
+            "text": "The mark was already recorded, so I have dropped the £45 deduction.",
+            "src": "code",
+            "device": "chrome",
+            "edited": true,
+            "at": "2026-11-26T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "party": "tenant",
+        "signedAt": "2026-11-26T11:00:00.000Z",
+        "text": "handover-statement-v1\nreview y3majqk4t6hv\nparty tenant\nsigned 2026-11-26T11:00:00.000Z\n2_1-0\tFront Door and Entrance Hall\tWalls\tscuffing to wall by socket\talready\tRub marks to paintwork beside power point.\t45\tagree\n7_1-0\tBedroom One (Front)\tCeiling\tCrack to ceiling at corner above window\tworse\tHairline crack to ceiling at corner above window\t90.5\tdispute\n3_1-0\tStairs and Landing\tWalls\tChip to plaster\tnew\t\t\t\n4_1-0\tKitchen\tHob\tStain   to hob\tlook\t\t\t\ncase\t7_1-0\tThe clerk’s report from an earlier tenancy recorded \"Hairline crack to ceiling at corner above window\". I dispute the £90 deduction.\n",
+        "publicKey": "BNUEz9JQbjcvFrPCDDD_Ra3YbSx9STu9CyjJpfZLL7J4p-D88YefN53ajIpuB4LiuLEJqI99bZppHUKy6FiIdTI",
+        "sig": "SW_NIu3AG5lRnOqp61q20NfNzGF6NinB8gadSSz5aG02nn6TUPDOFNKrCzRq9OLcK37UgaO-J_xeGcqKjYXtAA",
+        "digest": "39ead85e56b7f192dee0a3529d84fa722968f893061db22dbcca8123f4281edd"
+      },
+      {
+        "party": "landlord",
+        "signedAt": "2026-11-26T11:00:00.000Z",
+        "text": "handover-statement-v1\nreview y3majqk4t6hv\nparty landlord\nsigned 2026-11-26T11:00:00.000Z\n2_1-0\tFront Door and Entrance Hall\tWalls\tscuffing to wall by socket\talready\tRub marks to paintwork beside power point.\t45\tagree\n7_1-0\tBedroom One (Front)\tCeiling\tCrack to ceiling at corner above window\tworse\tHairline crack to ceiling at corner above window\t90.5\tagree\n3_1-0\tStairs and Landing\tWalls\tChip to plaster\tnew\t\t\tagree\n4_1-0\tKitchen\tHob\tStain   to hob\tlook\t\t\t\ncase\t2_1-0\tThe mark was already recorded, so I have dropped the £45 deduction.\n",
+        "publicKey": "BNUEz9JQbjcvFrPCDDD_Ra3YbSx9STu9CyjJpfZLL7J4p-D88YefN53ajIpuB4LiuLEJqI99bZppHUKy6FiIdTI",
+        "sig": "jKjlZZZ_ZhBTPpMTNcDNDzWLYjvQ25wyIqA890M3louC8UGCIokQG4wSxSpBXWNvhOZNsMgvARDLiMPYUCf2AQ",
+        "digest": "be9ded831905aec4323d1dbab90485a6cb4299b8268b1f29daa0d3cf8d23de0a"
+      }
+    ]
+  }
 }

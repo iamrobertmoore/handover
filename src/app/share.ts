@@ -1,8 +1,8 @@
 // Firestore for shared reviews. Loaded only when a party shares or opens a review, so a review that stays on one
 // device never loads it.
-import { arrayUnion, doc, getFirestore, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
+import { arrayUnion, deleteField, doc, getFirestore, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { app } from './firebase-app';
-import { newCode, type Party, type SharedCheck, type SharedReview, type Stance } from '../core/shared';
+import { newCode, type Party, type PartyCase, type SharedCheck, type SharedReview, type Stance } from '../core/shared';
 import { signStatement, statementText } from '../core/statement';
 import { deviceKeys } from './keystore';
 
@@ -37,6 +37,10 @@ export async function myPublicKey(): Promise<string> {
   const { b64url } = await import('../core/statement');
   return b64url(await crypto.subtle.exportKey('raw', (await deviceKeys()).publicKey));
 }
+
+/** Saves or removes this party's statement for one line. Refused by the rules once that party has signed. */
+export const setCase = (code: string, party: Party, key: string, c: PartyCase | null) =>
+  updateDoc(ref(code), { [`cases.${party}.${key}`]: c ? JSON.parse(JSON.stringify(c)) : deleteField() });
 
 export const addChecks = (code: string, checks: SharedCheck[]) => updateDoc(ref(code), { ledger: arrayUnion(...JSON.parse(JSON.stringify(checks))) });
 

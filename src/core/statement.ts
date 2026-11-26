@@ -12,7 +12,7 @@ const field = (s: string | number | undefined | null) => String(s ?? '').replace
  * The statement text. One header block, then one line per review line in the review's own order:
  * key, room, item, the clerk's words, the verdict, the earlier quote, the proposed deduction, this party's view.
  */
-export function statementText(review: Pick<SharedReview, 'lines' | 'stances' | 'deposit'>, code: string, party: Party, signedAt: string): string {
+export function statementText(review: Pick<SharedReview, 'lines' | 'stances' | 'deposit' | 'cases'>, code: string, party: Party, signedAt: string): string {
   const head = [STATEMENT_VERSION, `review ${field(code)}`, `party ${party}`, `signed ${field(signedAt)}`];
   // The deposit is signed too when one was given; a review without one keeps the original four header lines.
   if (review.deposit) head.push(`deposit ${field(review.deposit)}`);
@@ -20,7 +20,10 @@ export function statementText(review: Pick<SharedReview, 'lines' | 'stances' | '
     const quote = l.state.kind === 'already' || l.state.kind === 'worse' ? l.state.quote : '';
     return [l.key, l.room, l.item, l.words, l.state.kind, quote, l.amount ?? '', review.stances[l.key]?.[party] ?? ''].map(field).join('\t');
   });
-  return [...head, ...rows].join('\n') + '\n';
+  // Then this party's own statements for the deposit scheme, if any, in line order: "case", the line key, the words.
+  const mine = review.cases?.[party] ?? {};
+  const cases = review.lines.filter((l) => mine[l.key]?.text).map((l) => ['case', l.key, mine[l.key].text].map(field).join('\t'));
+  return [...head, ...rows, ...cases].join('\n') + '\n';
 }
 
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -55,7 +58,7 @@ export interface SignedStatement {
 export type Verdict = { ok: true; digest: string; fingerprint: string } | { ok: false; reason: string; why: 'unsigned' | 'no key' | 'changed' | 'unreadable' };
 
 /** Checks one party's signature against the review as it stands now. */
-export async function verifySignature(review: Pick<SharedReview, 'lines' | 'stances' | 'deposit'>, code: string, party: Party, s: SignedStatement | undefined): Promise<Verdict> {
+export async function verifySignature(review: Pick<SharedReview, 'lines' | 'stances' | 'deposit' | 'cases'>, code: string, party: Party, s: SignedStatement | undefined): Promise<Verdict> {
   if (!s) return { ok: false, reason: 'not signed yet', why: 'unsigned' };
   if (!s.publicKey || !s.sig) return { ok: false, reason: 'signed before signatures were added, so there is nothing to check', why: 'no key' };
   const text = statementText(review, code, party, s.at);

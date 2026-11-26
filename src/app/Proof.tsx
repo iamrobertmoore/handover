@@ -8,6 +8,7 @@ import { formatDate } from './load';
 import { DepositLine } from './Shared';
 import { depositSplit } from '../core/shared';
 import { Sticker } from './Sticker';
+import { CaseText, drafter } from './CaseBox';
 
 const PARTIES: Party[] = ['tenant', 'landlord'];
 const title = (p: Party) => (p === 'tenant' ? 'Tenant' : 'Landlord');
@@ -260,6 +261,33 @@ export function Pack({ code }: { code: string }) {
             </tbody>
           </table>
         </section>
+
+        {review.lines.some((l) => review.cases?.tenant?.[l.key] || review.cases?.landlord?.[l.key]) ? (
+          <section>
+            <h2>Each party’s case, on the lines in dispute</h2>
+            {review.lines
+              .filter((l) => review.cases?.tenant?.[l.key] || review.cases?.landlord?.[l.key])
+              .map((l) => (
+                <div key={l.key} className="pack-case">
+                  <h3>
+                    {l.room}, {l.item.toLowerCase()}: “{l.words}”{l.amount ? `, £${l.amount}` : ''}
+                  </h3>
+                  {(['tenant', 'landlord'] as const).map((p) => {
+                    const c = review.cases?.[p]?.[l.key];
+                    return c ? (
+                      <p key={p}>
+                        <b>{p === 'tenant' ? 'Tenant' : 'Landlord'}:</b> <CaseText text={c.text} model={c.modelSentences} />
+                        <br />
+                        <small>
+                          {drafter(c)}{c.edited ? ', then edited by the party' : ''}. Part of the {p}’s signed statement{review.signatures[p] ? '' : ' once they sign'}.
+                        </small>
+                      </p>
+                    ) : null;
+                  })}
+                </div>
+              ))}
+          </section>
+        ) : null}
 
         <section>
           <h2>Signatures</h2>

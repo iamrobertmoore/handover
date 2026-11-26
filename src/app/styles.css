@@ -545,3 +545,30 @@ label.money.deposit { margin-top: var(--s4); }
 .consent-photos { display: flex; gap: var(--s3); flex-wrap: wrap; margin: var(--s3) 0; }
 .photo-check .by { display: block; margin-top: 2px; }
 .review-head h1 .num.ok { color: var(--green-ink); }
+
+/* Write my case: a party's statement for the deposit scheme, under a disputed line. */
+.case { grid-column: 2 / -1; display: grid; gap: var(--s3); min-width: 0; }
+.case:empty { display: none; }
+.case .label { font-weight: 700; color: var(--ink); }
+.case-text, .case-draft, .case-ask { border-left: 3px solid var(--ink); padding: var(--s2) 0 var(--s2) var(--s4); display: grid; gap: var(--s2); max-width: 72ch; }
+.case-text.theirs { border-left-color: var(--rule); }
+.case-text p { margin: 0; }
+.case-text > p:not(.label) { font-size: 15px; }
+.case-draft textarea, .case-ask input { font: 15px/1.5 var(--sans); color: var(--ink); background: var(--wall); border: 1px solid var(--rule); border-radius: 8px; padding: var(--s2) var(--s3); width: 100%; box-sizing: border-box; }
+.case-draft textarea:focus, .case-ask input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.case-ask label { display: grid; gap: var(--s1); }
+.case-check { margin: 0; font-size: 13px; color: var(--ink-2); }
+.case-check .by { margin-right: var(--s2); }
+.case .row { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; }
+.case small { color: var(--ink-3); font-size: 13px; }
+.pack-case { break-inside: avoid; margin: 0 0 var(--s5); }
+.pack-case h3 { font-size: 15px; margin: 0 0 var(--s2); }
+.pack-case p { margin: 0 0 var(--s2); }
+.pack-case small { color: var(--paper-ink-2); }
+.model-words { background: color-mix(in srgb, var(--green, #0b7a46) 16%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.case-preview { margin: 0; font-size: 15px; }
+.pack-case .model-words { background: #e3f1e8; }
+.match { margin: var(--s2) 0 0; font-size: 14px; color: var(--ink-2); }
+.match b { color: var(--ink); margin-right: var(--s1); }
+.match mark { color: var(--ink); }
+.match .by { display: block; margin-top: 2px; }

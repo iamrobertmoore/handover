@@ -1,7 +1,7 @@
 rules_version = '2';
 // A shared review is readable by anyone holding its 12-character code, and nothing can be listed.
 // After it is created, the lines never change: parties can only add their stances, signatures, the iPhone's second
-// opinions and ledger entries. A signature, once given, cannot be removed or changed, every new signature carries its
+// opinions, ledger entries and their own statements for the deposit scheme. A signature, once given, cannot be removed or changed, every new signature carries its
 // public key and signature so anyone can check it (src/core/statement.ts), and a review both parties signed is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,6 +15,11 @@ service cloud.firestore {
                 && request.resource.data.signatures[p].publicKey is string
                 && request.resource.data.signatures[p].sig is string);
       }
+      // A party's statements for the deposit scheme are signed with their statement, so they freeze once they sign.
+      function casesKept(p) {
+        return !(p in resource.data.signatures)
+          || request.resource.data.get(['cases', p], null) == resource.data.get(['cases', p], null);
+      }
       allow get: if code.size() == 12;
       allow list, delete: if false;
       allow create: if code.size() == 12
@@ -27,10 +32,11 @@ service cloud.firestore {
         && (!('run' in request.resource.data) || request.resource.data.run in ['live', 'recorded', 'cloud'])
         && (!('deposit' in request.resource.data) || (request.resource.data.deposit is number && request.resource.data.deposit >= 0));
       allow update: if !(('tenant' in resource.data.signatures) && ('landlord' in resource.data.signatures))
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stances', 'signatures', 'secondOpinions', 'ledger'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stances', 'signatures', 'secondOpinions', 'ledger', 'cases'])
         && request.resource.data.signatures.keys().hasAll(resource.data.signatures.keys())
         && request.resource.data.signatures.keys().hasOnly(['tenant', 'landlord'])
         && signatureKept('tenant') && signatureKept('landlord')
+        && casesKept('tenant') && casesKept('landlord')
         && request.resource.data.ledger.size() >= resource.data.ledger.size()
         && request.resource.data.ledger.size() <= 2000;
     }

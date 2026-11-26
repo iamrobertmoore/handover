@@ -60,7 +60,7 @@ const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
-  const { lines, checks, progress, stances, askCloud, askPhotos, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages);
+  const { lines, checks, progress, stances, askCloud, askPhotos, explain, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages);
   const [edits, setEdits] = useState<Record<string, number>>({});
   const [deposit, setDeposit] = useState(givenDeposit ?? 0);
   const amount = (l: ClaimLine) => edits[l.id] ?? deductions[`${l.itemRef}:${l.mark}`] ?? deductions[`${l.itemRef}:*`] ?? 0;
@@ -184,7 +184,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           </h2>
           <ul>
             {ls.map((l) => (
-              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} onAskPhotos={progress.phase === 'done' && !photoBusy ? () => setAskingPhotos(l) : undefined} photoBusy={photoBusy === l.id} />
+              <Line key={l.id} line={l} party={party} stances={stances} recorded={recorded} amount={amount(l)} onAmount={(n) => setEdits((e) => ({ ...e, [l.id]: n }))} onTake={take} onAsk={() => setAsking(l)} onAskPhotos={progress.phase === 'done' && !photoBusy ? () => setAskingPhotos(l) : undefined} photoBusy={photoBusy === l.id} onExplain={() => explain(l)} cloudRun={mode === 'cloud'} />
             ))}
           </ul>
         </section>
@@ -301,7 +301,7 @@ function Bar({ progress }: { progress: ReturnType<typeof useReview>['progress'] 
   return <span className="bar" style={{ '--p': p } as React.CSSProperties} aria-hidden="true" />;
 }
 
-function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk, onAskPhotos, photoBusy }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void; onAskPhotos?: () => void; photoBusy: boolean }) {
+function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk, onAskPhotos, photoBusy, onExplain, cloudRun }: { line: ClaimLine; party: Party; stances: Stances; recorded: boolean; amount: number; onAmount: (n: number) => void; onTake: (id: string, p: Party, s: Stance) => void; onAsk: () => void; onAskPhotos?: () => void; photoBusy: boolean; onExplain: () => Promise<unknown>; cloudRun?: boolean }) {
   const s = line.state;
   const mine = stances[line.id]?.[party];
   const other: Party = party === 'tenant' ? 'landlord' : 'tenant';
@@ -334,6 +334,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk,
               {s.source}
               <By where={s.by} recorded={recorded} src={s.src} />
             </p>
+            <Match line={line} recorded={recorded} onExplain={onExplain} cloudRun={cloudRun} />
             <Photos photos={earlierPhotos} label="earlier" />
           </>
         ) : null}
@@ -346,6 +347,7 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk,
               <By where={s.by} recorded={recorded} src={s.src} />
             </p>
             <p className="why">Code kept this line open: {s.why}, so the mark may have got worse.</p>
+            <Match line={line} recorded={recorded} onExplain={onExplain} cloudRun={cloudRun} />
             <Photos photos={earlierPhotos} label="earlier" />
           </>
         ) : null}
@@ -437,6 +439,37 @@ function PhotoLine({ line }: { line: ClaimLine; recorded?: boolean }) {
 }
 
 /** Where an answer came from. `src` is what Firebase AI Logic reported for that answer (inferenceSource). */
+/** "Why is this the same mark?": the model's one sentence, highlighted as the model's, after code has checked it. */
+function Match({ line, recorded, onExplain, cloudRun }: { line: ClaimLine; recorded: boolean; onExplain: () => Promise<unknown>; cloudRun?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (line.match)
+    return (
+      <p className="match">
+        <b>Why it’s the same mark</b> <mark className="model-words">{line.match.sentence}</mark>
+        <By where={line.match.src.includes('in_cloud') ? 'cloud' : 'on_device'} recorded={recorded} src={line.match.src} />
+      </p>
+    );
+  return (
+    <p className="match">
+      <button
+        className="ask-cloud quiet"
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          setFailed(false);
+          onExplain()
+            .then((m) => setFailed(!m))
+            .finally(() => setBusy(false));
+        }}
+      >
+        {busy ? (recorded ? 'Replaying Gemini Nano’s answer…' : cloudRun ? 'Gemini in the cloud is explaining…' : 'Gemini Nano is explaining…') : 'Why is this the same mark?'}
+      </button>
+      {failed ? <small> The model’s sentence didn’t pass code’s check, so none is shown. The quote above is the evidence.</small> : null}
+    </p>
+  );
+}
+
 function By({ where, recorded, src }: { where: 'on_device' | 'cloud'; recorded: boolean; src?: string }) {
   const label = where === 'cloud' ? `Gemini in the cloud (${CLOUD_MODEL}), with consent` : recorded ? 'recorded Gemini Nano answer' : 'Gemini Nano on this device';
   return (

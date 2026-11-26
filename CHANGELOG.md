@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Why is this the same mark?** On a struck or kept-open line, Gemini Nano writes one sentence on the device saying
+  which words in each report name the same mark and the same place. Code checks it first (its quotes are in the
+  reports, it uses words from both, no numbers, money or side) and it is shown highlighted as the model's. The
+  recorded run of the sample includes Nano's answers.
+- **Write my case.** On a disputed line, each party gets a short statement for the deposit scheme: code writes the
+  clerk's words, the earlier record and the party's position and amount; Nano adds the explanation of the match, or the
+  party's own reason in one sentence. Saved, it is signed as a `case` row in that party's statement; Firestore freezes
+  it once they sign; the evidence pack shows both parties' cases. Measured on 15 lines: Nano's sentence passed code's check
+  23 times in 30, the cloud's 26. A shared fixture (fixtures/case-checks.json) holds the checks and statements.
+
 - Photo check: on a line with a check-out photo and an earlier photo of the item, Gemini in the cloud is asked whether
   each photo shows the described mark, after the party sees both photos and the question; code compares the answers
   and adds a note, never a verdict. Measured first: Nano said yes to 24 of 32 marks that weren't there, the cloud 3 of 32.

@@ -11,7 +11,7 @@ export type Where = 'on_device' | 'cloud';
 /** One model call, as both parties see it in the ledger. */
 export interface Check {
   where: Where;
-  step: 'read note' | 'check earlier records' | 'second opinion' | 'photo check';
+  step: 'read note' | 'check earlier records' | 'second opinion' | 'photo check' | 'explain match' | 'write case';
   ms: number;
   /** Characters of report text that left this device: 0 for every on-device call. */
   sent: number;
@@ -30,6 +30,8 @@ export type LineState =
 // `src` is where Firebase AI Logic says the answer came from (the response's inferenceSource), kept beside the line.
 
 export interface ClaimLine {
+  /** "Why is this the same mark?": the model's one sentence, checked by code, on a struck or kept-open line. */
+  match?: { sentence: string; src: string; ms: number };
   /** The photo check, when the check-out and an earlier report both have a photo of the item. A second signal only. */
   photo?: PhotoCheck;
   id: string;

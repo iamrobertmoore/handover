@@ -5,6 +5,7 @@ import { Cluster, Sticker } from './Sticker';
 import { photoNote, type PhotoCheck } from '../ai/photo-check';
 import { useVerdicts, VerdictLine } from './Proof';
 import { keyFingerprint } from '../core/statement';
+import { CaseBox } from './CaseBox';
 
 type Store = typeof import('./share');
 
@@ -111,7 +112,9 @@ export function Shared({ code, party }: { code: string; party: Party }) {
           <ul>
             {ls.map((l) => (
               <SharedLineRow key={l.key} line={l} review={review} party={party} other={other} closed={closed}
-                onTake={(s) => store && act(() => store.setStance(code, l.key, party, s))} />
+                onTake={(s) => store && act(() => store.setStance(code, l.key, party, s))}>
+                <CaseBox line={l} review={review} party={party} other={other} code={code} store={store} onError={(e) => setError(e.message)} />
+              </SharedLineRow>
             ))}
           </ul>
         </section>
@@ -205,7 +208,7 @@ export function DepositLine({ review }: { review: SharedReview }) {
   );
 }
 
-function SharedLineRow({ line, review, party, other, closed, onTake }: { line: SharedLine; review: SharedReview; party: Party; other: Party; closed: boolean; onTake: (s: 'agree' | 'dispute') => void }) {
+function SharedLineRow({ line, review, party, other, closed, onTake, children }: { line: SharedLine; review: SharedReview; party: Party; other: Party; closed: boolean; onTake: (s: 'agree' | 'dispute') => void; children?: React.ReactNode }) {
   const s = line.state;
   const mine = review.stances[line.key]?.[party];
   const theirs = review.stances[line.key]?.[other];
@@ -240,6 +243,12 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         ) : (
           <p className="verdict">Needs a person to look</p>
         )}
+        {line.match ? (
+          <p className="match">
+            <b>Why it’s the same mark</b> <mark className="model-words">{line.match.sentence}</mark>
+            <span className={`by ${line.match.src.includes('in_cloud') ? 'cloud' : 'on_device'}`}>{line.match.src.includes('in_cloud') ? 'Gemini in the cloud, with consent' : review.run === 'recorded' ? 'Gemini Nano, recorded answer replayed' : `Gemini Nano, on the ${review.sharedBy}’s device`}</span>
+          </p>
+        ) : null}
         {line.photo ? (
           <p className={`photo-check ${photoNote(line.photo as Pick<PhotoCheck, 'verdict'>, s.kind).tone}`}>
             <b>Photo check</b> {photoNote(line.photo as Pick<PhotoCheck, 'verdict'>, s.kind).text}
@@ -263,6 +272,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake }: { line: S
         </div>
         <small>{theirView(line.state.kind, other, theirs)}</small>
       </div>
+      {children}
     </li>
   );
 }
