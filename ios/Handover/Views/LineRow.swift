@@ -229,10 +229,12 @@ private struct Readings: View {
                     .disabled(busy)
                     .accessibilityIdentifier("askCloud-\(line.key)")
                     if !busy {
+                        // Why the cloud is offered at all is said once, at the top of the review; here only what it sends.
                         Text(store.deviceStatus.isReady
-                             ? "Your iPhone gave no answer here. With your consent, Gemini in the cloud can read this line."
-                             : "Apple\u{2019}s model is not available on this iPhone. With your consent, Gemini in the cloud can read this line.")
+                             ? "Your iPhone gave no answer here. Sends this line\u{2019}s words after you see them."
+                             : "Sends this line\u{2019}s words after you see them.")
                             .font(.footnote).foregroundStyle(Theme.ink2)
+                            .accessibilityIdentifier("askCloudNote-\(line.key)")
                     }
                 }
             }
@@ -264,6 +266,7 @@ private struct CaseBox: View {
                 if let theirs {
                     saved(theirs, title: "The \(party.other.rawValue)\u{2019}s case",
                           byline: Plain.drafter(theirs, line: line, review: review) + (theirs.edited ? ", then edited by them" : "") + ".")
+                        .caseSlab(outline: true)
                         .accessibilityIdentifier("theirCase-\(line.key)")
                 }
                 if open {
@@ -280,10 +283,11 @@ private struct CaseBox: View {
                                     .accessibilityIdentifier("removeCase-\(line.key)")
                             }
                         }
+                        .caseSlab()
                     } else if let draft = store.drafts[line.key] {
-                        drafted(draft, signed: signed)
+                        drafted(draft, signed: signed).caseSlab()
                     } else if !signed {
-                        ask
+                        ask.caseSlab()
                     }
                 }
             }
@@ -310,8 +314,7 @@ private struct CaseBox: View {
             Text(byline).font(.caption).foregroundStyle(c.src == CaseSource.inCloud.rawValue ? Theme.blueInk : Theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.leading, 12)
-        .overlay(alignment: .leading) { Capsule().fill(Theme.rule).frame(width: 3) }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The draft, with the model's sentences highlighted, what code checked, and Save, Edit and Discard.
@@ -325,7 +328,7 @@ private struct CaseBox: View {
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 140)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
                     .accessibilityLabel("Your case")
                     .accessibilityIdentifier("caseEditor-\(line.key)")
@@ -339,7 +342,7 @@ private struct CaseBox: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(reusedOnly ? Plain.matchBy(line.match!, review: review)
                              : "\(d.src == .inCloud ? "Gemini in the cloud" : "Apple\u{2019}s on-device model, on this iPhone"), \(Format.seconds(d.ms))")
-                            .font(.caption.weight(.semibold)).foregroundStyle(d.src == .inCloud ? Theme.blueInk : Theme.greenInk)
+                            .font(.caption.weight(.semibold)).foregroundStyle(d.src == .inCloud ? Theme.blueInk : Theme.ink2)
                         Text(reusedOnly
                              ? "The highlighted sentence is this line\u{2019}s \u{201C}Why it\u{2019}s the same mark\u{201D}, checked again by code: its quotes are in the reports, it uses words from both descriptions, and it adds no number, money or side. No new model call. Code wrote the rest, including your position."
                              : "The highlighted words are the model\u{2019}s. Code checked them: their quotes are in the reports, they use the reports\u{2019} or your own words, and they add no number, money or side. Code wrote the rest, including your position.")
@@ -398,7 +401,7 @@ private struct CaseBox: View {
             TextField("", text: $note, prompt: Text(party == .tenant ? "e.g. it was there when I moved in" : "e.g. the wall was repainted before this tenancy").foregroundStyle(Theme.ink3))
                 .font(.subheadline).foregroundStyle(Theme.ink)
                 .padding(.horizontal, 12).frame(minHeight: Theme.hit)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall3))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.wall))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.rule))
                 .onChange(of: note) { if note.count > 300 { note = String(note.prefix(300)) } }
                 .disabled(busy)
@@ -441,17 +444,19 @@ private struct CaseBox: View {
                  ? "Code writes it from the reports and the explanation already on this line. No new model call."
                  : ready
                  ? "Apple\u{2019}s on-device model, on this iPhone, \(asks == [.ownReason] ? "puts your reason in one sentence" : "explains why the two clerks\u{2019} words describe the same mark"). Code writes the rest. Nothing leaves this iPhone until you save it."
-                 : "Apple\u{2019}s model is not available on this iPhone. Gemini in the cloud can write the sentence after you see exactly what it is sent.")
+                 : "Sends the words for your case after you see them.")
                 .font(.footnote).foregroundStyle(Theme.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
-/// A statement with the model's own sentences marked on a soft green, so anyone can see which words the model wrote,
-/// as CaseText in CaseBox.tsx.
+/// A statement with the model's own sentences marked, so anyone can see which words the model wrote, as CaseText in
+/// CaseBox.tsx: a neutral marker, a grey fill with a thin ink-3 underline. Never green, which means only "already
+/// recorded", and never blue, which means only what leaves the device.
 enum ModelWords {
-    static let highlight = Theme.green.opacity(0.22)
+    /// The web's dark wall-3 (#2A2A2E), which is Theme.rule here.
+    static let highlight = Theme.rule
 
     static func highlighted(_ text: String, model: [String]) -> AttributedString {
         var out = AttributedString()
@@ -463,6 +468,7 @@ enum ModelWords {
             var marked = AttributedString(m)
             marked.foregroundColor = Theme.ink
             marked.backgroundColor = highlight
+            marked.underlineStyle = Text.LineStyle(pattern: .solid, color: Theme.ink3)
             out += plain
             out += marked
             rest = rest[r.upperBound...]
@@ -474,13 +480,27 @@ enum ModelWords {
     }
 }
 
-/// Where a double-check ran, as the SDK reported it: green for this iPhone, blue for the cloud.
+extension View {
+    /// A case panel, as the web's: a flat wall-2 slab, rounded 14, with no bar down one side. The other party's case
+    /// is a 2pt wall-3 outline with no fill.
+    func caseSlab(outline: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
+        return padding(.horizontal, 16).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(shape.fill(outline ? Color.clear : Theme.wall2))
+            // The web's dark wall-3 (#2A2A2E), which is Theme.rule here.
+            .overlay(shape.strokeBorder(outline ? Theme.rule : Color.clear, lineWidth: 2))
+    }
+}
+
+/// Where a double-check ran, as the SDK reported it: ink-2 for this iPhone, blue for the cloud (blue is only for what
+/// leaves the device, and green only for "already recorded").
 private struct SourceBadge: View {
     let text: String
     let cloud: Bool
 
     var body: some View {
-        let ink = cloud ? Theme.blueInk : Theme.greenInk
+        let ink = cloud ? Theme.blueInk : Theme.ink2
         Text(text).font(.caption.weight(.semibold)).foregroundStyle(ink)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 8).padding(.vertical, 2)

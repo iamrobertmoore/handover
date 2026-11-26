@@ -193,13 +193,16 @@ private struct DevicePanel: View {
         .raisedPanel()
     }
 
-    /// Why this iPhone cannot double-check, in the words of someone holding it.
+    /// Why this iPhone cannot double-check or write a case itself, in the words of someone holding it. Said once here,
+    /// for the whole review; each line only says what its cloud button would send.
     private static func plain(_ why: String) -> String {
-        let cloud = " Until then you can ask Gemini in the cloud about a mark, with your consent: you see the exact words first."
+        let cloud = " Until then, where a line needs a model (a double-check, or a sentence for your case), you can ask Gemini in the cloud "
+            + "with your consent: you see the exact words first."
         if why.contains("Apple Intelligence") { return "To double-check on this iPhone, turn on Apple Intelligence in Settings." + cloud }
         if why.contains("downloading") { return "Apple Intelligence is still downloading on this iPhone. You can double-check once it has finished." + cloud }
-        return "This iPhone cannot double-check marks itself. The first check is still here for every mark. You can ask Gemini in the cloud "
-            + "about a mark, with your consent: you see the exact words first."
+        return "Apple\u{2019}s model is not available on this iPhone, so it cannot double-check marks or write your case itself. The first "
+            + "check is still here for every mark. Where a line needs a model, you can ask Gemini in the cloud with your consent: you see "
+            + "the exact words first."
     }
 }
 

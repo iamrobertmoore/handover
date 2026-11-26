@@ -275,7 +275,7 @@ nonisolated enum CaseWriter {
     /// The statement, written by code around the model's sentences (if any passed).
     static func assemble(_ f: CaseFacts, sentences: [SentenceKind: String] = [:]) -> String {
         let money = f.amount.map { "the \u{00A3}\(Statement.jsNumber($0)) deduction" } ?? "this charge"
-        var parts = ["The check-out report records \"\(dropFinalStop(stop(f.words)))\" for the \(f.item.lowercased()) in the \(f.room.lowercased())."]
+        var parts = ["The check-out report records \"\(dropFinalStop(stop(f.words)))\" for \(f.room), \(f.item.lowercased())."]
         if let e = f.earlier { parts.append("\(cap(sourceWords(e.source))) recorded \"\(dropFinalStop(stop(e.quote)))\".") }
         else { parts.append("No earlier report records this mark.") }
         if let s = sentences[.sameMark] { parts.append(stop(s)) }
@@ -291,7 +291,7 @@ nonisolated enum CaseWriter {
             }
         case .accept: parts.append("I accept \(money).")
         case .drop: parts.append(f.kind == "already" ? "As it was already recorded, I have dropped \(money)." : "I have dropped \(money).")
-        case .claim: parts.append(f.kind == "worse" ? "As the mark has changed since, I am claiming \(money)." : "I am claiming \(money).")
+        case .claim: parts.append(f.kind == "worse" ? "As the earlier record was milder, I am claiming \(money)." : "I am claiming \(money).")
         }
         return parts.joined(separator: " ")
     }

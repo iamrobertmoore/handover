@@ -91,6 +91,29 @@ The Firestore rules the app relies on are in `../firestore.rules`: a review can 
 the lines never change, and only stances, signatures, second readings, ledger entries and each party's cases (frozen
 once that party signs) can be added.
 
+## Install on your own iPhone with a free Apple account
+
+No paid Apple Developer Program membership is needed to put the app on your own phone.
+
+1. Install Xcode 26 or later on a Mac, and open `ios/Handover.xcodeproj` (with the Firebase config from step 2 above).
+2. In Xcode, Settings, Accounts, sign in with your Apple ID. Xcode makes a free "Personal Team" for it.
+3. Select the Handover target, Signing and Capabilities, and set Team to your Personal Team. If Xcode says the bundle
+   id is taken, change `dev.robertmoore.handover` to one of your own (and register that id in Firebase).
+4. Plug the iPhone in with a cable, unlock it, tap Trust on the phone, choose it as the run destination, and press Run.
+5. The first time, iOS asks you to turn on Developer Mode (Settings, Privacy and Security, Developer Mode). The phone
+   restarts; confirm it when it is back.
+6. If iOS will not open the app, trust your developer certificate: Settings, General, VPN and Device Management, your
+   Apple ID, Trust.
+
+With a free account the app stops opening after 7 days. Press Run in Xcode again to reinstall it for another 7 days;
+your reviews live in Firestore, so nothing is lost.
+
+The app needs iOS 26.0 or later (the deployment target in `project.yml`). Apple's on-device model, which does the
+double-check and writes a case's sentences on the phone, also needs an iPhone 15 Pro or later (iPhone 15 Pro, 15 Pro
+Max, any iPhone 16 or 17) with Apple Intelligence turned on (Settings, Apple Intelligence and Siri) and its model
+downloaded. On any other iPhone running iOS 26 the app still opens reviews, records views and signs; where a line needs
+a model (a double-check, or a sentence for a case), it offers Gemini in the cloud, with your consent.
+
 ## Tests
 
 ```sh
@@ -144,6 +167,7 @@ record written in different words.
 - `Handover/AppCheckSetup.swift`: which App Check provider the app uses (debug for development builds; App Attest, wired
   but not switched on, for Release).
 - `Handover/Views/CloudConsentSheet.swift`: the consent sheet.
-- `Handover/Data/ReviewStore.swift`: the Firestore listener and the four kinds of change.
-- `Handover/Views`: the screens, in the web app's colours: paper, pencil for what an earlier record already had, a
-  red stamp for what still counts, amber for anything that left a device, green for what stayed on it.
+- `Handover/Data/ReviewStore.swift`: the Firestore listener and the five kinds of change.
+- `Handover/Views`: the screens, in the web app's colours: green only for what an earlier record already had, red
+  for what still counts, yellow for smaller or to look at, blue only for anything that leaves the device. Where an
+  answer ran on the device is said in plain grey.
