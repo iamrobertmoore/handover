@@ -11,7 +11,10 @@ move-out walkthrough report). Anything the check-in didn't mention is written up
 tenant's security deposit. But check-ins are often thin. The dent behind the bedroom door may already be written down
 in a report from two tenancies ago, in different words. Finding it means opening years of PDFs side by side.
 
-I built Handover after doing that by hand with my own flat's reports. Gemini Nano reads every clerk note in Chrome, on
+I'm a landlord, and I built Handover after doing that by hand with my own flat's check-out reports from four
+tenancies. Of the 18 marks one of those check-outs called new, 8 were already written down in an earlier record of the
+same flat, and 4 more might have been. A charge for a mark that's already on record is hard to defend at the deposit
+scheme, so I'd rather find it before the claim goes in. Gemini Nano reads every clerk note in Chrome, on
 your computer, and looks for each "new" mark in the earlier records of that room. A mark that was already there is
 struck through with the earlier words quoted, Nano says in one sentence why it's the same mark, and its share of the
 deduction falls away. If the earlier record called it hairline or light, the line stays open, because it may have got

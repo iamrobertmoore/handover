@@ -1,6 +1,6 @@
 # Handover: measurements
 
-I measured each model step on clerk reports from my own flat before building on it, with the answer key written
+I'm a landlord. I measured each model step on clerk reports from my own flat before building on it, with the answer key written
 before any run. The reports themselves stay private. Same prompts on both sides.
 
 Code checks sit between the model and the screen: a mark must be named in the clerk's words; a line stands with no
