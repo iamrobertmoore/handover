@@ -134,8 +134,12 @@ export const bothSigned = (doc: SharedReview) => Boolean(doc.signatures.tenant &
 /** The money, from the stances: a deduction stands where both agree with a line that still counts; it falls where
  *  both agree a mark was already recorded; anything either party disputes is left for the deposit scheme. */
 /** A line goes to the deposit scheme when money is proposed for it and either party disputes it. */
-export const needsCase = (doc: Pick<SharedReview, 'stances'>, line: Pick<SharedLine, 'key' | 'amount'>) =>
-  Boolean(line.amount) && Object.values(doc.stances[line.key] ?? {}).includes('dispute');
+export const needsCase = (doc: Pick<SharedReview, 'stances'>, line: Pick<SharedLine, 'key' | 'amount' | 'state'>) => {
+  const s = doc.stances[line.key] ?? {};
+  // On a struck line the charge is already dropped: only the landlord disputing that (wanting to charge) is in dispute.
+  if (line.state.kind === 'already') return Boolean(line.amount) && s.landlord === 'dispute';
+  return Boolean(line.amount) && Object.values(s).includes('dispute');
+};
 
 export function money(doc: Pick<SharedReview, 'lines' | 'stances'>) {
   const m = { proposed: 0, alreadyRecorded: 0, agreed: 0, dropped: 0, disputed: 0, open: 0 };
@@ -159,7 +163,7 @@ export function depositSplit(doc: Pick<SharedReview, 'lines' | 'stances' | 'depo
   if (!doc.deposit) return null;
   const m = money(doc);
   const held = m.disputed + m.open;
-  return { deposit: doc.deposit, toLandlord: m.agreed, held, toTenant: Math.max(0, doc.deposit - m.agreed - held) };
+  return { deposit: doc.deposit, toLandlord: m.agreed, held, disputed: m.disputed, open: m.open, toTenant: Math.max(0, doc.deposit - m.agreed - held) };
 }
 
 /** An unguessable code for the review link: 12 characters from a 31-letter alphabet with no look-alikes. */
@@ -169,6 +173,10 @@ export function newCode(random: (n: number) => Uint8Array = (n) => crypto.getRan
 }
 
 /** The words on the two stance buttons. On a struck line, agreeing drops the charge, so the buttons say so. */
+/** The views a party can take on a line. On a struck line the tenant can only agree that the charge is dropped:
+ *  disputing a dropped charge would be asking to pay it. */
+export const stanceChoices = (kind: string, party: Party): Stance[] => (kind === 'already' && party === 'tenant' ? ['agree'] : ['agree', 'dispute']);
+
 export function stanceWords(kind: string, stance: Stance): string {
   if (kind === 'already') return stance === 'agree' ? 'Agree: drop' : 'Dispute: charge';
   return stance === 'agree' ? 'Agree: charge' : 'Dispute';

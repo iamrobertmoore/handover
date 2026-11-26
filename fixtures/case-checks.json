@@ -208,6 +208,35 @@
       "sentence": "Both reports describe a \"crack to ceiling\" at the same place, \"corner above window\".",
       "ok": true,
       "problems": []
+    },
+    {
+      "line": "7_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "Both reports refer to the same place, \"corner above window\", differing only in the severity of the \"crack\".",
+      "ok": false,
+      "problems": [
+        "compares the marks: \"differing\""
+      ]
+    },
+    {
+      "line": "2_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "Both reports describe \"rub marks to paintwork\" located \"beside a power point\" or \"by a socket\", indicating the same type of mark and location.",
+      "ok": true,
+      "problems": []
+    },
+    {
+      "line": "2_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "Both reports describe \"marks to paintwork\" near a \"power point/socket\", indicating the same kind of damage in the same location.",
+      "ok": true,
+      "problems": []
     }
   ],
   "statements": [
@@ -251,7 +280,7 @@
       "stance": "agree",
       "asks": [],
       "sentences": {},
-      "text": "The check-out report records \"Crack to ceiling at corner above window\" for Bedroom One (Front), ceiling. The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". The earlier record says hairline. As the earlier record was milder, I am claiming the £90 deduction."
+      "text": "The check-out report records \"Crack to ceiling at corner above window\" for Bedroom One (Front), ceiling. The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". The earlier record says hairline, and the check-out doesn't, so I am claiming the £90 deduction."
     },
     {
       "line": "7_1-0",
@@ -302,7 +331,7 @@
     }
   ],
   "prompts": {
-    "sameMark": "Two independent inventory clerks described the walls in the front door and entrance hall, years apart.\nCheck-out report: \"scuffing to wall by socket\".\nEarlier report: \"Rub marks to paintwork beside power point.\".\nIn one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, and which name the same place. Quote the words. Do not take a side, and do not mention money, dates or people.",
+    "sameMark": "Two inventory reports describe the walls in the front door and entrance hall, years apart.\nCheck-out report: \"scuffing to wall by socket\".\nEarlier report: \"Rub marks to paintwork beside power point.\".\nIn one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, and which name the same place. Quote the words. Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.",
     "ownReason": "A tenant is writing to a tenancy deposit scheme about the walls in the stairs and landing. Their reason, in their own words: \"the chip was there when I moved in\".\nRewrite it as one clear sentence in the first person, keeping exactly its meaning. Do not add any fact, date, number or amount. Do not mention money."
   }
 }

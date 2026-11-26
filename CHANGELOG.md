@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Photo check: Gemini Nano looks at each photo on the device first; a photo goes to the cloud only when Nano sees the
+  mark, for the cloud to confirm. On the 77 test questions: 24 of 45 found against the cloud's 25, the same 3 false yeses, 9 photos kept on the device.
+- Every match gets Nano's "why it's the same mark" sentence during the run. A "same mark" sentence can no longer compare
+  how big or bad the mark is (it could concede a party's point). Quotes count ignoring "a", "an", "the" and punctuation.
+- On a struck line the tenant can only agree the charge is dropped. Before both sign, undecided money reads "not yet
+  agreed", not "held". Measurements moved to docs/MEASUREMENTS.md; README says why the checks run on the device.
 - **Why is this the same mark?** On a struck or kept-open line, Gemini Nano writes one sentence on the device saying
   which words in each report name the same mark and the same place. Code checks it first (its quotes are in the
   reports, it uses words from both, no numbers, money or side) and it is shown highlighted as the model's. The

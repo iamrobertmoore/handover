@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, depositSplit, money, stanceWords, theirView, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, depositSplit, money, stanceChoices, stanceWords, theirView, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { photoNote, type PhotoCheck } from '../ai/photo-check';
@@ -203,7 +203,8 @@ export function DepositLine({ review }: { review: SharedReview }) {
   return (
     <p className="deposit-split">
       Deposit {pounds(d.deposit)}: <b>{pounds(d.toTenant)}</b> {bothSigned(review) ? 'back' : 'would go back'} to the tenant, {pounds(d.toLandlord)} to the landlord
-      {d.held ? `, ${pounds(d.held)} held for the deposit scheme` : ''}.
+      {d.disputed ? `, ${pounds(d.disputed)} disputed, for the deposit scheme` : ''}
+      {d.open ? `, ${pounds(d.open)} not yet agreed` : ''}.
     </p>
   );
 }
@@ -264,7 +265,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake, children }:
       </div>
       <div className="stance">
         <div className="seg" role="group" aria-label={`Your view as ${party}`}>
-          {(['agree', 'dispute'] as const).map((k) => (
+          {stanceChoices(line.state.kind, party).map((k) => (
             <button key={k} aria-pressed={mine === k} disabled={closed || Boolean(review.signatures[party])} onClick={() => onTake(k)}>
               {stanceWords(line.state.kind, k)}
             </button>

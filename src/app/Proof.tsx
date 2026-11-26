@@ -220,7 +220,8 @@ export function Pack({ code }: { code: string }) {
                   <tr><th>Deposit held</th><td>{pounds(split.deposit)}</td></tr>
                   <tr><th>Back to the tenant</th><td><b>{pounds(split.toTenant)}</b></td></tr>
                   <tr><th>To the landlord</th><td>{pounds(split.toLandlord)}</td></tr>
-                  <tr><th>Held for the scheme</th><td>{pounds(split.held)}</td></tr>
+                  {split.disputed ? <tr><th>Disputed, held for the scheme</th><td>{pounds(split.disputed)}</td></tr> : null}
+                  {split.open ? <tr><th>Not yet agreed</th><td>{pounds(split.open)}</td></tr> : null}
                 </>
               ) : null}
             </tbody>

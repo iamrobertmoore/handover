@@ -1,0 +1,99 @@
+# Handover: measurements
+
+I measured each model step on clerk reports from my own flat before building on it, with the answer key written
+before any run. The reports themselves stay private. Same prompts on both sides.
+
+Code checks sit between the model and the screen: a mark must be named in the clerk's words; a line stands with no
+model call when no earlier record names that kind of mark; a line whose earlier record is milder or counts fewer is
+kept open, not struck; and a match in a different place goes to a person. With those checks, Gemini Nano on the
+device finds about as many of the marks already on record as the cloud model does (7 of 8 against 6 of 8), with one
+more wrong strike (1 of 6 against 0 of 6), and nothing leaves the computer. On 18
+claims (2024 against 2023 and 2022), run on 25 Nov. That set shaped the checks, so the numbers flatter them:
+
+| Same 18 claims, what the line shows | Nano, 17 Nov | Nano, today's code | Cloud, today's code |
+|---|---|---|---|
+| already recorded, found (struck, or kept open as smaller) | 4 of 8 | 7 of 8 | 6 of 8 |
+| struck through, though no earlier record had it | 1 of 6 | 1 of 6 | 0 of 6 |
+| struck through on a maybe | 2 of 4 | 0 of 4 | 0 of 4 |
+| median time per claim | 4.3 s | 4.1 s | 1.1 s |
+
+The one wrong strike on the device was "stitching loose" struck with an earlier "finger soiling": the code counted
+soiling as wear. It now counts it as dirt, after that run. A fresh set frozen before any run, the 2023 check-out
+against 2022, has only 4 claims: both marks already on record were found, the "no" stood, and the "maybe" was struck,
+because the place check doesn't know "left hand side" from "low levels throughout".
+
+Explaining a match is a job Nano does on the device. I asked for the one "same mark" sentence twice on each of 15
+lines (the sample's 7 struck or kept-open lines and 8 real "already recorded" claims from my flat's reports), with
+today's checks:
+
+| "Why is this the same mark?", one sentence | Nano | Cloud |
+|---|---|---|
+| passed code's check within two tries | 23 of 30 | 26 of 30 |
+| median time per try | 3.4 s | 1.1 s |
+
+Four of Nano's seven misses were no answer within 30 seconds; the others, and all the cloud's, were quotes that weren't
+word for word in either report ("base of the shower screen"). A line whose sentence fails just has no explanation,
+and the quote stays the evidence. I read every sentence that passed: most explain the match well, and some are vague
+("both refer to general areas"), which is why the sentence is highlighted as the model's and the party can edit it
+before saving. I first had Nano write the whole statement. It kept the facts but often argued the wrong side, so now
+code writes the statement and states the position, and Nano writes only this sentence.
+
+Before the code checks, on the first measurement, the cloud model read notes more accurately, which is why it's
+offered, with consent, on the lines the device can't settle:
+
+| Clerk text: 45 notes and 18 claims, model answers before code checks | On the device (Gemini Nano) | Cloud (gemini-3.5-flash-lite) |
+|---|---|---|
+| marks read from a note: precision / recall | 56% / 70% | 75% / 85% |
+| "already recorded" claims found | 4 of 8 | 6 of 8 |
+| right when it says "already recorded" | 4 of 7 | 6 of 6 |
+| wrongly "already recorded" when it wasn't | 1 of 6 | 0 of 6 |
+| median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
+
+## Why the web app doesn't use PREFER_ON_DEVICE
+
+The SDK can fall back to the cloud by itself when the device model isn't there. Here that would send a home's reports
+to the cloud without anyone agreeing, so the web app pins each call: `ONLY_ON_DEVICE` for the first pass, and
+`ONLY_IN_CLOUD` only behind a consent dialog that shows the exact words or photos. On the iPhone, the SDK's
+`HybridModel` is built only inside the consented action, for the same reason.
+
+## Nano screens, the cloud confirms
+
+The same 77 photo questions, scored three ways from the runs above (no new run): Nano alone, the cloud alone, and the
+cascade the app uses, where a photo goes to the cloud only if Nano says it shows the mark (a "no" or "unclear" from
+Nano keeps it on the device; a Nano call that gives no answer still goes to the cloud):
+
+| "Does this photo show X?" | Nano alone | Cloud alone | Nano first, cloud confirms |
+|---|---|---|---|
+| says yes when the mark is there | 44 of 45 | 25 of 45 | 24 of 45 |
+| says yes when it isn't | 24 of 32 | 3 of 32 | 3 of 32 |
+| photos sent to the cloud | 0 | 77 | 68 |
+
+Of the 9 photos Nano kept on the device, 8 really didn't show the mark.
+
+## The photo check runs in the cloud, by measurement
+
+Each line with a check-out photo and an earlier photo of the same item has **Compare the photos**. The model is
+asked one narrow question about each photo: does it show the mark the report describes, and how big? Code compares
+the two answers, and the line gets a note ("the earlier photo shows it too", "no sign of it in the earlier photo,
+worth a look", "both show it, and it looks bigger now"). The note never strikes a line or changes an amount.
+
+I wanted this on the device, so I measured it first, on 40 of my own flat's clerk photos with a key written before
+any run (that set was used once before, for reading photos without a question):
+
+| "Does this photo show X?" | Nano, asked directly | Nano, describe first, code finds the words | Cloud, asked directly |
+|---|---|---|---|
+| says yes when the mark is there | 44 of 45 | 16 of 45 | 25 of 45 |
+| says yes when it isn't | 24 of 32 | 9 of 32 | 3 of 32 |
+| median time per photo | 1.8 s | 2.7 s | 1.3 s |
+
+Nano said yes to most marks that weren't there, so its yes can't tell you anything here. In the cloud, a yes is right
+about nine times in ten, but a no is weak: it
+missed 20 of 45 marks that were there. So only a yes from both photos shows as "the earlier photo shows it too"; a no
+only ever says the photo doesn't clearly show it. (77 questions: one per clearly visible mark the key records, 45,
+and one per room-surface photo about a mark it doesn't, 32.) So text stays on
+the device and the photo check goes to Gemini in the cloud, one line at a time, after the party sees the two photos
+and the exact question ([src/ai/photo-check.ts](src/ai/photo-check.ts)). Earlier, asked to read damage from the same
+photos with no question at all, Nano found the right kind of defect in 7 of 19 and gave 6 of 10 clean photos a false
+mark, which is why the record itself always comes from the clerk's words.
+
+

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import type { ImportedReport, ReportPhoto } from '../import/types';
 import { claimText, photoPair, tally, type Check, type ClaimLine } from '../core/review';
-import { sharedText, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
-import { CLOUD_MODEL, inCloud, inCloudImages, onDevice } from './firebase-app';
+import { sharedText, stanceChoices, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
+import { CLOUD_MODEL, inCloud, inCloudImages, onDevice, onDeviceImages } from './firebase-app';
 import { photoNote, photoPrompt, type ImageModel } from '../ai/photo-check';
 import { recording, replay, type RecordedCall } from '../ai/recorded';
 import { paced } from '../ai/paced';
@@ -60,7 +60,7 @@ const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
-  const { lines, checks, progress, stances, askCloud, askPhotos, explain, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages);
+  const { lines, checks, progress, stances, askCloud, askPhotos, explain, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages, mode === 'live' ? onDeviceImages : undefined);
   const [edits, setEdits] = useState<Record<string, number>>({});
   const [deposit, setDeposit] = useState(givenDeposit ?? 0);
   const amount = (l: ClaimLine) => edits[l.id] ?? deductions[`${l.itemRef}:${l.mark}`] ?? deductions[`${l.itemRef}:*`] ?? 0;
@@ -117,7 +117,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
           {recorded ? (
             <p className="sub recorded-note">
               This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome and replayed through the same
-              checks. Recording took two runs, because a few notes timed out in the first.
+              checks.
             </p>
           ) : null}
           {mode === 'cloud' && onRecorded && checks.filter((c) => c.where === 'cloud' && !ANSWERED.test(c.outcome)).length >= 3 ? (
@@ -222,6 +222,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
         <PhotoConsent
           line={askingPhotos}
           party={party}
+          screened={mode === 'live'}
           onCancel={() => setAskingPhotos(null)}
           onSend={() => {
             const l = askingPhotos;
@@ -255,7 +256,7 @@ const title = (s: string) =>
 
 function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useReview>['progress']; mode: Mode; replayed?: ReturnType<typeof replay> }) {
   const [pace, setPace] = useState<'real' | 'fast' | 'skip'>('real');
-  const step = progress.phase === 'reading' ? 'note' : progress.phase === 'photos' ? 'photo pair' : 'mark';
+  const step = progress.phase === 'reading' ? 'note' : progress.phase === 'photos' ? 'photo pair' : progress.phase === 'explaining' ? 'match' : 'mark';
   const count = `${step} ${progress.done} of ${progress.total || '…'}`;
   if (mode === 'recorded') {
     if (progress.phase === 'done') return <p className="status recorded">Recorded run replayed</p>;
@@ -283,7 +284,7 @@ function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useR
   }
   const where = mode === 'cloud' ? 'in the cloud' : 'on this device';
   if (progress.phase === 'done') return <p className={`status done ${mode === 'cloud' ? 'cloud' : ''}`}>All checked {where}</p>;
-  const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : progress.phase === 'photos' ? 'Comparing each mark’s photos with the earlier report’s' : 'Looking for each mark in earlier records';
+  const what = progress.phase === 'reading' ? 'Reading the clerk’s notes' : progress.phase === 'photos' ? 'Comparing each mark’s photos with the earlier report’s' : progress.phase === 'explaining' ? 'Explaining each match' : 'Looking for each mark in earlier records';
   return (
     <p className={`status ${mode === 'cloud' ? 'cloud' : ''}`}>
       <span>
@@ -388,14 +389,14 @@ function Line({ line, party, stances, recorded, amount, onAmount, onTake, onAsk,
         ) : photoPair(line) && line.state.kind !== 'checking' ? (
           <div className="photo-check">
             <button className="ask-cloud quiet" disabled={!onAskPhotos || photoBusy} onClick={onAskPhotos}>
-              {photoBusy ? 'Comparing the photos…' : 'Compare the photos with Gemini in the cloud'}
+              {photoBusy ? 'Comparing the photos…' : !recorded && !cloudRun ? 'Compare the photos: Gemini Nano first, then the cloud' : 'Compare the photos with Gemini in the cloud'}
             </button>
           </div>
         ) : null}
       </div>
       <div className="stance">
         <div className="seg" role="group" aria-label={`Your view as ${party}`}>
-          {(['agree', 'dispute'] as const).map((k) => (
+          {stanceChoices(line.state.kind, party).map((k) => (
             <button key={k} aria-pressed={mine === k} onClick={() => onTake(line.id, party, k)}>
               {stanceWords(line.state.kind, k)}
             </button>
@@ -508,7 +509,7 @@ function Photos({ photos, label }: { photos: ReportPhoto[]; label: string }) {
 }
 
 /** Before the photo check: the two photos and the question, exactly as they would be sent. */
-function PhotoConsent({ line, party, onCancel, onSend }: { line: ClaimLine; party: Party; onCancel: () => void; onSend: () => void }) {
+function PhotoConsent({ line, party, screened, onCancel, onSend }: { line: ClaimLine; party: Party; screened?: boolean; onCancel: () => void; onSend: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -517,11 +518,21 @@ function PhotoConsent({ line, party, onCancel, onSend }: { line: ClaimLine; part
   const text = photoPrompt(line.mark!, line.words, line.item);
   return (
     <dialog ref={ref} className="consent" onCancel={onCancel}>
-      <h3>Send these two photos to the cloud?</h3>
+      <h3>{screened ? 'Compare these two photos?' : 'Send these two photos to the cloud?'}</h3>
       <p>
-        Gemini Nano on this device can’t reliably tell whether a photo shows a mark: in my tests it said yes to most marks that weren’t there. Gemini in
-        the cloud (<code>{CLOUD_MODEL}</code>) is asked the question below about the check-out photo, then, if it sees the mark, about the earlier photo
-        ({pair.thenSource}). Code compares the two answers. The result is a note on this line; it never changes the line or the amount.
+        {screened ? (
+          <>
+            Gemini Nano looks at each photo on this device first, with the question below. If it doesn’t see the mark, that photo never leaves this
+            device. If it does, Gemini in the cloud (<code>{CLOUD_MODEL}</code>) is asked the same question to confirm. The check-out photo goes first,
+            then the earlier photo ({pair.thenSource}).
+          </>
+        ) : (
+          <>
+            Gemini in the cloud (<code>{CLOUD_MODEL}</code>) is asked the question below about the check-out photo, then, if it sees the mark, about the
+            earlier photo ({pair.thenSource}).
+          </>
+        )}{' '}
+        Code compares the two answers. The result is a note on this line; it never changes the line or the amount.
       </p>
       <div className="consent-photos">
         <Photos photos={[pair.now]} label="at check-out" />
@@ -529,13 +540,13 @@ function PhotoConsent({ line, party, onCancel, onSend }: { line: ClaimLine; part
       </div>
       <pre>{text}</pre>
       <p className="small">
-        <span>Up to 2 photos and {text.length} characters a photo</span>
+        <span>{screened ? 'At most' : 'Up to'} 2 photos and {text.length} characters a photo</span>
         <span>Recorded in the ledger as sent by the {party}</span>
       </p>
       <div className="row">
         <button onClick={onCancel}>Keep them on this device</button>
         <button className="primary" onClick={onSend}>
-          Send the photos
+          {screened ? 'Compare the photos' : 'Send the photos'}
         </button>
       </div>
     </dialog>

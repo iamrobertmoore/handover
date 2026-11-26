@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkPhotos, comparePhotos, parseLook, photoNote, type ImageModel } from './photo-check';
+import { checkPhotos, checkPhotosScreened, comparePhotos, parseLook, photoNote, type ImageModel } from './photo-check';
 
 const look = (shows: 'yes' | 'no' | 'unclear', size: 'small' | 'medium' | 'large' | 'unclear' = 'unclear') => ({ shows, size, where: '' });
 
@@ -32,5 +32,35 @@ describe('the photo check', () => {
     expect(calls).toBe(1);
     expect(c.verdict).toBe('not visible in the check-out photo');
     expect(c.src).toBe('on_device');
+  });
+});
+
+describe('Gemini Nano screening the photos first', () => {
+  const said = (shows: string, source: string) => ({ generate: async () => ({ text: JSON.stringify({ shows, size: 'small', where: 'left' }), source }) });
+  const img = { base64: 'x', mimeType: 'image/jpeg' };
+
+  it('keeps a photo on the device when Nano does not see the mark, and asks the cloud nothing', async () => {
+    let asked = 0;
+    const cloud = { generate: async () => (asked++, { text: '{"shows":"yes","size":"small","where":"x"}', source: 'in_cloud' }) };
+    const c = await checkPhotosScreened(said('no', 'on_device'), cloud, img, img, 'scuff', 'scuffing', 'Walls');
+    expect(c).toMatchObject({ verdict: 'not visible in the check-out photo', sent: 0, kept: 1, src: 'on_device' });
+    expect(asked).toBe(0);
+  });
+
+  it('sends only the photos Nano sees the mark in, and the cloud has the last word', async () => {
+    const c = await checkPhotosScreened(said('yes', 'on_device'), said('no', 'in_cloud'), img, img, 'scuff', 'scuffing', 'Walls');
+    expect(c).toMatchObject({ verdict: 'not visible in the check-out photo', sent: 1, kept: 0, src: 'on_device, in_cloud' });
+    const d = await checkPhotosScreened(said('yes', 'on_device'), said('yes', 'in_cloud'), img, img, 'scuff', 'scuffing', 'Walls');
+    expect(d).toMatchObject({ verdict: 'earlier photo shows it', sent: 2, kept: 0 });
+  });
+});
+
+describe('a Nano call that gives no answer', () => {
+  it('is not a reading, so the photo goes to the cloud as the party agreed', async () => {
+    const broken = { generate: () => Promise.reject(new Error('no model')) };
+    const cloud = { generate: async () => ({ text: '{"shows":"no","size":"unclear","where":""}', source: 'in_cloud' }) };
+    const img = { base64: 'x', mimeType: 'image/jpeg' };
+    const c = await checkPhotosScreened(broken, cloud, img, img, 'scuff', 'scuffing', 'Walls');
+    expect(c).toMatchObject({ sent: 1, kept: 0 });
   });
 });

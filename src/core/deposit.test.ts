@@ -11,7 +11,7 @@ describe('where the deposit goes', () => {
       lines: [line('a', 'new', 100), line('b', 'already', 45), line('c', 'new', 90), line('d', 'new', 30)],
       stances: { a: { tenant: 'agree', landlord: 'agree' }, b: { tenant: 'agree', landlord: 'agree' }, c: { tenant: 'dispute', landlord: 'agree' }, d: { landlord: 'agree' } },
     } as Pick<SharedReview, 'lines' | 'stances' | 'deposit'>;
-    expect(depositSplit(doc)).toEqual({ deposit: 1200, toLandlord: 100, held: 120, toTenant: 980 });
+    expect(depositSplit(doc)).toEqual({ deposit: 1200, toLandlord: 100, held: 120, disputed: 90, open: 30, toTenant: 980 });
   });
   it('is absent when no deposit was given', () => {
     expect(depositSplit({ lines: [], stances: {} })).toBeNull();

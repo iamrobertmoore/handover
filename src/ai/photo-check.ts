@@ -75,6 +75,9 @@ export interface PhotoCheck {
   /** Where each answer came from, as Firebase AI Logic reported it. */
   src: string;
   ms: number;
+  /** Photos that went to the cloud, and photos Gemini Nano kept on the device (it didn't see the mark). */
+  sent?: number;
+  kept?: number;
 }
 
 /** Whether the photo check agrees with the text check, in words for the line. */
@@ -133,6 +136,43 @@ export async function checkPhotos(
   const a = await lookAt(model, now, mark, words, item);
   const b = a.look.shows === 'yes' ? await lookAt(model, then, mark, words, item) : { look: parseLook(''), src: a.src, ms: 0 };
   return { verdict: comparePhotos(a.look, b.look), now: a.look, then: b.look, src: [a.src, b.src].filter((x, i, xs) => xs.indexOf(x) === i).join(', '), ms: a.ms + b.ms };
+}
+
+/**
+ * The photo check with Gemini Nano screening on the device first. When Nano didn't say yes, it was right 8 times in 9
+ * on the builder's photos; its "yes" was often wrong, and the cloud's "yes" was right about nine times in ten. So Nano
+ * looks at each photo first: if it doesn't see the mark, the photo never leaves the device; if it does, Gemini in the
+ * cloud confirms. On the 77 test questions this matched the cloud alone (24 of 45 against 25 of 45 found, 3 of 32
+ * false yeses each) and kept 9 photos on the device.
+ */
+export async function checkPhotosScreened(
+  screen: ImageModel,
+  confirm: ImageModel,
+  now: { base64: string; mimeType: string },
+  then: { base64: string; mimeType: string },
+  mark: Mark,
+  words: string,
+  item: string,
+): Promise<PhotoCheck> {
+  let sent = 0;
+  let kept = 0;
+  const srcs: string[] = [];
+  const look = async (img: { base64: string; mimeType: string }) => {
+    const a = await lookAt(screen, img, mark, words, item);
+    srcs.push(a.src);
+    // Nano's "no" or "unclear" keeps the photo here; a failed call (no answer) is not a reading, so the cloud is asked.
+    if (a.look.shows !== 'yes' && a.src !== 'none') {
+      kept++;
+      return { look: a.look, ms: a.ms };
+    }
+    sent++;
+    const c = await lookAt(confirm, img, mark, words, item);
+    srcs.push(c.src);
+    return { look: c.look, ms: a.ms + c.ms };
+  };
+  const a = await look(now);
+  const b = a.look.shows === 'yes' ? await look(then) : { look: parseLook(''), ms: 0 };
+  return { verdict: comparePhotos(a.look, b.look), now: a.look, then: b.look, src: srcs.filter((x, i, xs) => xs.indexOf(x) === i).join(', '), ms: a.ms + b.ms, sent, kept };
 }
 
 // ---------- The describe-then-check variant ----------

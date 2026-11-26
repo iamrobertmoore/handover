@@ -68,10 +68,10 @@ export const sentenceSchema = () => ({
 
 /** The neutral question: why do two clerks' different words describe the same mark? It names no party. */
 export function sameMarkPrompt(m: { room: string; item: string; words: string; quote: string }): string {
-  return `Two independent inventory clerks described the ${m.item.toLowerCase()} in the ${m.room.toLowerCase()}, years apart.
+  return `Two inventory reports describe the ${m.item.toLowerCase()} in the ${m.room.toLowerCase()}, years apart.
 Check-out report: "${m.words}".
 Earlier report: "${m.quote}".
-In one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, and which name the same place. Quote the words. Do not take a side, and do not mention money, dates or people.`;
+In one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, and which name the same place. Quote the words. Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.`;
 }
 
 export function sentencePrompt(f: CaseFacts, kind: SentenceKind): string {
@@ -95,6 +95,8 @@ function allowedNumbers(f: CaseFacts): Set<string> {
 const INVENTED =
   /\b(regulations?|legislation|the law|legally|tenancy agreement|contract|invoices?|receipts?|photos?|photographs?|wear and tear|adjudicat\w*|inspect\w*|my records)\b|\[[^\]]*\]/i;
 // "Deposit" alone is allowed: limescale is a mineral deposit. The tenancy deposit is not.
+// A "same mark" sentence says nothing about size or change: that is code's finding, and it can cut against a party.
+const COMPARES = /\b(sever\w*|differ\w*|worse|worsen\w*|bigger|larger|smaller|milder|grown|grew|escalat\w*|spread|deteriorat\w*)\b/i;
 const SIDES = /\b(dispute\w*|disagree\w*|agree\w*|deduct\w*|charg\w*|unfair|unjust\w*|justif\w*|(?:tenancy|the|your|my|their) deposit|pay|owe)\b|£/i;
 
 export interface CaseCheck {
@@ -109,11 +111,13 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
   if (t.length < 25) problems.push('too short');
   if (t.length > 360) problems.push('too long');
   if (!/[.!]["”']?$/.test(t)) problems.push('ends mid-sentence');
-  const sources = norm([f.words, f.earlier?.quote ?? '', f.note ?? ''].join(' | '));
+  // A quote counts if it is in the reports word for word, ignoring "a", "an" and "the"; "x/y" is two quotes.
+  const bare = (x: string) => ` ${norm(x).replace(/[.,]/g, ' ').replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
+  const sources = bare([f.words, f.earlier?.quote ?? '', f.note ?? ''].join(' | '));
   const quotes = [...t.matchAll(/["“]([^"”]{2,}?)["”]/g), ...t.matchAll(/(?:^|[\s(])['‘]([^'‘’]{2,}?)['’](?=[\s.,;:)!?]|$)/g)];
   for (const m of quotes) {
-    const q = norm(m[1]).replace(/[.,]$/, '').trim();
-    if (q && !sources.includes(q)) problems.push(`quote not in the reports: "${m[1]}"`);
+    const parts = m[1].split('/').map(bare).filter((x) => x.trim());
+    if (parts.some((q) => !sources.includes(q))) problems.push(`quote not in the reports: "${m[1]}"`);
   }
   const allowed = allowedNumbers(f);
   for (const n of t.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []) if (!allowed.has(String(Number(n.replace(/,/g, ''))))) problems.push(`number not in the facts: ${n}`);
@@ -128,6 +132,8 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
   } else {
     const side = SIDES.exec(t);
     if (side) problems.push(`takes a side: "${side[0]}"`);
+    const compares = COMPARES.exec(t);
+    if (compares) problems.push(`compares the marks: "${compares[0]}"`);
     // Grounded in both descriptions: it must use a word from each.
     const said = new Set(contentWords(t));
     if (!contentWords(f.words).some((w) => said.has(w))) problems.push("doesn't use the check-out's words");
@@ -146,14 +152,14 @@ export function assembleCase(f: CaseFacts, sentences: Partial<Record<SentenceKin
   if (f.earlier) parts.push(`${cap(sourceWords(f.earlier.source))} recorded "${stop(f.earlier.quote).replace(/\.$/, '')}".`);
   else parts.push('No earlier report records this mark.');
   if (sentences['same mark']) parts.push(stop(sentences['same mark']));
-  if (f.kind === 'worse' && f.why && position(f) === 'claim') parts.push(`${cap(stop(f.why))}`);
+  const kept = f.kind === 'worse' && f.why && position(f) === 'claim';
   if (sentences['own reason']) parts.push(stop(sentences['own reason']));
   const p = position(f);
   if (p === 'dispute')
     parts.push(f.earlier && f.kind === 'already' ? `So the mark was there ${fromThisTenancy(f.earlier.source) ? 'when this tenancy began' : 'before this tenancy began'}, and I dispute ${money}.` : `I dispute ${money}.`);
   else if (p === 'accept') parts.push(`I accept ${money}.`);
   else if (p === 'drop') parts.push(f.kind === 'already' ? `As it was already recorded, I have dropped ${money}.` : `I have dropped ${money}.`);
-  else parts.push(f.kind === 'worse' ? `As the earlier record was milder, I am claiming ${money}.` : `I am claiming ${money}.`);
+  else parts.push(kept ? `${cap(f.why!)}, and the check-out doesn't, so I am claiming ${money}.` : `I am claiming ${money}.`);
   return parts.join(' ');
 }
 

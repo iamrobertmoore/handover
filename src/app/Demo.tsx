@@ -15,7 +15,7 @@ const CASES = [
     verdict: 'Already in the 2024 report',
     amount: 45,
     // Gemini Nano's own sentence from the sample's recorded run, word for word, after code checked it.
-    why: { by: 'Gemini Nano, why it’s the same mark', text: "Both reports describe 'scuffing to wall' and 'rub marks to paintwork' as abrasion, and both refer to the area 'beside power point' and 'by socket' as the location where the abrasion occurred." },
+    why: { by: 'Gemini Nano, why it’s the same mark', text: 'Both reports describe "rub marks to paintwork" located "beside a power point" or "by a socket", indicating the same type of mark and location.' },
   },
   {
     kind: 'worse' as const,
