@@ -48,8 +48,8 @@ disputes each line, and signs. When both parties have signed, the review is clos
   scheme written. Code writes it from the reports and states the party's position; Apple's on-device model writes at
   most two sentences (why the two clerks' words describe the same mark, and the party's own reason), reusing the line's
   "Why it's the same mark" when it has one. Code checks each sentence as the web app does (`Core/CaseWriter.swift`):
-  quotes in the reports, no new numbers, words from both descriptions, no side, money or invented papers; two tries,
-  then it is left out. Without Apple's model, Gemini in the cloud is asked only after the consent sheet. The party can
+  quotes in the reports, quoted words from both descriptions, no new numbers, no side, money or invented papers;
+  two tries, then it is left out. Without Apple's model, Gemini in the cloud is asked only after the consent sheet. The party can
   edit, save or discard the draft; a saved case is signed as a `case` row of their statement, and the ledger records
   "write case".
 - **The signing key stays on this iPhone.** On a real iPhone with a Secure Enclave the key is made inside it and

@@ -344,7 +344,7 @@ private struct CaseBox: View {
                              : "\(d.src == .inCloud ? "Gemini in the cloud" : "Apple\u{2019}s on-device model, on this iPhone"), \(Format.seconds(d.ms))")
                             .font(.caption.weight(.semibold)).foregroundStyle(d.src == .inCloud ? Theme.blueInk : Theme.ink2)
                         Text(reusedOnly
-                             ? "The highlighted sentence is this line\u{2019}s \u{201C}Why it\u{2019}s the same mark\u{201D}, checked again by code: its quotes are in the reports, it uses words from both descriptions, and it adds no number, money or side. No new model call. Code wrote the rest, including your position."
+                             ? "The highlighted sentence is this line\u{2019}s \u{201C}Why it\u{2019}s the same mark\u{201D}, checked again by code: its quotes are in the reports, it quotes words from both descriptions, and it adds no number, money or side. No new model call. Code wrote the rest, including your position."
                              : "The highlighted words are the model\u{2019}s. Code checked them: their quotes are in the reports, they use the reports\u{2019} or your own words, and they add no number, money or side. Code wrote the rest, including your position.")
                     }
                 } else if !d.tries.isEmpty {

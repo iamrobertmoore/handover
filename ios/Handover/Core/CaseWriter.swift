@@ -141,9 +141,10 @@ nonisolated enum CaseWriter {
         "Two inventory reports describe the \(item.lowercased()) in the \(room.lowercased()), years apart.\n"
             + "Check-out report: \"\(words)\".\n"
             + "Earlier report: \"\(quote)\".\n"
-            + "In one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, "
-            + "and which name the same place. Quote the words. Do not compare how big or bad the mark is, do not take a side, and do not "
-            + "mention money, dates or people."
+            + "In one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: "
+            + "first for the kind of mark, then for the place. Quote words from both reports, in this form: \"Blu-tack marks\" is the "
+            + "\"adhesive residue\", and \"left door\" is the \"left-hand door\". Do not compare how big or bad the mark is, do not "
+            + "take a side, and do not mention money, dates or people."
     }
 
     static func sentencePrompt(_ f: CaseFacts, _ kind: SentenceKind) -> String {
@@ -213,10 +214,11 @@ nonisolated enum CaseWriter {
         case .sameMark:
             if let side = first(sides, in: t, caseInsensitive: true)?.whole { problems.append("takes a side: \"\(side)\"") }
             if let word = first(compares, in: t, caseInsensitive: true)?.whole { problems.append("compares the marks: \"\(word)\"") }
-            // Grounded in both descriptions: it must use a word from each.
-            let said = Set(contentWords(t))
-            if !contentWords(f.words).contains(where: said.contains) { problems.append("doesn't use the check-out's words") }
-            if !contentWords(f.earlier?.quote ?? "").contains(where: said.contains) { problems.append("doesn't use the earlier words") }
+            // Grounded in both descriptions: it must quote words from each, compared as the quote rule above compares them.
+            let quoted = quotes.map { bare($0.groups[0] ?? "") }
+            let inWords = bare(f.words), inEarlier = bare(f.earlier?.quote ?? "")
+            if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inWords.contains($0) }) { problems.append("doesn't quote the check-out's words") }
+            if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inEarlier.contains($0) }) { problems.append("doesn't quote the earlier words") }
         }
         return CaseCheck(ok: problems.isEmpty, problems: problems)
     }

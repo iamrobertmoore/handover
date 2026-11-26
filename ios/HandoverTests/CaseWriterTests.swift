@@ -90,19 +90,21 @@ final class CaseWriterTests: XCTestCase {
     func testMoreChecksLikeTheWebApp() throws {
         let f = CaseFacts(line: try XCTUnwrap(lines["2_1-0"]), party: .tenant, stance: .dispute)
         XCTAssertFalse(CaseWriter.checkSentence("Rub marks beside the power point are the scuffing, so it should cost \u{00A3}0.", f, .sameMark).ok)
-        XCTAssertEqual(CaseWriter.checkSentence("Rub marks by the socket.", f, .sameMark).problems, ["too short"])
+        XCTAssertEqual(CaseWriter.checkSentence("Rub marks by the socket.", f, .sameMark).problems, ["too short", "doesn't quote the check-out's words", "doesn't quote the earlier words"])
         XCTAssertTrue(CaseWriter.checkSentence("Gemini Nano says rub marks are the scuffing by the socket.", f, .sameMark).problems.contains("mentions the tool"))
         XCTAssertTrue(CaseWriter.checkSentence("Both say \u{201C}rub marks\u{201D} and \u{2018}scuffing\u{2019} by the socket.", f, .sameMark).ok, "curly quotes count as quotes")
-        XCTAssertEqual(CaseWriter.checkSentence("Both record rub marks and scuffing near the socket, 45 in all.", f, .sameMark).problems, [], "the amount is a fact")
+        XCTAssertEqual(CaseWriter.checkSentence("Both record \"rub marks\" and \"scuffing\" near the socket, 45 in all.", f, .sameMark).problems, [], "the amount is a fact")
+        XCTAssertEqual(CaseWriter.checkSentence("Both record rub marks and scuffing near the socket, so they are one.", f, .sameMark).problems, ["doesn't quote the check-out's words", "doesn't quote the earlier words"],
+                       "using the words without quoting them is not enough")
         // As bare() in case.ts: articles and full stops or commas aside, word for word; "x/y" is two quotes.
         XCTAssertEqual(CaseWriter.bare("The rub marks, to paintwork."), " rub marks to paintwork ")
         XCTAssertEqual(CaseWriter.checkSentence("Both name \"the rub marks\" and \"scuffing\" at the \"power point/socket\".", f, .sameMark).problems, [])
         XCTAssertEqual(CaseWriter.checkSentence("Both name \"rub marks/gouges\" and \"scuffing\" by the socket.", f, .sameMark).problems,
-                       ["quote not in the reports: \"rub marks/gouges\""])
+                       ["quote not in the reports: \"rub marks/gouges\"", "doesn't quote the earlier words"])
         XCTAssertEqual(CaseWriter.checkSentence("Both name \"marks to paint\" and \"scuffing\" by the socket.", f, .sameMark).problems,
-                       ["quote not in the reports: \"marks to paint\""], "whole words only")
+                       ["quote not in the reports: \"marks to paint\"", "doesn't quote the earlier words"], "whole words only")
         XCTAssertEqual(CaseWriter.checkSentence("The rub marks by the socket are scuffing that has spread.", f, .sameMark).problems,
-                       ["compares the marks: \"spread\""])
+                       ["compares the marks: \"spread\"", "doesn't quote the check-out's words", "doesn't quote the earlier words"])
     }
 
     // MARK: Drafting
