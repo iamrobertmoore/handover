@@ -453,7 +453,7 @@ function Match({ line, recorded, onExplain, cloudRun }: { line: ClaimLine; recor
   return (
     <p className="match">
       <button
-        className="ask-cloud quiet"
+        className={cloudRun ? 'ask-cloud quiet' : 'ask-device'}
         disabled={busy}
         onClick={() => {
           setBusy(true);

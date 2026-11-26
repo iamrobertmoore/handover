@@ -165,7 +165,7 @@ export function CaseBox({ line, review, party, other, code, store, onError }: { 
                 {busy ? 'Gemini Nano is writing…' : 'Write my case with Gemini Nano'}
               </button>
             ) : (
-              <button className="primary" disabled={busy || device === 'unknown'} onClick={() => setAsking(true)}>
+              <button className="ask-cloud" disabled={busy || device === 'unknown'} onClick={() => setAsking(true)}>
                 {busy ? 'Writing…' : 'Write my case with Gemini in the cloud'}
               </button>
             )}

@@ -14,6 +14,8 @@ const CASES = [
     then: { file: 'hall-walls-2024.jpg', words: 'Rub marks to paintwork beside power point.' },
     verdict: 'Already in the 2024 report',
     amount: 45,
+    // Gemini Nano's own sentence from the sample's recorded run, word for word, after code checked it.
+    why: { by: 'Gemini Nano, why it’s the same mark', text: "Both reports describe 'scuffing to wall' and 'rub marks to paintwork' as abrasion, and both refer to the area 'beside power point' and 'by socket' as the location where the abrasion occurred." },
   },
   {
     kind: 'worse' as const,
@@ -22,6 +24,7 @@ const CASES = [
     then: { file: 'bed1-ceiling-2024.jpg', words: 'Hairline crack to ceiling at corner above window.' },
     verdict: 'Smaller in 2024, so it stays open',
     amount: 90,
+    why: { by: 'Code, why it stays open', text: 'The 2024 report says hairline. The check-out doesn’t, so the crack may have grown.' },
   },
   {
     kind: 'new' as const,
@@ -30,6 +33,7 @@ const CASES = [
     then: null,
     verdict: 'No earlier report mentions a chip',
     amount: 85,
+    why: { by: 'Code, why it stands', text: 'No earlier record of the stairs uses a word for a chip, so no model is asked.' },
   },
 ];
 
@@ -85,6 +89,9 @@ export function Demo() {
         <span>{landed ? c.verdict : 'Reading the report’s words…'}</span>
         <b className={c.kind === 'already' && landed ? 'gone' : ''}>£{c.amount}</b>
       </div>
+      <p className={`demo-why ${landed ? 'on' : ''}`}>
+        <b>{c.why.by}:</b> {c.kind === 'already' ? <mark className="model-words">{c.why.text}</mark> : c.why.text}
+      </p>
       <figcaption className="demo-cap">The sample flat: made-up reports, photos of real wear.</figcaption>
       <ol className="demo-pips" aria-hidden="true">
         {CASES.map((x, n) => (

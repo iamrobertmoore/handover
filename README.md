@@ -1,13 +1,13 @@
 # Handover
 
-![The sample flat: a recorded Gemini Nano run at 4x speed puts a sticker on each of 13 marks the check-out calls new: green for the 5 found in an earlier report under different words, yellow for the 2 it called smaller and the 2 a person should look at, red for what is still charged](docs/demo.gif)
+![The sample flat: a recorded Gemini Nano run at 4x speed puts a sticker on each of 13 marks the check-out calls new: green for the 5 found in an earlier report under different words, yellow for the 2 it called smaller and the 2 a person should look at, red for what is still charged; then, on the hall line, Nano's one sentence on why the two reports' words describe the same mark](docs/demo.gif)
 
 **A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left with a key that never leaves their phone or computer.**
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
-In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report. Anything the
-check-in didn't mention is written up as new, and new marks come out of the deposit. But check-ins are often thin. The dent behind the bedroom
+In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report (in US terms, the move-out inspection). Anything the
+check-in didn't mention is written up as new, and new marks come out of the tenant's security deposit. But check-ins are often thin. The dent behind the bedroom
 door may be written down, word for word, in a report from two tenancies ago. Finding it means opening years of PDFs
 side by side and reading every room, with the same mark described in different words each time.
 
