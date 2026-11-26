@@ -38,12 +38,17 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Handover
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_FILE: Handover/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         SWIFT_APPROACHABLE_CONCURRENCY: YES
+      configs:
+        # App Attest only in Release (TestFlight): a free Personal Team can't sign it, and Debug uses the debug provider.
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Handover/Handover-Release.entitlements
     postBuildScripts:
       # The real config stays out of git, so it is copied in only when present. Without it the app says what is missing.
       - name: Copy GoogleService-Info.plist if present

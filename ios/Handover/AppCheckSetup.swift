@@ -11,11 +11,11 @@ nonisolated final class HandoverAppCheckFactory: NSObject, AppCheckProviderFacto
         // Development builds, on a phone or in the simulator, use the debug provider, as does any simulator build. It
         // reads a token from AppCheckDebugToken in the scheme's environment, or makes one and prints it in the console
         // on first launch; either way the token must be registered for the app (Firebase console, App Check, Manage
-        // debug tokens) before cloud calls work. This build has no paid Apple developer team, so App Attest cannot be used.
+        // debug tokens) before cloud calls work. A free Personal Team can't sign App Attest, so development stays here.
         return AppCheckDebugProvider(app: app)
         #else
-        // Release builds prove themselves with App Attest, or DeviceCheck where App Attest is not supported. App Attest
-        // needs a paid Apple developer team and the App Attest capability, which this build does not have.
+        // Release builds (the TestFlight build) prove themselves with App Attest, or DeviceCheck where App Attest is not
+        // supported. The App Attest entitlement is in Handover-Release.entitlements, used by Release builds only.
         if DCAppAttestService.shared.isSupported, let attest = AppAttestProvider(app: app) { return attest }
         return DeviceCheckProvider(app: app)
         #endif

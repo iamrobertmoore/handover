@@ -79,6 +79,7 @@
 		84E88A5DC3E220C1A6B5BB56 /* EarlierCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierCheck.swift; sourceTree = "<group>"; };
 		8F183BF7781392FA73243EE8 /* ParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParityTests.swift; sourceTree = "<group>"; };
 		9279C1C2AF20C0B2E508E06B /* CloudConsentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudConsentTests.swift; sourceTree = "<group>"; };
+		93C95A04EEEA6568762552FE /* Handover-Release.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Handover-Release.entitlements"; sourceTree = "<group>"; };
 		9A7EC47F5816FBB1F7F18704 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		9D523AD3CCEF6348F2714DDB /* Parity.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Parity.json; sourceTree = "<group>"; };
 		ABA78AF5E027E15D1EC658AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -219,6 +220,7 @@
 			children = (
 				3FF895FD0801DC54EF8195E3 /* AppCheckSetup.swift */,
 				48795CF169DF83D2D3CD5BAA /* Assets.xcassets */,
+				93C95A04EEEA6568762552FE /* Handover-Release.entitlements */,
 				0018BC4D76E01C635903A016 /* HandoverApp.swift */,
 				ABA78AF5E027E15D1EC658AF /* Info.plist */,
 				AFE3190ECB85D50727F415C7 /* AI */,
@@ -478,11 +480,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Handover/Handover-Release.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Handover/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Handover;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -650,6 +654,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Handover/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Handover;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (

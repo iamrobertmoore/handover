@@ -70,9 +70,9 @@ Cloud asks need App Check, which is enforced for Firebase AI Logic. Development 
 in the simulator and on a phone. On first launch it prints `App Check debug token: '...'` in the console; register that
 token for the iOS app (Firebase console, App Check, Apps, Manage debug tokens) and keep it out of git. To reuse a token
 you already registered, set `AppCheckDebugToken` in the scheme's Run environment (your local scheme, not the shared
-one). App Attest is wired in code for Release builds, but switching it on needs a paid Apple Developer Program team
-(the App Attest capability on the target, and App Attest registered for the app in App Check). This build does not have
-one, so App Attest is not active: the builds made for this entry all use the debug provider.
+one). Release builds, including the TestFlight build, use App Attest: the entitlement is in
+`Handover/Handover-Release.entitlements` (Release only, because a free Personal Team can't sign it), and App Attest is
+registered for the app in App Check. Building Release yourself needs a paid Apple Developer Program team.
 
 The app asks Apple's model with the permissive content-transformation guardrails. With the default guardrails,
 clerk notes about cracks, burns or mould are refused as possibly unsafe before any answer comes back. Code still

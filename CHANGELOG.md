@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **iPhone app on TestFlight.** Release builds prove themselves to Firebase App Check with App Attest (DeviceCheck
+  where App Attest isn't supported); the entitlement is Release only, so the free-account install steps in ios/README.md
+  still work. Checked on an iPhone 12 Pro from TestFlight: a cloud double-check came back through App Attest.
+
 - The "same mark" sentence names the pairs of words outright and must quote both reports: Nano and the cloud each
   passed code's check 28 times in 30 (from 23 and 26). /measure compares Nano's recorded run with a recorded cloud run,
   and says which runs were timed; the README gives the cloud's spread over four runs (11 to 13 of 13).
