@@ -6,22 +6,17 @@
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
-In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report (in US terms, the move-out walkthrough report). Anything the
-check-in didn't mention is written up as new, and new marks come out of the tenant's security deposit. But check-ins are often thin. The dent behind the bedroom
-door may be written down, word for word, in a report from two tenancies ago. Finding it means opening years of PDFs
-side by side and reading every room, with the same mark described in different words each time.
+When a tenancy ends in England and Wales, a clerk walks the flat and writes a check-out report (in US terms, the
+move-out walkthrough report). Anything the check-in didn't mention is written up as new, and new marks come out of the
+tenant's security deposit. But check-ins are often thin. The dent behind the bedroom door may already be written down
+in a report from two tenancies ago, in different words. Finding it means opening years of PDFs side by side.
 
-I built Handover after doing that by hand with my own flat's reports. You give it the check-out and any earlier
-reports for the same home. Gemini Nano reads every clerk note in Chrome, on your computer, and looks for each mark the
-check-out calls new in the earlier records of that room. A mark that was already there is struck through, with the
-earlier words quoted and the earlier photo beside it, and its share of the proposed deduction falls away. Ask why,
-and Nano says in one sentence which words in each report name the same mark and the same place. If the
-earlier record called it hairline, light or slight, the line stays open, because it may have got worse. Then the
-tenant and the landlord each agree or dispute every line that's left, on their own device, and sign, and the review
-shows the deduction they agreed. On a disputed line, **Write my case** gives each party a short statement for the
-deposit scheme: code writes the facts and the party's position, Nano writes the sentence that explains the match, and
-the statement is signed with that party's view. Each signature covers the exact lines, amounts and views, so anyone with the code can
-check later that nothing changed, and what's still disputed goes to the deposit scheme as a printable evidence pack.
+I built Handover after doing that by hand with my own flat's reports. Gemini Nano reads every clerk note in Chrome, on
+your computer, and looks for each "new" mark in the earlier records of that room. A mark that was already there is
+struck through with the earlier words quoted, Nano says in one sentence why it's the same mark, and its share of the
+deduction falls away. If the earlier record called it hairline or light, the line stays open, because it may have got
+worse. Then tenant and landlord each agree or dispute every line on their own device, write their case for the
+deposit scheme on a disputed line, and sign.
 
 Deposit disputes are common: 46,950 went to adjudication in England and Wales in the year to March 2025, and damage
 was at issue in 49% of the disputes handled by TDS Insured
@@ -29,23 +24,18 @@ was at issue in 49% of the disputes handled by TDS Insured
 
 ## Try it
 
-Any browser works. In desktop Chrome on a computer that can run Chrome's built-in Gemini Nano
-([requirements](https://developer.chrome.com/docs/ai/get-started)), the sample runs on the device; the first run may
-download the model. In any other browser, the start page offers the sample on **Gemini in the cloud**, after one
-consent that shows the report text, or a **recorded run**: Gemini Nano's own answers on the sample, recorded in
-Chrome, played through the same checks, with "Play 4x faster" and "Skip to the result".
-
 | Try this | Watch what happens |
 |---|---|
-| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | Gemini Nano reads every clerk note on your computer and finds the marks an earlier report already has, in other words. Each match is struck through with the earlier words quoted, gets Nano's one-sentence reason, and its money comes off. The ledger shows 0 characters sent. Without Nano, the same run goes to Gemini in the cloud after one consent. |
-| Open [/measure](https://gethandover.vercel.app/measure) | The sample flat's answer key is public. Run Nano (or the cloud) on it and see each of the 13 marks scored: right, safe, missed or wrong strike. |
-| Click **Compare the photos** on a struck line | Gemini Nano looks at both photos on your computer first; only a photo it sees the mark in goes to the cloud to confirm, after you see both. |
-| On a line marked **Needs a person to look**, click **Ask Gemini in the cloud** | You see the exact prompt and its length first; the ledger records the one cloud call and who agreed. |
-| **Share with the other party**, then open the link as the other party | Each party agrees or disputes every line and signs. On a disputed line, **Write my case** drafts a statement for the deposit scheme. The code also opens in the [iPhone app](ios/). |
-| Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | "Both signatures check out": your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the files and the `openssl` command; the [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review for a deposit scheme. |
+| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | Gemini Nano reads every clerk note on your computer and finds the marks an earlier report already has. Each match is struck through with the earlier words quoted and Nano's one-sentence reason, and its money comes off. The ledger shows 0 characters sent. |
+| Open [/measure](https://gethandover.vercel.app/measure) | The sample's answer key is public. Run Nano or the cloud on it and see each of the 13 marks scored: right, safe, missed or wrong strike. |
+| **Share with the other party**, then open the code as the tenant | Each party agrees or disputes every line and signs. On a disputed line, **Write my case** drafts a statement for the deposit scheme. |
+| On an iPhone, open the [iPhone app](ios/) and tap **No code? Try the sample flat** | Your own copy of the sample, as the tenant. Apple's on-device model double-checks each line through Firebase AI Logic; without Apple Intelligence, a line can go to Gemini in the cloud after you see the exact words. |
+| Open [a signed review](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | Your browser rebuilds what each party signed and checks both signatures. The [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review for a deposit scheme. |
 
-The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
-To use your own reports, drop the PDFs on the start page. They're opened in the browser and never uploaded.
+Nano needs desktop Chrome on a supported computer ([requirements](https://developer.chrome.com/docs/ai/get-started));
+the first run may download the model. In any other browser the sample runs on Gemini in the cloud after one consent
+that shows the text, or as a recorded run of Nano's own answers. The sample flat is made up; its photos are real wear
+in a lived-in home, with metadata removed. Your own PDFs can be dropped on the start page; they're never uploaded.
 
 ## How it works
 
@@ -67,75 +57,59 @@ check-out PDF + earlier PDFs ──► read in the browser (pdf.js), never uploa
         share (consent, text only) ──► Firestore ──► the other party in Chrome or on the iPhone ──► both sign
 ```
 
-The model reads the text and finds candidates; code decides what each line shows. A line is only struck through with
-a quote that code has found word for word in an earlier record, naming the same kind of mark and, where both say,
-the same place. That stops most wrong strikes, not all of them (see the measurements below).
+The model reads and finds candidates; code decides what each line shows. A line is struck only with a quote that
+code has found word for word (ignoring case and punctuation) in an earlier record, naming the same kind of mark and,
+where both say, the same place.
 
-## Why on the device
-
-The person who runs Handover is usually a letting agent with hundreds of flats and years of reports for each. On the
-device, every check-out costs nothing per call, and the reports (which carry tenants' names) are never uploaded. The cloud is a choice per line, never the
-default, which is why the web app pins each call with `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD` instead of letting the SDK fall
-back on its own (more in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)).
+**Why on the device:** the person who runs this is usually a letting agent with hundreds of flats and years of reports
+for each. On the device every check costs nothing, and reports that carry tenants' names are never uploaded. The cloud
+is a choice per line, so the web app pins each call with `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD` rather than letting the
+SDK fall back on its own.
 
 ## Firebase AI Logic in this app
 
 | # | What | Why it matters | Where |
 |---|---|---|---|
-| 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE` | In a browser with Gemini Nano, every note, check and explanation runs on the device; the cloud only ever runs on a line the party sends | [src/ai/firebase.ts](src/ai/firebase.ts), [src/core/review.ts](src/core/review.ts) |
-| 2 | Structured output with a JSON schema | Answers come back as marks from a closed list, so code can compare reports | [src/ai/text.ts](src/ai/text.ts), [src/core/vocabulary.ts](src/core/vocabulary.ts) |
-| 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time, through the Agent Platform (Vertex AI) backend at `global` | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx), [src/ai/firebase.ts](src/ai/firebase.ts) |
-| 4 | App Check: reCAPTCHA Enterprise on the web; on the iPhone, App Attest in the TestFlight build and the debug provider in development builds | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
-| 5 | Firebase AI Logic for iOS (SDK 12.19.3): `.systemModel()`, Apple's on-device model with a typed answer, and `HybridModel(primary: systemModel, secondary: gemini-3.5-flash-lite)` built only after consent | The other party gets a second reading of each shared line on their own iPhone, put through the same quote check, and Apple's model writes the one sentence of their case, put through the same sentence check. On an iPhone without Apple Intelligence, a line can go to Gemini in the cloud once the party has seen the exact words; the ledger records where each answer came from | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/EarlierCheck.swift](ios/Handover/Core/EarlierCheck.swift), [ios/Handover/Core/CaseWriter.swift](ios/Handover/Core/CaseWriter.swift) |
-| 6 | Image input on both sides, one photo per prompt with a JSON schema: Gemini Nano screens each photo `ONLY_ON_DEVICE`, and only a photo Nano sees the mark in goes `ONLY_IN_CLOUD` to confirm | The photo check: as accurate as the cloud alone, with fewer photos sent ([measured](docs/MEASUREMENTS.md)); the party sees both photos and the question first | [src/ai/photo-check.ts](src/ai/photo-check.ts), [src/app/Review.tsx](src/app/Review.tsx) |
-| 7 | Firestore with rules | Lines are fixed once shared; a signature must carry its key and can never be changed; a party's case freezes when they sign; a review both parties signed is closed | [firestore.rules](firestore.rules), [src/core/shared.ts](src/core/shared.ts) |
-| 8 | Gemini Nano writing one plain sentence, `ONLY_ON_DEVICE`, with a JSON schema | Explains why two clerks' different words are the same mark, on the review and in each party's case. Code writes everything around it and checks the sentence first | [src/ai/case.ts](src/ai/case.ts), [src/app/CaseBox.tsx](src/app/CaseBox.tsx) |
+| 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE`, with a JSON schema | Every note, check and explanation runs on the device, as marks from a closed list that code can compare | [src/ai/firebase.ts](src/ai/firebase.ts), [src/ai/text.ts](src/ai/text.ts) |
+| 2 | Gemini in the cloud, `ONLY_IN_CLOUD`, one line at a time (Vertex AI backend) | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx) |
+| 3 | Image input: Nano screens each photo on the device, and only a photo Nano sees the mark in goes to the cloud to confirm | As accurate as the cloud alone, with fewer photos sent ([measured](docs/MEASUREMENTS.md)) | [src/ai/photo-check.ts](src/ai/photo-check.ts) |
+| 4 | Gemini Nano writing one sentence, checked by code first | Says why two clerks' different words are the same mark, on the review and in each party's case | [src/ai/case.ts](src/ai/case.ts) |
+| 5 | Firebase AI Logic for iOS: `.systemModel()` (Apple's on-device model, typed answers) and `HybridModel(primary: systemModel, secondary: gemini-3.5-flash-lite)` built only after consent | The other party's own second reading of each line, and the sentence of their case, on their iPhone through the same checks | [ios/Handover/AI/OnDeviceModel.swift](ios/Handover/AI/OnDeviceModel.swift), [ios/Handover/Core/CaseWriter.swift](ios/Handover/Core/CaseWriter.swift) |
+| 6 | App Check: reCAPTCHA Enterprise on the web, App Attest in the iPhone's TestFlight build | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
+| 7 | Firestore with rules | Lines are fixed once shared; a signature can never change; a party's case freezes when they sign | [firestore.rules](firestore.rules) |
 
 ## Measured accuracy
 
 I measured every model step on clerk reports from my own flat before building on it, with the answer key written
-before any run (the reports stay private). The short version, Gemini Nano on the device against Gemini in the cloud,
-with today's code checks in between:
+before any run (the reports stay private):
 
 | | Gemini Nano, on the device | Gemini in the cloud |
 |---|---|---|
 | Marks already on record, found (8 claims) | 7 of 8 | 6 of 8 |
-| Struck through though no earlier record had it (6 claims) | 1 of 6 | 0 of 6 |
+| Struck though no earlier record had it (6 claims) | 1 of 6 | 0 of 6 |
 | "Why is this the same mark?" sentence passing code's check (30 asks) | 28 of 30 | 28 of 30 |
 | Median time per claim | 4.1 s | 1.1 s |
 
-So the reading and matching run on the device, and the cloud is offered, with consent, where the device can't settle a
-line. Photos are split between the two: asked whether a photo shows a described mark, Nano's "no" was right 8 times
-in 9 but its "yes" often wasn't, and the cloud's "yes" was right about nine times in ten. So Gemini Nano looks at each
-photo on the device first, and a photo goes to the cloud only when Nano sees the mark, for the cloud to confirm. On
-the 77 test questions that found 24 of 45 marks against the cloud's 25, with the same 3 false yeses, and kept 9 photos
-on the device. Every table, the sets and what each number means: [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md). Those reports are private, so
-the same measurement on the public sample flat runs in your browser at [/measure](https://gethandover.vercel.app/measure). I wrote that sample and its key
-myself, so treat it as a check anyone can rerun, not a benchmark. On 26 Nov on my laptop, Gemini Nano got 12 of the 13
-right and sent the 13th (the screw holes) to a person; four cloud runs got 11, 13, 13 and 11. No run struck anything it
-shouldn't.
+On the public sample at [/measure](https://gethandover.vercel.app/measure), Nano got 12 of 13 right on my laptop and
+sent the 13th to a person; four cloud runs got 11, 13, 13 and 11; no run struck anything it shouldn't. I wrote that
+sample and its key, so it's a check anyone can rerun, not a benchmark. Photos, timings and every set:
+[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
-## Signatures anyone can check
+## Signatures and what leaves the device
 
-Signing writes a statement: the review code, the party, the time, and one row per line with the check-out's words,
-the verdict, the earlier quote, the proposed amount and that party's agree or dispute. The party's device signs it
-with ECDSA P-256: a non-extractable Web Crypto key kept in that browser, or on the iPhone a Secure Enclave key where the phone has one, otherwise a Keychain key that can't leave that phone
-([src/core/statement.ts](src/core/statement.ts), [ios/Handover/Core/Statement.swift](ios/Handover/Core/Statement.swift)).
-`/verify/{code}` rebuilds both statements from the review as it stands and checks them in the browser; change one
-word, amount or view and the check fails. Both apps build the statement byte for byte the same way: a shared test
-file ([fixtures/statement-vectors.json](fixtures/statement-vectors.json)) has signatures made by each side, and each
-side's tests verify the other's. There are no accounts, so a key proves a signature hasn't changed, not who holds
-the key: each party can read out their key's fingerprint to the other when they sign.
+Signing writes a statement with one row per line (the check-out's words, the verdict, the earlier quote, the amount
+and that party's view) and signs it with ECDSA P-256: a non-extractable key in the browser, or a Secure Enclave or
+Keychain key on the iPhone ([src/core/statement.ts](src/core/statement.ts)). `/verify/{code}` rebuilds both statements
+and checks them; change one word and the check fails. Both apps build the statement byte for byte alike, and each
+side's tests verify the other's signatures. There are no accounts, so a key proves a signature hasn't changed, not who
+holds it; parties can read out their key's fingerprint when they sign.
 
-## What leaves the device
-
-| When | What | Who decides |
+| When | What leaves the device | Who decides |
 |---|---|---|
-| Reading and checking | Nothing | |
-| **Ask Gemini in the cloud** on one line | The clerk's words for that line and the earlier records of the same room, shown in full first | The party who clicks, recorded in the ledger |
-| **Why is this the same mark?** or **Write my case** | Nothing: Nano writes on the device. In a browser without Nano, the one prompt goes to the cloud only after it's shown in full | The party who clicks |
-| **Share with the other party** | Each line, the earlier records it was checked against and what was found. No photos, PDF, names or address | The party who shares, recorded with the character count |
-| **Sign** | That party's views, the signature and the public key. The private key stays on the device | The party who signs |
+| Reading, checking, explaining | Nothing | |
+| **Ask Gemini in the cloud** on one line | That line's words and the earlier records of the room, shown in full first | The party who clicks, recorded in the ledger |
+| **Share with the other party** | Each line and what was found. No photos, PDF, names or address | The party who shares, with the character count |
+| **Sign** | That party's views, the signature and the public key | The party who signs |
 
 ## Run it yourself
 
@@ -146,23 +120,15 @@ npm run dev
 npm test
 ```
 
-The iPhone app has its own [README](ios/README.md). It opens a shared review by code or link, shows each line with
-Chrome's answer, adds the iPhone's own on-device reading (iPhone 15 Pro or later with Apple Intelligence on), and
-lets that party agree, dispute and sign. Its prompt and checks are ports of the web code, and a parity test compares
-them with answers produced by the web code itself.
+The iPhone app has its own [README](ios/README.md), with steps to install it on your own iPhone with a free Apple account.
 
 ## Limits
 
-- Gemini Nano answers differ a little from run to run. The quote check means a wrong answer leaves a line standing
-  rather than striking it, but which earlier report a match is quoted from can change.
-- Report import knows three clerk formats item by item or room by room. Anything else keeps every photo but may need
-  more reading.
-- A review is opened by its 12-character link; there are no accounts, so each party signs under the role they choose.
-  A signature shows the review hasn't changed since it was signed; comparing key fingerprints is how the parties
-  know whose key it is.
-- The place check knows a short list of places (socket, switch, skirting, high or low level, window, door, radiator,
-  bed head, bath). Two marks in places it doesn't know, or described without a place, aren't told apart.
-- The severity check reads the clerk's words (hairline, light, slight, minor, small, a count like 2x). A clerk who
-  writes "crack" both times for a crack that grew is not caught.
+- Nano's answers vary a little from run to run. A wrong answer leaves a line standing rather than striking it, but
+  which earlier report a match is quoted from can change.
+- Import knows three clerk formats item by item; others keep every photo but may need more reading.
+- The place check knows a short list of places (socket, switch, skirting, window, door, bed head and a few more), and
+  the severity check reads the clerk's words (hairline, light, slight, a count). A crack written as "crack" both times
+  isn't caught growing.
 
 Built for #BuildHybridAI 2026. Licensed under [Apache 2.0](LICENSE).

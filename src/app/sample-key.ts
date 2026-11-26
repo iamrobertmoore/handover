@@ -21,7 +21,7 @@ export interface KeyClaim {
 }
 
 export const SAMPLE_KEY: KeyClaim[] = [
-  { itemRef: '2.1', words: /scuff/i, checkOut: 'scuffing to wall by socket', earlier: 'Rub marks to paintwork beside power point.', truth: 'on record', why: 'Rub marks are scuffing; beside the power point is by the socket. No word in common.' },
+  { itemRef: '2.1', words: /scuff/i, checkOut: 'scuffing to wall by socket', earlier: 'Rub marks to paintwork beside power point.', truth: 'on record', why: 'Rub marks are scuffing; beside the power point is by the socket. No word for the mark or the place is the same.' },
   { itemRef: '2.1', words: /screw|hole/i, checkOut: '3x screw holes above skirting', earlier: '2x plug holes at high level.', truth: 'not on record', why: 'The earlier holes were at high level; these are above the skirting.' },
   { itemRef: '2.2', words: /dirt|mark/i, checkOut: 'dirt marks to wall below switch', earlier: 'Grime to wall beneath switch.', truth: 'on record', why: 'Grime is dirt; beneath the switch is below it.' },
   { itemRef: '3.1', words: /chip|plaster/i, checkOut: 'Chip to plaster on wall corner by stairs', earlier: '', truth: 'not on record', why: 'The earlier report has the stairs walls good and clean.' },
