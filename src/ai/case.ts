@@ -71,7 +71,7 @@ export function sameMarkPrompt(m: { room: string; item: string; words: string; q
   return `Two inventory reports describe the ${m.item.toLowerCase()} in the ${m.room.toLowerCase()}, years apart.
 Check-out report: "${m.words}".
 Earlier report: "${m.quote}".
-In one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, and which name the same place. Quote the words. Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.`;
+In one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: first for the kind of mark, then for the place. Quote words from both reports, in this form: "Blu-tack marks" is the "adhesive residue", and "left door" is the "left-hand door". Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.`;
 }
 
 export function sentencePrompt(f: CaseFacts, kind: SentenceKind): string {
@@ -135,9 +135,11 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
     const compares = COMPARES.exec(t);
     if (compares) problems.push(`compares the marks: "${compares[0]}"`);
     // Grounded in both descriptions: it must use a word from each.
-    const said = new Set(contentWords(t));
-    if (!contentWords(f.words).some((w) => said.has(w))) problems.push("doesn't use the check-out's words");
-    if (!contentWords(f.earlier?.quote ?? '').some((w) => said.has(w))) problems.push("doesn't use the earlier words");
+    // Grounded in both descriptions: it must quote words from each.
+    const quoted = quotes.map((m) => bare(m[1]));
+    const inWords = bare(f.words), inEarlier = bare(f.earlier?.quote ?? '');
+    if (!quoted.some((q) => q.trim() && inWords.includes(q))) problems.push("doesn't quote the check-out's words");
+    if (!quoted.some((q) => q.trim() && inEarlier.includes(q))) problems.push("doesn't quote the earlier words");
   }
   return { ok: problems.length === 0, problems };
 }

@@ -38,6 +38,19 @@ and the quote stays the evidence. I read every sentence that passed: most explai
 before saving. I first had Nano write the whole statement. It kept the facts but often argued the wrong side, so now
 code writes the statement and states the position, and Nano writes only this sentence.
 
+On 26 Nov evening I changed the prompt to ask for the pairs of words outright ("Rub marks" is the "scuffing", and
+"beside power point" is the "by socket"), required a quote from each report, and barred any size comparison. Same 15
+lines, asked twice:
+
+| "Why is this the same mark?", today's prompt | Nano | Cloud |
+|---|---|---|
+| passed code's check within two tries | 28 of 30 | 28 of 30 |
+| median time per try | 2.1 s | 1.0 s |
+
+A prompt that asked only for the words that differ read better when it passed, but passed less often (Nano 21, the
+cloud 24, of 30), so it wasn't kept. Code checks the quotes and the form, not the reasoning: a passing sentence can
+still be vague, which is why it is shown as the model's.
+
 Before the code checks, on the first measurement, the cloud model read notes more accurately, which is why it's
 offered, with consent, on the lines the device can't settle:
 

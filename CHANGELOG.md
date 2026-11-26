@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The "same mark" sentence names the pairs of words outright and must quote both reports: Nano and the cloud each
+  passed code's check 28 times in 30 (from 23 and 26). /measure compares Nano's recorded run with a recorded cloud run,
+  and says which runs were timed; the README gives the cloud's spread over four runs (11 to 13 of 13).
 - **/measure: Measure it yourself.** The sample flat's answer key is public (src/app/sample-key.ts). The page runs the
   review's own steps on Gemini Nano in the browser, on Gemini in the cloud after consent, or on Nano's recorded run,
   scores each against the key line by line (right, safe, missed, wrong strike) with every "same mark" sentence, and

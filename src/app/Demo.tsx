@@ -14,8 +14,7 @@ const CASES = [
     then: { file: 'hall-walls-2024.jpg', words: 'Rub marks to paintwork beside power point.' },
     verdict: 'Already in the 2024 report',
     amount: 45,
-    // Gemini Nano's own sentence from the sample's recorded run, word for word, after code checked it.
-    why: { by: 'Gemini Nano, why it’s the same mark', text: 'Both reports describe "rub marks to paintwork" located "beside a power point" or "by a socket", indicating the same type of mark and location.' },
+    why: { by: 'Gemini Nano, on the device', text: 'matched the two, and code found the earlier words, word for word, in the 2024 report.' },
   },
   {
     kind: 'worse' as const,
@@ -90,7 +89,7 @@ export function Demo() {
         <b className={c.kind === 'already' && landed ? 'gone' : ''}>£{c.amount}</b>
       </div>
       <p className={`demo-why ${landed ? 'on' : ''}`}>
-        <b>{c.why.by}:</b> {c.kind === 'already' ? <mark className="model-words">{c.why.text}</mark> : c.why.text}
+        <b>{c.why.by}:</b> {c.why.text}
       </p>
       <figcaption className="demo-cap">The sample flat: made-up reports, photos of real wear.</figcaption>
       <ol className="demo-pips" aria-hidden="true">

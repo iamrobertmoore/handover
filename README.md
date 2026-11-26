@@ -1,6 +1,6 @@
 # Handover
 
-![The sample flat: a recorded Gemini Nano run at 4x speed puts a sticker on each of 13 marks the check-out calls new: green for the 5 found in an earlier report under different words, yellow for the 2 it called smaller and the 2 a person should look at, red for what is still charged; then, on the hall line, Nano's one sentence on why the two reports' words describe the same mark](docs/demo.gif)
+![The sample flat checked by Gemini Nano: a sticker on each mark the check-out calls new, then Nano's sentence on why the hall scuff is the same mark as the earlier rub marks](docs/demo.gif)
 
 **A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left with a key that never leaves their phone or computer.**
 
@@ -37,13 +37,12 @@ Chrome, played through the same checks, with "Play 4x faster" and "Skip to the r
 
 | Try this | Watch what happens |
 |---|---|
-| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | About two minutes on the device (the first time, Chrome also downloads the model). Marks the earlier tenancy's report already had, in different words, are struck through with those words quoted and the earlier photo next to the new one. Marks it called hairline or light stay open. The header shows how much of the proposed deduction is for marks already recorded, and the ledger shows 0 characters left the device. |
-| On the first struck line in the hall, click **Why is this the same mark?** | Gemini Nano, on the device, says in one sentence why "scuffing to wall by socket" and "Rub marks to paintwork beside power point" are one mark. Code checks the sentence before it's shown: its quotes must be in the reports, it must use words from both, and it can't take a side or mention money. The sentence is highlighted as the model's. |
-| On any line marked **Needs a person to look**, click **Ask Gemini in the cloud** | The device couldn't settle it. In the sample: the brown stains, which the earlier report only covers with "some marking throughout", and the screw holes above the skirting, which Nano matched to plug holes at high level until code saw the places differ. Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
-| Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
-| As the party who disputes a line, click **Write my case** | A statement for the deposit scheme: the clerk's words, the earlier record, the explanation of the match, and your position and amount. Code writes all of it except the highlighted sentence. Save it and it becomes part of what you sign; the evidence pack shows both parties' cases side by side. |
-| Open [gethandover.vercel.app/measure](https://gethandover.vercel.app/measure) | Measure it yourself. The sample flat is made up, so its answer key is public: 13 marks the check-out calls new, and what the earlier report really says about each. Run the review's own steps on Gemini Nano in your browser, on Gemini in the cloud (after consent) or on Nano's recorded run, and see each scored against the key, line by line, with every "why it's the same mark" sentence. Download any run as JSON. |
-| Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | "Both signatures check out": the tenant signed in the iPhone app, the landlord in a browser. It is made from the recorded run of the sample, and says so. Your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the three files and the `openssl` command. The [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review laid out for a deposit scheme. |
+| Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | Gemini Nano reads every clerk note on your computer and finds the marks an earlier report already has, in other words. Each match is struck through with the earlier words quoted, gets Nano's one-sentence reason, and its money comes off. The ledger shows 0 characters sent. Without Nano, the same run goes to Gemini in the cloud after one consent. |
+| Open [/measure](https://gethandover.vercel.app/measure) | The sample flat's answer key is public. Run Nano (or the cloud) on it and see each of the 13 marks scored: right, safe, missed or wrong strike. |
+| Click **Compare the photos** on a struck line | Gemini Nano looks at both photos on your computer first; only a photo it sees the mark in goes to the cloud to confirm, after you see both. |
+| On a line marked **Needs a person to look**, click **Ask Gemini in the cloud** | You see the exact prompt and its length first; the ledger records the one cloud call and who agreed. |
+| **Share with the other party**, then open the link as the other party | Each party agrees or disputes every line and signs. On a disputed line, **Write my case** drafts a statement for the deposit scheme. The code also opens in the [iPhone app](ios/). |
+| Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | "Both signatures check out": your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the files and the `openssl` command; the [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review for a deposit scheme. |
 
 The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
 To use your own reports, drop the PDFs on the start page. They're opened in the browser and never uploaded.
@@ -75,8 +74,7 @@ the same place. That stops most wrong strikes, not all of them (see the measurem
 ## Why on the device
 
 The person who runs Handover is usually a letting agent with hundreds of flats and years of reports for each. On the
-device, every check-out costs nothing per call, the reports (which carry tenants' names) are never uploaded, and it
-works at the property with no signal, while the clerk is still there. The cloud is a choice per line, never the
+device, every check-out costs nothing per call, and the reports (which carry tenants' names) are never uploaded. The cloud is a choice per line, never the
 default, which is why the web app pins each call with `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD` instead of letting the SDK fall
 back on its own (more in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)).
 
@@ -84,7 +82,7 @@ back on its own (more in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)).
 
 | # | What | Why it matters | Where |
 |---|---|---|---|
-| 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE` | Every note, every check and every explanation runs on the device by default; the cloud only ever runs on a line the party sends | [src/ai/firebase.ts](src/ai/firebase.ts), [src/core/review.ts](src/core/review.ts) |
+| 1 | Gemini Nano, `InferenceMode.ONLY_ON_DEVICE` | In a browser with Gemini Nano, every note, check and explanation runs on the device; the cloud only ever runs on a line the party sends | [src/ai/firebase.ts](src/ai/firebase.ts), [src/core/review.ts](src/core/review.ts) |
 | 2 | Structured output with a JSON schema | Answers come back as marks from a closed list, so code can compare reports | [src/ai/text.ts](src/ai/text.ts), [src/core/vocabulary.ts](src/core/vocabulary.ts) |
 | 3 | Gemini in the cloud, `InferenceMode.ONLY_IN_CLOUD`, on one line at a time, through the Agent Platform (Vertex AI) backend at `global` | Only for a line the device couldn't settle, after the party sees the exact prompt | [src/app/Review.tsx](src/app/Review.tsx), [src/ai/firebase.ts](src/ai/firebase.ts) |
 | 4 | App Check: reCAPTCHA Enterprise on the web; on the iPhone, the debug provider in development builds (App Attest is wired in code but needs a paid Apple developer team, which this build doesn't have) | Cloud calls are refused without it | [src/ai/appcheck.ts](src/ai/appcheck.ts), [ios/Handover/AppCheckSetup.swift](ios/Handover/AppCheckSetup.swift) |
@@ -103,7 +101,7 @@ with today's code checks in between:
 |---|---|---|
 | Marks already on record, found (8 claims) | 7 of 8 | 6 of 8 |
 | Struck through though no earlier record had it (6 claims) | 1 of 6 | 0 of 6 |
-| "Why is this the same mark?" sentence passing code's check (30 asks) | 23 of 30 | 26 of 30 |
+| "Why is this the same mark?" sentence passing code's check (30 asks) | 28 of 30 | 28 of 30 |
 | Median time per claim | 4.1 s | 1.1 s |
 
 So the reading and matching run on the device, and the cloud is offered, with consent, where the device can't settle a
@@ -112,10 +110,10 @@ in 9 but its "yes" often wasn't, and the cloud's "yes" was right about nine time
 photo on the device first, and a photo goes to the cloud only when Nano sees the mark, for the cloud to confirm. On
 the 77 test questions that found 24 of 45 marks against the cloud's 25, with the same 3 false yeses, and kept 9 photos
 on the device. Every table, the sets and what each number means: [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md). Those reports are private, so
-the same measurement on the public sample flat runs in your browser at [/measure](https://gethandover.vercel.app/measure). On 26 Nov, one run each on my
-laptop: Gemini Nano got 12 of the 13 right and sent the 13th (the screw holes) to a person; the cloud got 11, and left
-"scuffing and marks to wall above bed" standing where Nano matched it to "Rubbing to paintwork above bed head". Neither
-struck anything it shouldn't. Run it and see whether you get the same.
+the same measurement on the public sample flat runs in your browser at [/measure](https://gethandover.vercel.app/measure). I wrote that sample and its key
+myself, so treat it as a check anyone can rerun, not a benchmark. On 26 Nov on my laptop, Gemini Nano got 12 of the 13
+right and sent the 13th (the screw holes) to a person; four cloud runs got 11, 13, 13 and 11. No run struck anything it
+shouldn't.
 
 ## Signatures anyone can check
 

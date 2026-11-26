@@ -8,16 +8,17 @@ import { replay, type RecordedCall } from '../ai/recorded';
 import { runSample, scoreRun, SAMPLE_KEY, type Outcome, type SampleRun, type Truth } from './sample-key';
 import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER, sampleText } from './sample';
 import SAMPLE_RUN from './sample-run.json';
+import SAMPLE_RUN_CLOUD from './sample-run-cloud.json';
 import { Sticker } from './Sticker';
 
-type Kind = 'device' | 'cloud' | 'recorded';
+type Kind = 'device' | 'cloud' | 'recorded' | 'cloud-recorded';
 interface Done {
   kind: Kind;
   run: SampleRun;
   at: string;
 }
 
-const NAMES: Record<Kind, string> = { device: 'Gemini Nano, this browser', cloud: 'Gemini in the cloud', recorded: 'Gemini Nano, recorded run' };
+const NAMES: Record<Kind, string> = { device: 'Gemini Nano, this browser', cloud: 'Gemini in the cloud, now', recorded: 'Gemini Nano, recorded run', 'cloud-recorded': 'Gemini in the cloud, recorded run' };
 const TRUTH: Record<Truth, string> = { 'on record': 'Already on record', milder: 'On record, but milder', 'not on record': 'Not on record', maybe: 'A maybe' };
 const EXPECT: Record<Truth, 'already' | 'worse' | 'new' | 'look'> = { 'on record': 'already', milder: 'worse', 'not on record': 'new', maybe: 'look' };
 const GOT: Record<string, string> = { already: 'struck', worse: 'kept open, smaller', new: 'stands', look: 'to a person' };
@@ -39,8 +40,9 @@ export function Measure() {
     setBusy({ kind, phase: 'starting', done: 0, total: 0 });
     try {
       const fb = await import('./firebase-app');
-      const model = kind === 'recorded' ? replay(SAMPLE_RUN as RecordedCall[], Infinity).model : kind === 'cloud' ? paced(fb.inCloud, 1_200) : fb.onDevice;
-      const run = await runSample(model, kind === 'cloud' ? 'cloud' : 'on_device', (done, total, phase) => setBusy({ kind, phase, done, total }), kind === 'cloud' ? 'you' : undefined);
+      const model =
+        kind === 'recorded' ? replay(SAMPLE_RUN as RecordedCall[], Infinity).model : kind === 'cloud-recorded' ? replay(SAMPLE_RUN_CLOUD as RecordedCall[], Infinity).model : kind === 'cloud' ? paced(fb.inCloud, 1_200) : fb.onDevice;
+      const run = await runSample(model, kind === 'cloud' || kind === 'cloud-recorded' ? 'cloud' : 'on_device', (done, total, phase) => setBusy({ kind, phase, done, total }), kind === 'cloud' ? 'you' : undefined);
       setRuns((rs) => [...rs.filter((r) => r.kind !== kind), { kind, run, at: new Date().toISOString() }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -67,8 +69,8 @@ export function Measure() {
           <button className="ask-cloud" disabled={Boolean(busy)} onClick={() => setAsking(true)}>
             Run on Gemini in the cloud
           </button>
-          <button className="link" disabled={Boolean(busy)} onClick={() => start('recorded')}>
-            Score Nano’s recorded run
+          <button className="link" disabled={Boolean(busy)} onClick={() => (start('recorded').then(() => start('cloud-recorded')))}>
+            Compare the recorded runs: Nano and the cloud
           </button>
         </div>
         <small>
@@ -130,8 +132,9 @@ export function Measure() {
                 <th>Median time per mark checked</th>
                 {scored.map((r) => (
                   <td key={r.kind} className="figure">
-                    {r.kind === 'recorded' ? 'as recorded: ' : ''}
-                    {(median(r.run.checks.filter((c) => c.step === 'check earlier records').map((c) => c.ms)) / 1000).toFixed(1)} s
+                    {r.kind === 'recorded' || r.kind === 'cloud-recorded'
+                      ? 'replayed, not timed'
+                      : `${(median(r.run.checks.filter((c) => c.step === 'check earlier records').map((c) => c.ms)) / 1000).toFixed(1)} s`}
                   </td>
                 ))}
               </tr>
@@ -146,7 +149,7 @@ export function Measure() {
           <p className="row">
             {scored.map((r) => (
               <button key={r.kind} className="link" onClick={() => download(r)}>
-                Download the {NAMES[r.kind]} run (JSON)
+                Download as JSON: {NAMES[r.kind]}
               </button>
             ))}
           </p>

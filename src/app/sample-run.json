@@ -125,43 +125,48 @@
   "ms": 2610
  },
  {
-  "key": "35c00583",
-  "text": "{\n  \"sentence\": \"Both reports describe \\\"rub marks to paintwork\\\" located \\\"beside a power point\\\" or \\\"by a socket\\\", indicating the same type of mark and location.\"\n}",
-  "ms": 25633
+  "key": "cdc4ac23",
+  "text": "{\"sentence\": \"The words 'scuffing' and 'rub marks' both describe a type of mark, while 'wall' is the same as 'wall'.\"}",
+  "ms": 18552
  },
  {
-  "key": "35c00583",
-  "text": "{\"sentence\": \"Both reports describe \\\"marks to paintwork\\\" near a \\\"power point/socket\\\", indicating the same kind of damage in the same location.\"}",
-  "ms": 1799
+  "key": "223f4995",
+  "text": "{\"sentence\": \"The words \\\"dirt marks\\\" and \\\"grime\\\" both describe a type of mark, and \\\"wall\\\" and \\\"beneath switch\\\" both describe the location of the mark.\"}",
+  "ms": 2072
  },
  {
-  "key": "fe7ada15",
-  "text": "{\"sentence\":\"Both reports describe a mark of \\\"dirt\\\" or \\\"grime\\\" located \\\"beneath switch\\\" on the wall.\"}",
-  "ms": 1574
+  "key": "77d1b57b",
+  "text": "{\"sentence\": \"Grease\"  }",
+  "ms": 808
  },
  {
-  "key": "d1af0b7b",
-  "text": "{\"sentence\": \"Both reports describe a mark of \\\"grease\\\" on the \\\"inner door glass\\\" of the oven.\"}",
-  "ms": 1427
+  "key": "77d1b57b",
+  "text": "{\"sentence\": \"The kind of mark is \\\"grease\\\" in both reports, and the place is \\\"inner door glass\\\" in both reports.\"}",
+  "ms": 1648
  },
  {
-  "key": "abd65ba2",
-  "text": "{\"sentence\":\"Both reports describe a \\\"crack\\\" located \\\"above window\\\" on the \\\"ceiling\\\", indicating the same kind of mark and location.\"}",
-  "ms": 1678
+  "key": "e9b9716e",
+  "text": "{\"sentence\": \"The word \\\"crack\\\" in the check-out report is the same as the word \\\"crack\\\" in the earlier report, and the phrase \\\"corner above window\\\" in the check-out report is the same as the phrase \\\"corner above window\\\" in the earlier report.\"}",
+  "ms": 2773
  },
  {
-  "key": "2b8675a7",
-  "text": "{\"sentence\":\"Both reports describe damage where \\\"scuffing\\\" refers to the mark itself, and \\\"Rubbing to paintwork above bed head\\\" indicates the location where the mark occurred.\"}",
-  "ms": 2034
+  "key": "96f5dcdf",
+  "text": "{\"sentence\": \"Scuffing is the kind of mark similar to 'Rubbing to paintwork above bed head.', and the place is the 'above bed head' similar to 'Rubbing to paintwork above bed head.'\"}",
+  "ms": 2221
  },
  {
-  "key": "49bd0f78",
-  "text": "{\"sentence\": \"Both reports describe a mark called \\\"Limescale\\\" found at the base of the shower screen.\"}",
-  "ms": 1476
+  "key": "96f5dcdf",
+  "text": "{\"sentence\": \"Scuffing\"  ,\"rubbing to paintwork above bed head\"  : \"scuffing\"}",
+  "ms": 1447
  },
  {
-  "key": "627ec951",
-  "text": "{\"sentence\": \"Both reports describe a mark of \\\"mould\\\" or \\\"mildew\\\" found on \\\"sealant\\\" or \\\"silicone seal\\\" located \\\"along bath\\\" or \\\"by bath\\\", indicating a similar type of discoloration in the same area.\"}",
-  "ms": 3224
+  "key": "3a992954",
+  "text": "{\"sentence\": \"The kind of mark is the same: \\\"Limescale\\\" is the \\\"Limescale build-up\\\". The place is the same: \\\"to base of shower screen\\\" is the \\\"base of shower screen\\\".\"}",
+  "ms": 2324
+ },
+ {
+  "key": "3fdaa1d9",
+  "text": "{\"sentence\": \"'Mould' is the 'mould', and 'along bath' is the 'by bath'.\"}",
+  "ms": 1464
  }
 ]

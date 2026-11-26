@@ -82,7 +82,7 @@ describe('code checks a model sentence', () => {
   });
 
     it('rejects a sentence that leaves out either description, invents papers or leaves a placeholder', () => {
-    expect(checkSentence('These describe the same kind of wear on the paintwork in that hall.', f, 'same mark').problems).toContain("doesn't use the check-out's words");
+    expect(checkSentence('These describe the same kind of wear on the paintwork in that hall.', f, 'same mark').problems).toContain("doesn't quote the check-out's words");
     expect(checkSentence('The photos show rub marks and scuffing by the socket are one mark.', f, 'same mark').problems.join()).toMatch(/not in the facts: "photos"/);
     expect(checkSentence('The report dated [date] says rub marks, the same as scuffing by the socket.', f, 'same mark').ok).toBe(false);
   });

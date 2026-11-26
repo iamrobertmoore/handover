@@ -607,3 +607,4 @@ label.money.deposit { margin-top: var(--s4); }
 .measure .small { font-size: 13px; margin-top: var(--s4); }
 .measure .actions .link, .hero .actions a.link { align-self: center; }
 @media (max-width: 760px) { .measure-key { display: block; overflow-x: auto; } }
+.hero .gloss { margin: calc(-1 * var(--s6)) 0 var(--s6); font-size: 13px; color: var(--ink-3); max-width: 48ch; }
