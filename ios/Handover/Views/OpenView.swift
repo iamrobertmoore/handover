@@ -7,6 +7,8 @@ struct OpenView: View {
     let onOpen: (Route) -> Void
     @AppStorage("party") private var partyRaw = Party.tenant.rawValue
     @State private var problem: String?
+    /// True while "No code? Try the sample flat" makes this person's own copy of the sample.
+    @State private var makingSample = false
     /// True while the code field has the keyboard. Every continuous animation on the screen holds still meanwhile,
     /// so each keystroke draws at once.
     @FocusState private var codeFocused: Bool
@@ -66,6 +68,19 @@ struct OpenView: View {
                         .accessibilityIdentifier("open")
                         .id(Self.openButton)
 
+                        Button(action: openSample) {
+                            Text(makingSample ? "Making your copy…" : "No code? Try the sample flat").font(.system(size: 17, weight: .bold))
+                                .frame(maxWidth: .infinity, minHeight: Theme.hit + 8)
+                                .secondaryCapsule(configured && !makingSample)
+                        }
+                        .buttonStyle(PressStyle())
+                        .disabled(!configured || makingSample)
+                        .accessibilityIdentifier("sample")
+                        .accessibilityHint("Opens your own copy of a made-up flat, as the tenant.")
+                        Text("A made-up flat with made-up reports. You get your own copy to agree, dispute and sign, as the tenant.")
+                            .font(.footnote).foregroundStyle(Theme.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+
                         if let problem { Text(problem).foregroundStyle(Theme.redInk).font(.subheadline.weight(.semibold)) }
                         if !configured {
                             Text("This build has no GoogleService-Info.plist, so it cannot reach the shared review. See ios/README.md.")
@@ -100,6 +115,24 @@ struct OpenView: View {
         code = c
         if let linkParty { partyRaw = linkParty.rawValue }
         onOpen(Route(code: c, party: linkParty ?? party))
+    }
+
+    private func openSample() {
+        guard !makingSample else { return }
+        problem = nil
+        codeFocused = false
+        makingSample = true
+        Task {
+            defer { makingSample = false }
+            do {
+                let c = try await ReviewStore.copySample()
+                code = c
+                partyRaw = Party.tenant.rawValue
+                onOpen(Route(code: c, party: .tenant))
+            } catch {
+                problem = (error as? LocalizedError)?.errorDescription ?? "The sample flat could not be copied. Check the connection and try again."
+            }
+        }
     }
 }
 

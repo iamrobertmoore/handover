@@ -5,6 +5,9 @@
 - **iPhone app on TestFlight.** Release builds prove themselves to Firebase App Check with App Attest (DeviceCheck
   where App Attest isn't supported); the entitlement is Release only, so the free-account install steps in ios/README.md
   still work. Checked on an iPhone 12 Pro from TestFlight: a cloud double-check came back through App Attest.
+- **No code? Try the sample flat** on the iPhone's first screen: it copies the made-up sample's shared review to a new
+  code for that person and opens it as the tenant. Only what the landlord shared is copied (the lines, their stances,
+  the first check's ledger), never anyone else's stances, double-checks, cases or signatures (ios/Handover/Core/SampleCopy.swift).
 
 - The "same mark" sentence names the pairs of words outright and must quote both reports: Nano and the cloud each
   passed code's check 28 times in 30 (from 23 and 26). /measure compares Nano's recorded run with a recorded cloud run,

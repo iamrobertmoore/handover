@@ -234,3 +234,23 @@ final class ReviewStore {
         do { try await update(fields) } catch { self.error = error.localizedDescription }
     }
 }
+
+extension ReviewStore {
+    /// "No code? Try the sample flat": copies the sample's template review (SampleCopy.swift) to a new code, and
+    /// returns that code. The person who asked opens it as the tenant.
+    static func copySample() async throws -> String {
+        let reviews = Firestore.firestore().collection("reviews")
+        let template = try await reviews.document(SampleCopy.templateCode).getDocument()
+        guard let data = template.data(), let fresh = SampleCopy.fresh(from: data, at: Clock.iso()) else {
+            throw SampleCopyError.templateMissing
+        }
+        let code = ReviewCode.make()
+        try await reviews.document(code).setData(fresh)
+        return code
+    }
+}
+
+enum SampleCopyError: LocalizedError {
+    case templateMissing
+    var errorDescription: String? { "The sample flat could not be found. Open a review by its code instead." }
+}

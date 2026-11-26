@@ -91,6 +91,13 @@ The Firestore rules the app relies on are in `../firestore.rules`: a review can 
 the lines never change, and only stances, signatures, second readings, ledger entries and each party's cases (frozen
 once that party signs) can be added.
 
+## Try it without a code
+
+On the first screen, **No code? Try the sample flat** makes you your own copy of the made-up sample flat's review
+(shared as the landlord, from the web app's recorded run) and opens it as the tenant. The template it copies is a
+review like any other; only what the landlord shared is copied, so nobody else's answers or signatures come with it
+([Handover/Core/SampleCopy.swift](Handover/Core/SampleCopy.swift)).
+
 ## Install on your own iPhone with a free Apple account
 
 No paid Apple Developer Program membership is needed to put the app on your own phone.
