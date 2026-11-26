@@ -206,7 +206,7 @@ export function Measure() {
         <p className="small muted">
           Right is the key’s answer. Safe is a different answer that costs nobody anything: a mark kept open or sent to a person. Missed is a mark the
           earlier report has that still stands as charged. A wrong strike drops a charge the earlier records don’t support. The key and the scoring are
-          in <code>src/app/sample-key.ts</code>; the measurements on real reports are in the repository’s <code>docs/MEASUREMENTS.md</code>.
+          in <code>src/app/sample-key.ts</code>; the measurements on real reports are in <code>docs/MEASUREMENTS.md</code> in the source.
         </p>
       </section>
 
