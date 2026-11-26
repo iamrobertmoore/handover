@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { replay, type RecordedCall } from '../ai/recorded';
 import { explainMatch } from '../ai/case';
+import { outcome, runSample, scoreRun, SAMPLE_KEY } from './sample-key';
 import { checkLine, linesForNote, notesToRead, tally, type ClaimLine } from '../core/review';
 import SAMPLE_RUN from './sample-run.json';
 import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER } from './sample';
@@ -32,5 +33,24 @@ describe('the sample flat', () => {
       const r = await explainMatch(model, { room: l.room, item: l.item, words: l.words, source: s.source, quote: s.quote });
       expect(r.match?.sentence, l.words).toBeTruthy();
     }
+  });
+
+  it('scores the recorded run against the published answer key', async () => {
+    const { model } = replay(SAMPLE_RUN as RecordedCall[], Infinity);
+    const run = await runSample(model, 'on_device');
+    const s = scoreRun(run.lines);
+    expect(s.counts).toEqual({ right: 12, safe: 1, missed: 0, 'wrong strike': 0, 'not read': 0 });
+    expect(s.extra).toHaveLength(0);
+    expect(s.rows.find((r) => r.outcome === 'safe')?.key.checkOut).toBe('3x screw holes above skirting');
+    expect(run.explained.filter((e) => e.match)).toHaveLength(7);
+  });
+
+  it('never counts a strike on a maybe or a milder record as anything but wrong', () => {
+    expect(outcome('maybe', 'already')).toBe('wrong strike');
+    expect(outcome('milder', 'already')).toBe('wrong strike');
+    expect(outcome('not on record', 'already')).toBe('wrong strike');
+    expect(outcome('on record', 'new')).toBe('missed');
+    expect(outcome('on record', 'worse')).toBe('safe');
+    expect(SAMPLE_KEY).toHaveLength(13);
   });
 });

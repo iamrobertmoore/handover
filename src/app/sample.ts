@@ -159,3 +159,11 @@ export async function loadSample(photos = SAMPLE_PHOTOS, get: (url: string) => P
   const [target, earlier] = await Promise.all([withPhotos(SAMPLE_CHECK_OUT, 'check-out'), withPhotos(SAMPLE_EARLIER, 'earlier')]);
   return { target, earlier };
 }
+
+/** The sample's report text, exactly as the cloud will read it: what the consent dialog shows. */
+export function sampleText(reports: ImportedReport[]) {
+  return reports
+    .map((r) => [r.title + ` (${r.checkInDate ?? '?'} to ${r.checkOutDate ?? '?'})`, ...r.rooms.flatMap((room) => room.items.map((i) => `  ${room.name}, ${i.name}: ${[i.atCheckIn, i.atCheckOut].filter(Boolean).join(' | ')}`))].join('\n'))
+    .join('\n');
+}
+

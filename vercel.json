@@ -1,7 +1,20 @@
 {
   "rewrites": [
-    { "source": "/r/:code", "destination": "/index.html" },
-    { "source": "/verify/:code", "destination": "/index.html" },
-    { "source": "/pack/:code", "destination": "/index.html" }
+    {
+      "source": "/r/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pack/:code",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/measure",
+      "destination": "/index.html"
+    }
   ]
 }

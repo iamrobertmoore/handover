@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **/measure: Measure it yourself.** The sample flat's answer key is public (src/app/sample-key.ts). The page runs the
+  review's own steps on Gemini Nano in the browser, on Gemini in the cloud after consent, or on Nano's recorded run,
+  scores each against the key line by line (right, safe, missed, wrong strike) with every "same mark" sentence, and
+  downloads any run as JSON. First live runs: Nano 12 of 13 right, the cloud 11.
 - Photo check: Gemini Nano looks at each photo on the device first; a photo goes to the cloud only when Nano sees the
   mark, for the cloud to confirm. On the 77 test questions: 24 of 45 found against the cloud's 25, the same 3 false yeses, 9 photos kept on the device.
 - Every match gets Nano's "why it's the same mark" sentence during the run. A "same mark" sentence can no longer compare

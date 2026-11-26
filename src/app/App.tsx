@@ -6,22 +6,24 @@ import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
 import { Shared } from './Shared';
 import { Pack, Verify } from './Proof';
+import { Measure } from './Measure';
 import { Sticker } from './Sticker';
 import { Logo } from './Logo';
 import { Demo } from './Demo';
-import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER } from './sample';
+import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER, sampleText } from './sample';
 import { useRef } from 'react';
-import type { ImportedReport } from '../import/types';
 import type { Party } from './useReview';
 
 type Stage =
   | { at: 'start' }
   | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number>; deposit?: number }
-  | { at: 'shared' | 'verify' | 'pack'; code: string };
+  | { at: 'shared' | 'verify' | 'pack'; code: string }
+  | { at: 'measure' };
 
 const PAGES = { r: 'shared', verify: 'verify', pack: 'pack' } as const;
 /** The page a path names: /r/{code} is the review, /verify/{code} the signature check, /pack/{code} the evidence pack. */
 const stageFromPath = (): Stage => {
+  if (/^\/measure\/?$/.test(location.pathname)) return { at: 'measure' };
   const m = location.pathname.match(/^\/(r|verify|pack)\/([a-z0-9]{12})\/?$/);
   return m ? { at: PAGES[m[1] as keyof typeof PAGES], code: m[2] } : { at: 'start' };
 };
@@ -96,6 +98,8 @@ export function App() {
             setStage({ at: 'shared', code });
           }}
         />
+      ) : stage.at === 'measure' ? (
+        <Measure />
       ) : stage.at === 'verify' ? (
         <Verify code={stage.code} />
       ) : stage.at === 'pack' ? (
@@ -157,6 +161,9 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
                 Or watch a recorded run
               </button>
             ) : null}
+            <a className="link" href="/measure">
+              Measure it yourself
+            </a>
           </div>
           <ul className="legend" aria-label="What the stickers mean">
             <li>
@@ -307,13 +314,6 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
   );
 }
 
-/** The sample's report text, exactly as the cloud will read it: what the consent dialog shows. */
-function sampleText(reports: ImportedReport[]) {
-  return reports
-    .map((r) => [r.title + ` (${r.checkInDate ?? '?'} to ${r.checkOutDate ?? '?'})`, ...r.rooms.flatMap((room) => room.items.map((i) => `  ${room.name}, ${i.name}: ${[i.atCheckIn, i.atCheckOut].filter(Boolean).join(' | ')}`))].join('\n'))
-    .join('\n');
-}
-
 function SampleConsent({ onCancel, onSend }: { onCancel: () => void; onSend: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -327,7 +327,7 @@ function SampleConsent({ onCancel, onSend }: { onCancel: () => void; onSend: () 
         This browser can’t run Gemini Nano. Instead, the sample’s report text below is sent through Firebase to <code>{CLOUD_MODEL}</code>, one clerk note
         or one mark at a time, and every answer goes through the same checks. For the photo check, the sample’s photos are sent too, one at a
         time; they are photos of ordinary wear taken for this demo. The flat is made up. With your own reports, Handover only ever asks the cloud
-        about one line, and only after you agree; your own photos are only ever read on this device.
+        about one line, and only after you agree; your own photos only go to the cloud one line at a time, after you see them.
       </p>
       <pre>{text}</pre>
       <p className="small">

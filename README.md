@@ -42,6 +42,7 @@ Chrome, played through the same checks, with "Play 4x faster" and "Skip to the r
 | On any line marked **Needs a person to look**, click **Ask Gemini in the cloud** | The device couldn't settle it. In the sample: the brown stains, which the earlier report only covers with "some marking throughout", and the screw holes above the skirting, which Nano matched to plug holes at high level until code saw the places differ. Before anything is sent you see the exact prompt and its length. Send it, and the ledger records one cloud call, who agreed, and how many characters went. |
 | Click **Share with the other party**, then open the link as the other party (switch Tenant/Landlord at the top) | Again you see exactly what will be stored first. Each party takes a view on every line and signs. Once both have signed, the review is closed and can't be changed. The code also opens it in the [iPhone app](ios/). |
 | As the party who disputes a line, click **Write my case** | A statement for the deposit scheme: the clerk's words, the earlier record, the explanation of the match, and your position and amount. Code writes all of it except the highlighted sentence. Save it and it becomes part of what you sign; the evidence pack shows both parties' cases side by side. |
+| Open [gethandover.vercel.app/measure](https://gethandover.vercel.app/measure) | Measure it yourself. The sample flat is made up, so its answer key is public: 13 marks the check-out calls new, and what the earlier report really says about each. Run the review's own steps on Gemini Nano in your browser, on Gemini in the cloud (after consent) or on Nano's recorded run, and see each scored against the key, line by line, with every "why it's the same mark" sentence. Download any run as JSON. |
 | Open [a signed review of the sample flat](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | "Both signatures check out": the tenant signed in the iPhone app, the landlord in a browser. It is made from the recorded run of the sample, and says so. Your browser rebuilds what each party signed and checks it. **Check it without this site** gives you the three files and the `openssl` command. The [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review laid out for a deposit scheme. |
 
 The sample flat is made up, but the photos are real wear in a lived-in home, cropped and with all metadata removed.
@@ -110,7 +111,11 @@ line. Photos are split between the two: asked whether a photo shows a described 
 in 9 but its "yes" often wasn't, and the cloud's "yes" was right about nine times in ten. So Gemini Nano looks at each
 photo on the device first, and a photo goes to the cloud only when Nano sees the mark, for the cloud to confirm. On
 the 77 test questions that found 24 of 45 marks against the cloud's 25, with the same 3 false yeses, and kept 9 photos
-on the device. Every table, the sets and what each number means: [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
+on the device. Every table, the sets and what each number means: [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md). Those reports are private, so
+the same measurement on the public sample flat runs in your browser at [/measure](https://gethandover.vercel.app/measure). On 26 Nov, one run each on my
+laptop: Gemini Nano got 12 of the 13 right and sent the 13th (the screw holes) to a person; the cloud got 11, and left
+"scuffing and marks to wall above bed" standing where Nano matched it to "Rubbing to paintwork above bed head". Neither
+struck anything it shouldn't. Run it and see whether you get the same.
 
 ## Signatures anyone can check
 
