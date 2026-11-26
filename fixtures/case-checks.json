@@ -221,7 +221,7 @@
       "sentences": {
         "same mark": "Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'."
       },
-      "text": "The check-out report records \"scuffing to wall by socket\" for the walls in the front door and entrance hall. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'. So the mark was there before this tenancy began, and I dispute the £45 deduction."
+      "text": "The check-out report records \"scuffing to wall by socket\" for Front Door and Entrance Hall, walls. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'. So the mark was there before this tenancy began, and I dispute the £45 deduction."
     },
     {
       "line": "2_1-0",
@@ -233,7 +233,7 @@
       "sentences": {
         "same mark": "Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'."
       },
-      "text": "The check-out report records \"scuffing to wall by socket\" for the walls in the front door and entrance hall. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'. As it was already recorded, I have dropped the £45 deduction."
+      "text": "The check-out report records \"scuffing to wall by socket\" for Front Door and Entrance Hall, walls. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". Both reports describe 'rub marks' on a 'wall' near a 'power point' or 'socket'. As it was already recorded, I have dropped the £45 deduction."
     },
     {
       "line": "2_1-0",
@@ -243,7 +243,7 @@
         "same mark"
       ],
       "sentences": {},
-      "text": "The check-out report records \"scuffing to wall by socket\" for the walls in the front door and entrance hall. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". So the mark was there before this tenancy began, and I dispute the £45 deduction."
+      "text": "The check-out report records \"scuffing to wall by socket\" for Front Door and Entrance Hall, walls. The clerk's report from an earlier tenancy (2022 to 2024) recorded \"Rub marks to paintwork beside power point\". So the mark was there before this tenancy began, and I dispute the £45 deduction."
     },
     {
       "line": "7_1-0",
@@ -251,7 +251,7 @@
       "stance": "agree",
       "asks": [],
       "sentences": {},
-      "text": "The check-out report records \"Crack to ceiling at corner above window\" for the ceiling in the bedroom one (front). The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". The earlier record says hairline. As the mark has changed since, I am claiming the £90 deduction."
+      "text": "The check-out report records \"Crack to ceiling at corner above window\" for Bedroom One (Front), ceiling. The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". The earlier record says hairline. As the earlier record was milder, I am claiming the £90 deduction."
     },
     {
       "line": "7_1-0",
@@ -261,7 +261,7 @@
         "same mark"
       ],
       "sentences": {},
-      "text": "The check-out report records \"Crack to ceiling at corner above window\" for the ceiling in the bedroom one (front). The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". I dispute the £90 deduction."
+      "text": "The check-out report records \"Crack to ceiling at corner above window\" for Bedroom One (Front), ceiling. The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". I dispute the £90 deduction."
     },
     {
       "line": "3_1-0",
@@ -269,7 +269,7 @@
       "stance": "agree",
       "asks": [],
       "sentences": {},
-      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for the walls in the stairs and landing. No earlier report records this mark. I am claiming the £85 deduction."
+      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for Stairs and Landing, walls. No earlier report records this mark. I am claiming the £85 deduction."
     },
     {
       "line": "3_1-0",
@@ -277,7 +277,7 @@
       "stance": "dispute",
       "asks": [],
       "sentences": {},
-      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for the walls in the stairs and landing. No earlier report records this mark. I have dropped the £85 deduction."
+      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for Stairs and Landing, walls. No earlier report records this mark. I have dropped the £85 deduction."
     },
     {
       "line": "3_1-0",
@@ -290,7 +290,7 @@
       "sentences": {
         "own reason": "The chip was already there when I moved in."
       },
-      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for the walls in the stairs and landing. No earlier report records this mark. The chip was already there when I moved in. I dispute the £85 deduction."
+      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for Stairs and Landing, walls. No earlier report records this mark. The chip was already there when I moved in. I dispute the £85 deduction."
     },
     {
       "line": "3_1-0",
@@ -298,7 +298,7 @@
       "stance": "agree",
       "asks": [],
       "sentences": {},
-      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for the walls in the stairs and landing. No earlier report records this mark. I accept the £85 deduction."
+      "text": "The check-out report records \"Chip to plaster on wall corner by stairs\" for Stairs and Landing, walls. No earlier report records this mark. I accept the £85 deduction."
     }
   ],
   "prompts": {

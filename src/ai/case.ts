@@ -142,7 +142,7 @@ const stop = (s: string) => (/[.!?]["”']?$/.test(s.trim()) ? s.trim() : `${s.t
 /** The statement, written by code around the model's sentences (if any passed). */
 export function assembleCase(f: CaseFacts, sentences: Partial<Record<SentenceKind, string>> = {}): string {
   const money = f.amount ? `the £${f.amount} deduction` : 'this charge';
-  const parts = [`The check-out report records "${stop(f.words).replace(/\.$/, '')}" for the ${f.item.toLowerCase()} in the ${f.room.toLowerCase()}.`];
+  const parts = [`The check-out report records "${stop(f.words).replace(/\.$/, '')}" for ${f.room}, ${f.item.toLowerCase()}.`];
   if (f.earlier) parts.push(`${cap(sourceWords(f.earlier.source))} recorded "${stop(f.earlier.quote).replace(/\.$/, '')}".`);
   else parts.push('No earlier report records this mark.');
   if (sentences['same mark']) parts.push(stop(sentences['same mark']));
@@ -153,7 +153,7 @@ export function assembleCase(f: CaseFacts, sentences: Partial<Record<SentenceKin
     parts.push(f.earlier && f.kind === 'already' ? `So the mark was there ${fromThisTenancy(f.earlier.source) ? 'when this tenancy began' : 'before this tenancy began'}, and I dispute ${money}.` : `I dispute ${money}.`);
   else if (p === 'accept') parts.push(`I accept ${money}.`);
   else if (p === 'drop') parts.push(f.kind === 'already' ? `As it was already recorded, I have dropped ${money}.` : `I have dropped ${money}.`);
-  else parts.push(f.kind === 'worse' ? `As the mark has changed since, I am claiming ${money}.` : `I am claiming ${money}.`);
+  else parts.push(f.kind === 'worse' ? `As the earlier record was milder, I am claiming ${money}.` : `I am claiming ${money}.`);
   return parts.join(' ');
 }
 

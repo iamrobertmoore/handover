@@ -98,11 +98,11 @@ describe('the statement code writes around the sentence', () => {
   it('states the position and the amount itself, with the sentence in between', () => {
     const t = assembleCase(caseFacts(hall, 'tenant', 'dispute'), { 'same mark': SAME });
     expect(t).toBe(
-      `The check-out report records "scuffing to wall by socket" for the walls in the front door and entrance hall. The clerk's report from an earlier tenancy (2022 to 2024) recorded "Rub marks to paintwork beside power point". ${SAME} So the mark was there before this tenancy began, and I dispute the £45 deduction.`,
+      `The check-out report records "scuffing to wall by socket" for Front Door and Entrance Hall, walls. The clerk's report from an earlier tenancy (2022 to 2024) recorded "Rub marks to paintwork beside power point". ${SAME} So the mark was there before this tenancy began, and I dispute the £45 deduction.`,
     );
     expect(assembleCase(caseFacts(hall, 'landlord', 'agree'))).toMatch(/I have dropped the £45 deduction\.$/);
-    expect(assembleCase(caseFacts(ceiling, 'landlord', 'agree'))).toMatch(/above window"\. The earlier record says hairline\. As the mark has changed since, I am claiming the £90 deduction\.$/);
-    expect(assembleCase(caseFacts(chip, 'landlord', 'agree'))).toBe('The check-out report records "Chip to plaster on wall corner by stairs" for the walls in the stairs and landing. No earlier report records this mark. I am claiming the £85 deduction.');
+    expect(assembleCase(caseFacts(ceiling, 'landlord', 'agree'))).toMatch(/above window"\. The earlier record says hairline\. As the earlier record was milder, I am claiming the £90 deduction\.$/);
+    expect(assembleCase(caseFacts(chip, 'landlord', 'agree'))).toBe('The check-out report records "Chip to plaster on wall corner by stairs" for Stairs and Landing, walls. No earlier report records this mark. I am claiming the £85 deduction.');
   });
 });
 
