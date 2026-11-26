@@ -94,6 +94,15 @@ final class CaseWriterTests: XCTestCase {
         XCTAssertTrue(CaseWriter.checkSentence("Gemini Nano says rub marks are the scuffing by the socket.", f, .sameMark).problems.contains("mentions the tool"))
         XCTAssertTrue(CaseWriter.checkSentence("Both say \u{201C}rub marks\u{201D} and \u{2018}scuffing\u{2019} by the socket.", f, .sameMark).ok, "curly quotes count as quotes")
         XCTAssertEqual(CaseWriter.checkSentence("Both record rub marks and scuffing near the socket, 45 in all.", f, .sameMark).problems, [], "the amount is a fact")
+        // As bare() in case.ts: articles and full stops or commas aside, word for word; "x/y" is two quotes.
+        XCTAssertEqual(CaseWriter.bare("The rub marks, to paintwork."), " rub marks to paintwork ")
+        XCTAssertEqual(CaseWriter.checkSentence("Both name \"the rub marks\" and \"scuffing\" at the \"power point/socket\".", f, .sameMark).problems, [])
+        XCTAssertEqual(CaseWriter.checkSentence("Both name \"rub marks/gouges\" and \"scuffing\" by the socket.", f, .sameMark).problems,
+                       ["quote not in the reports: \"rub marks/gouges\""])
+        XCTAssertEqual(CaseWriter.checkSentence("Both name \"marks to paint\" and \"scuffing\" by the socket.", f, .sameMark).problems,
+                       ["quote not in the reports: \"marks to paint\""], "whole words only")
+        XCTAssertEqual(CaseWriter.checkSentence("The rub marks by the socket are scuffing that has spread.", f, .sameMark).problems,
+                       ["compares the marks: \"spread\""])
     }
 
     // MARK: Drafting
@@ -204,7 +213,7 @@ final class CaseStoreTests: XCTestCase {
              "amount": 45],
             ["key": "4_1-0", "room": "Kitchen", "item": "Hob", "mark": "stain", "words": "Stain to hob", "earlier": [], "state": ["kind": "look", "reason": "r"]],
         ],
-        "stances": ["2_1-0": ["tenant": "dispute", "landlord": "agree"], "4_1-0": ["tenant": "dispute"]],
+        "stances": ["2_1-0": ["tenant": "dispute", "landlord": "dispute"], "4_1-0": ["tenant": "dispute"]],
         "secondOpinions": [:], "signatures": [:], "ledger": [], "shared": ["chars": 100, "by": "landlord", "at": "x"],
     ]
 
@@ -236,6 +245,17 @@ final class CaseStoreTests: XCTestCase {
         var agreed = review
         agreed.stances["2_1-0"] = ["tenant": "agree", "landlord": "agree"]
         XCTAssertFalse(agreed.needsCase(review.lines[0]))
+        var tenantOnly = review
+        tenantOnly.stances["2_1-0"] = ["tenant": "dispute", "landlord": "agree"]
+        XCTAssertFalse(tenantOnly.needsCase(review.lines[0]), "on a struck line only the landlord disputing counts")
+        var newLine = review.lines[0]
+        newLine.state = .new(reason: "", by: "code")
+        XCTAssertTrue(tenantOnly.needsCase(newLine), "on any other line either party disputing counts")
+        XCTAssertEqual(SharedReview.stanceChoices(review.lines[0].state, .tenant), [.agree])
+        XCTAssertEqual(SharedReview.stanceChoices(review.lines[0].state, .landlord), [.agree, .dispute])
+        XCTAssertEqual(SharedReview.stanceChoices(newLine.state, .tenant), [.agree, .dispute])
+        XCTAssertEqual(StanceWords.options(struck: true, party: .tenant, state: review.lines[0].state).map(\.1), ["Agree: drop"])
+        XCTAssertEqual(StanceWords.options(struck: true, party: .landlord, state: review.lines[0].state).map(\.1), ["Agree: drop", "Dispute: charge"])
     }
 
     func testTheCloudIsAskedOnlyAfterSendAndOnlyWithTheWordsShown() async throws {

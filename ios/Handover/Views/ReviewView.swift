@@ -249,7 +249,9 @@ private struct SignaturesView: View {
             }
             if let d = review.depositSplit {
                 // Where the deposit goes once both have signed; before that, where it would go on the views so far.
-                let held = d.held != 0 ? ", \(Format.pounds(d.held)) held for the deposit scheme" : ""
+                // Disputed money and money without both views yet are said apart, as the web app does: undecided is not disputed.
+                let held = (d.disputed != 0 ? ", \(Format.pounds(d.disputed)) disputed, for the deposit scheme" : "")
+                    + (d.open != 0 ? ", \(Format.pounds(d.open)) not yet agreed" : "")
                 Text("Deposit \(Format.pounds(d.deposit)): \(Text(Format.pounds(d.toTenant)).fontWeight(.heavy).foregroundStyle(Theme.greenInk)) \(review.bothSigned ? "back" : "would go back") to the tenant, \(Format.pounds(d.toLandlord)) to the landlord\(held).")
                     .font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)

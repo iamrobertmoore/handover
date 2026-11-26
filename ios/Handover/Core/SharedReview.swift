@@ -166,10 +166,20 @@ nonisolated struct SharedReview: Equatable, Sendable {
     func partyCase(_ party: Party, _ key: String) -> PartyCase? { cases[party.rawValue]?[key] }
 
     /// A line goes to the deposit scheme when money is proposed for it and either party disputes it, as needsCase()
-    /// in shared.ts.
+    /// in shared.ts. On a struck line the charge is already dropped: only the landlord disputing that (wanting to
+    /// charge) is in dispute.
     func needsCase(_ line: SharedLine) -> Bool {
         guard let a = line.amount, a != 0, !a.isNaN else { return false }
-        return (stances[line.key] ?? [:]).values.contains(Stance.dispute.rawValue)
+        let s = stances[line.key] ?? [:]
+        if case .already = line.state { return s[Party.landlord.rawValue] == Stance.dispute.rawValue }
+        return s.values.contains(Stance.dispute.rawValue)
+    }
+
+    /// The views a party may take on a line, as stanceChoices() in shared.ts: on a struck line the tenant can only
+    /// agree to drop the charge; everyone else gets both.
+    static func stanceChoices(_ state: LineState, _ party: Party) -> [Stance] {
+        if case .already = state, party == .tenant { return [.agree] }
+        return [.agree, .dispute]
     }
 
     /// Lines the check-out still holds against the tenant: everything not struck by an earlier record. A line an
@@ -205,16 +215,18 @@ nonisolated struct SharedReview: Equatable, Sendable {
 
     /// Where the deposit goes, as depositSplit() in shared.ts: the landlord gets what both agreed, the scheme holds
     /// what either disputed and anything without both views, and the rest goes back to the tenant, never below zero.
-    /// Nil when no deposit was given.
+    /// `held` is the two together; `disputed` and `open` (not yet agreed) are kept apart so the screen never calls
+    /// undecided money disputed. Nil when no deposit was given.
     struct DepositSplit: Equatable, Sendable {
-        var deposit: Double, toLandlord: Double, held: Double, toTenant: Double
+        var deposit: Double, toLandlord: Double, held: Double, disputed: Double, open: Double, toTenant: Double
     }
 
     var depositSplit: DepositSplit? {
         guard let deposit, deposit != 0, !deposit.isNaN else { return nil }
         let m = money
         let held = m.disputed + m.open
-        return DepositSplit(deposit: deposit, toLandlord: m.agreed, held: held, toTenant: max(0, deposit - m.agreed - held))
+        return DepositSplit(deposit: deposit, toLandlord: m.agreed, held: held, disputed: m.disputed, open: m.open,
+                            toTenant: max(0, deposit - m.agreed - held))
     }
 
     var rooms: [(room: String, lines: [SharedLine])] {

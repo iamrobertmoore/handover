@@ -126,7 +126,7 @@ final class SharedReviewTests: XCTestCase {
         XCTAssertTrue(r.isRecorded)
         XCTAssertEqual(r.deposit, 2000)
         // Agreed 120 to the landlord; disputed 1250.5 and open 60 held; the rest back to the tenant.
-        XCTAssertEqual(r.depositSplit, SharedReview.DepositSplit(deposit: 2000, toLandlord: 120, held: 1310.5, toTenant: 569.5))
+        XCTAssertEqual(r.depositSplit, SharedReview.DepositSplit(deposit: 2000, toLandlord: 120, held: 1310.5, disputed: 1250.5, open: 60, toTenant: 569.5))
     }
 
     func testTheTenantNeverGetsLessThanNothing() throws {
@@ -150,7 +150,7 @@ final class SharedReviewTests: XCTestCase {
             "stances": ["a": ["tenant": "agree", "landlord": "agree"], "b": ["tenant": "dispute", "landlord": "agree"]],
         ]
         let s = try XCTUnwrap(try XCTUnwrap(SharedReview(data: d)).depositSplit)
-        XCTAssertEqual(s, SharedReview.DepositSplit(deposit: 1200, toLandlord: 505, held: 90, toTenant: 605))
+        XCTAssertEqual(s, SharedReview.DepositSplit(deposit: 1200, toLandlord: 505, held: 90, disputed: 90, open: 0, toTenant: 605))
         XCTAssertEqual(Format.pounds(s.deposit), "\u{00A3}1,200")
     }
 }

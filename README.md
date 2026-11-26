@@ -6,7 +6,7 @@
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
-In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report (in US terms, the move-out inspection). Anything the
+In England and Wales, when a tenancy ends, a clerk walks the flat and writes a check-out report (in US terms, the move-out walkthrough report). Anything the
 check-in didn't mention is written up as new, and new marks come out of the tenant's security deposit. But check-ins are often thin. The dent behind the bedroom
 door may be written down, word for word, in a report from two tenancies ago. Finding it means opening years of PDFs
 side by side and reading every room, with the same mark described in different words each time.

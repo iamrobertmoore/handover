@@ -40,7 +40,7 @@ struct LineRow: View {
                 evidence
                 Readings(store: store, review: review, line: line)
                 VStack(alignment: .leading, spacing: 8) {
-                    Segmented(options: StanceWords.options(struck: isAlready), selected: mine, disabled: locked, idSuffix: line.key) { store.take(line, $0) }
+                    Segmented(options: StanceWords.options(struck: isAlready, party: party, state: line.state), selected: mine, disabled: locked, idSuffix: line.key) { store.take(line, $0) }
                     Text(StanceWords.status(party.other, theirs, struck: isAlready))
                         .font(.footnote).foregroundStyle(Theme.ink3)
                 }
@@ -514,6 +514,12 @@ private struct SourceBadge: View {
 enum StanceWords {
     static func options(struck: Bool) -> [(Stance, String)] {
         struck ? [(.agree, "Agree: drop"), (.dispute, "Dispute: charge")] : [(.agree, "Agree: charge"), (.dispute, "Dispute")]
+    }
+
+    /// The buttons this party gets on a line: on a struck line the tenant only agrees to drop the charge.
+    static func options(struck: Bool, party: Party, state: LineState) -> [(Stance, String)] {
+        let allowed = SharedReview.stanceChoices(state, party)
+        return options(struck: struck).filter { allowed.contains($0.0) }
     }
 
     /// The other party's view in the same words, e.g. "landlord says drop" or "waiting for tenant".

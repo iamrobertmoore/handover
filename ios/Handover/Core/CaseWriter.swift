@@ -138,11 +138,12 @@ nonisolated enum CaseWriter {
 
     /// The neutral question: why do two clerks' different words describe the same mark? It names no party.
     static func sameMarkPrompt(room: String, item: String, words: String, quote: String) -> String {
-        "Two independent inventory clerks described the \(item.lowercased()) in the \(room.lowercased()), years apart.\n"
+        "Two inventory reports describe the \(item.lowercased()) in the \(room.lowercased()), years apart.\n"
             + "Check-out report: \"\(words)\".\n"
             + "Earlier report: \"\(quote)\".\n"
             + "In one plain sentence, explain why these describe the same mark: which words in each name the same kind of mark, "
-            + "and which name the same place. Quote the words. Do not take a side, and do not mention money, dates or people."
+            + "and which name the same place. Quote the words. Do not compare how big or bad the mark is, do not take a side, and do not "
+            + "mention money, dates or people."
     }
 
     static func sentencePrompt(_ f: CaseFacts, _ kind: SentenceKind) -> String {
@@ -172,6 +173,10 @@ nonisolated enum CaseWriter {
     // "Deposit" alone is allowed: limescale is a mineral deposit. The tenancy deposit is not.
     private static let sides = before + "(dispute\(w)*|disagree\(w)*|agree\(w)*|deduct\(w)*|charg\(w)*|unfair|unjust\(w)*|justif\(w)*|(?:tenancy|the|your|my|their) deposit|pay|owe)"
         + after + "|\u{00A3}"
+    /// A "same mark" sentence says why two descriptions are one mark; whether it got worse is code's finding, never
+    /// the model's.
+    private static let compares = before
+        + "(sever\(w)*|differ\(w)*|worse|worsen\(w)*|bigger|larger|smaller|milder|grown|grew|escalat\(w)*|spread|deteriorat\(w)*)" + after
     private static let tool = before + "(as an ai|language model|gemini|nano|handover)" + after
     private static let doubleQuoted = "[\"\u{201C}]([^\"\u{201D}]{2,}?)[\"\u{201D}]"
     private static let singleQuoted = "(?:^|\(space)|[(])['\u{2018}]([^'\u{2018}\u{2019}]{2,}?)['\u{2019}](?=\(space)|[.,;:)!?]|$)"
@@ -183,12 +188,13 @@ nonisolated enum CaseWriter {
         if length < 25 { problems.append("too short") }
         if length > 360 { problems.append("too long") }
         if first("[.!][\"\u{201D}']?$", in: t) == nil { problems.append("ends mid-sentence") }
-        let sources = norm([f.words, f.earlier?.quote ?? "", f.note ?? ""].joined(separator: " | "))
+        // A quote counts if it is in the reports word for word, ignoring "a", "an" and "the"; "x/y" is two quotes.
+        let sources = bare([f.words, f.earlier?.quote ?? "", f.note ?? ""].joined(separator: " | "))
         let quotes = all(doubleQuoted, in: t) + all(singleQuoted, in: t)
         for m in quotes {
             let said = m.groups[0] ?? ""
-            let q = Statement.jsTrim(norm(said).replacingOccurrences(of: "[.,]$", with: "", options: .regularExpression))
-            if !q.isEmpty && !sources.contains(q) { problems.append("quote not in the reports: \"\(said)\"") }
+            let parts = said.components(separatedBy: "/").map(bare).filter { !Statement.jsTrim($0).isEmpty }
+            if parts.contains(where: { !sources.contains($0) }) { problems.append("quote not in the reports: \"\(said)\"") }
         }
         let allowed = allowedNumbers(f)
         for n in all("[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?", in: t).map(\.whole) {
@@ -206,6 +212,7 @@ nonisolated enum CaseWriter {
             if t.contains("\u{00A3}") { problems.append("mentions money") }
         case .sameMark:
             if let side = first(sides, in: t, caseInsensitive: true)?.whole { problems.append("takes a side: \"\(side)\"") }
+            if let word = first(compares, in: t, caseInsensitive: true)?.whole { problems.append("compares the marks: \"\(word)\"") }
             // Grounded in both descriptions: it must use a word from each.
             let said = Set(contentWords(t))
             if !contentWords(f.words).contains(where: said.contains) { problems.append("doesn't use the check-out's words") }
@@ -236,6 +243,15 @@ nonisolated enum CaseWriter {
         }
         if out.last == " " { out.removeLast() }
         return String(out)
+    }
+
+    /// Words as `bare` in case.ts: normalised, full stops and commas made spaces, "a", "an" and "the" dropped, spaces
+    /// squashed, with one space at each end so a match is always of whole words.
+    static func bare(_ s: String) -> String {
+        let words = norm(s).replacingOccurrences(of: "[.,]", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: before + "(a|an|the)" + after, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: space + "+", with: " ", options: .regularExpression)
+        return " \(Statement.jsTrim(words)) "
     }
 
     private static let stopWords: Set<String> = Set(
@@ -280,7 +296,7 @@ nonisolated enum CaseWriter {
         else { parts.append("No earlier report records this mark.") }
         if let s = sentences[.sameMark] { parts.append(stop(s)) }
         let p = position(f)
-        if f.kind == "worse", let why = f.why, !why.isEmpty, p == .claim { parts.append(cap(stop(why))) }
+        let kept = f.kind == "worse" && !(f.why ?? "").isEmpty && p == .claim
         if let s = sentences[.ownReason] { parts.append(stop(s)) }
         switch p {
         case .dispute:
@@ -291,7 +307,7 @@ nonisolated enum CaseWriter {
             }
         case .accept: parts.append("I accept \(money).")
         case .drop: parts.append(f.kind == "already" ? "As it was already recorded, I have dropped \(money)." : "I have dropped \(money).")
-        case .claim: parts.append(f.kind == "worse" ? "As the earlier record was milder, I am claiming \(money)." : "I am claiming \(money).")
+        case .claim: parts.append(kept ? "\(cap(f.why ?? "")), and the check-out doesn't, so I am claiming \(money)." : "I am claiming \(money).")
         }
         return parts.joined(separator: " ")
     }
