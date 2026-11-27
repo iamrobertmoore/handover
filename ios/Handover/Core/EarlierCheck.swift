@@ -63,6 +63,21 @@ nonisolated enum EarlierCheck {
         """
     }
 
+    /// The same question for a plain-text answer. Apple's permissive guardrails cover text answers only, so when the
+    /// typed ask is refused as unsafe (a clerk note about a crack, say), the iPhone asks again this way and code reads
+    /// the JSON out of the text. The fields and the checks are the same as the typed answer's.
+    static func plainTextPrompt(_ prompt: String) -> String {
+        prompt + "\n\nReply with only a JSON object and nothing else, in this shape: "
+            + "{\"verdict\": \"already recorded\" or \"not recorded\" or \"unclear\", \"source\": \"\", \"quote\": \"\"}"
+    }
+
+    /// The JSON object in a text answer: from the first "{" to the last "}", so code fences or a lead-in line don't
+    /// matter. Nil when there is none; the code check then calls the answer invalid.
+    static func jsonObject(in text: String) -> String? {
+        guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end else { return nil }
+        return String(text[start...end])
+    }
+
     /// Lower case, every run of anything but a-z and 0-9 turned into one space, ends trimmed.
     static func squash(_ s: String) -> String {
         var out = ""

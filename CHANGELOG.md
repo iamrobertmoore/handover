@@ -8,6 +8,10 @@
 - **No code? Try the sample flat** on the iPhone's first screen: it copies the made-up sample's shared review to a new
   code for that person and opens it as the tenant. Only what the landlord shared is copied (the lines, their stances,
   the first check's ledger), never anyone else's stances, double-checks, cases or signatures (ios/Handover/Core/SampleCopy.swift).
+- **A refused double-check is asked again as plain text.** On an iPhone 17e, Apple's model answered 6 of the 8 lines it
+  was asked and refused 2 as possibly unsafe, the bedroom ceiling crack among them. Its permissive guardrails cover text
+  answers only, so after a refusal the iPhone asks the same question for plain text, still on the device, and code reads
+  the JSON out of it and checks it as before (ios/Handover/AI/OnDeviceModel.swift).
 
 - The "same mark" sentence names the pairs of words outright and must quote both reports: Nano and the cloud each
   passed code's check 28 times in 30 (from 23 and 26). /measure compares Nano's recorded run with a recorded cloud run,

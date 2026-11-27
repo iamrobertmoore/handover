@@ -133,16 +133,40 @@ nonisolated enum OnDeviceModel {
     /// One question, one fresh session: the answer must not lean on an earlier line's. On-device only: no cloud model
     /// is named, so this can never leave the iPhone.
     static func ask(_ prompt: String) async throws -> ModelAnswer {
-        let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
-        let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
-        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+        do {
+            let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
+            let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
+            return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+        } catch where isRefusal(error) {
+            return try await askAsText(EarlierCheck.plainTextPrompt(prompt))
+        }
     }
 
     /// One sentence for "Write my case", in a fresh session, on the iPhone only.
     static func askSentence(_ prompt: String) async throws -> ModelAnswer {
+        do {
+            let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
+            let response = try await session.respond(to: prompt, generating: SentenceAnswer.self)
+            return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+        } catch where isRefusal(error) {
+            return try await askAsText(prompt + "\n\nReply with only a JSON object and nothing else, in this shape: {\"sentence\": \"\"}")
+        }
+    }
+
+    /// The second try after a refusal: the same question for a plain-text answer, which the permissive guardrails do
+    /// cover (on a real iPhone 17e, 2 of 8 typed asks were refused as unsafe, the bedroom ceiling crack among them).
+    /// Still on the device, in a fresh session; code reads the JSON out of the text and checks it as before.
+    private static func askAsText(_ prompt: String) async throws -> ModelAnswer {
         let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
-        let response = try await session.respond(to: prompt, generating: SentenceAnswer.self)
-        return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+        let response = try await session.respond(to: prompt)
+        return ModelAnswer(raw: EarlierCheck.jsonObject(in: response.content) ?? response.content,
+                           modelVersion: response.rawResponse.modelVersion)
+    }
+
+    /// Whether Apple's model refused to answer on safety grounds, rather than failing some other way.
+    static func isRefusal(_ error: Error) -> Bool {
+        if let e = error as? LanguageModelSession.GenerationError, case .guardrailViolation = e { return true }
+        return String(describing: error).localizedCaseInsensitiveContains("unsafe content")
     }
 
     /// Whether a line needs a model at all: when no earlier record mentions the kind of mark, code settles it.
