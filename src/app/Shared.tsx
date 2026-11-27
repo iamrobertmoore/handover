@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, depositSplit, money, stanceChoices, stanceWords, theirView, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, depositSplit, money, stanceChoices, stanceWords, theirView, waitingFor, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { photoNote, type PhotoCheck } from '../ai/photo-check';
@@ -120,6 +120,8 @@ export function Shared({ code, party }: { code: string; party: Party }) {
         </section>
       ))}
 
+      <SignEnd review={review} party={party} onSign={() => store && act(() => store.sign(code, party, review))} />
+
       <details className="ledger">
         <summary>
           Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} {review.run === 'recorded' ? 'recorded Gemini Nano answers replayed' : 'model calls on a device'} ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
@@ -149,12 +151,50 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
+/** Moves the page to an element and hands it the keyboard, without the smooth scroll when motion is reduced. */
+function goTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Clear of the sticky bar, whatever height it has at this width.
+  const bar = document.querySelector('nav.top')?.getBoundingClientRect().height ?? 0;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar - 16, behavior: still ? 'auto' : 'smooth' });
+  el.focus({ preventScroll: true });
+}
+
+/** The end of the list: after the last line, the party can sign without scrolling back up, or go to a line still
+ * waiting for their view. The signing box at the top stays the one that shows the result. */
+function SignEnd({ review, party, onSign }: { review: SharedReview; party: Party; onSign: () => void }) {
+  if (review.signatures[party]) return null;
+  const waiting = waitingFor(review, party);
+  return (
+    <section className="sign sign-end" aria-label="Signing">
+      {waiting.length ? (
+        <>
+          <p className="verdict">{waiting.length} line{waiting.length === 1 ? '' : 's'} still need{waiting.length === 1 ? 's' : ''} your view</p>
+          <button className="primary" onClick={() => goTo(`line-${waiting[0].key}`)}>
+            {waiting.length === 1 ? 'Go to it' : 'Go to the first one'}
+          </button>
+          <small>Agree or dispute each one, then sign here.</small>
+        </>
+      ) : (
+        <>
+          <p className="verdict">Every line has your view</p>
+          <button className="primary" onClick={() => { onSign(); goTo('sign'); }}>
+            Sign as {party}
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Signatures({ review, code, party, other, disputed, m, verdicts, myKey, onSign }: { review: SharedReview; code: string; party: Party; other: Party; disputed: number; m: ReturnType<typeof money>; verdicts: ReturnType<typeof useVerdicts>; myKey: string; onSign: () => void }) {
   const mine = review.signatures[party];
   const theirs = review.signatures[other];
   const ready = canSign(review, party);
   return (
-    <section className={`sign ${bothSigned(review) ? 'closed' : ''}`}>
+    <section id="sign" tabIndex={-1} className={`sign ${bothSigned(review) ? 'closed' : ''}`}>
       <div>
         <p className="verdict">{bothSigned(review) ? 'Signed by both parties' : 'Sign when every line has your view'}</p>
         {m.proposed > 0 ? (
@@ -215,7 +255,7 @@ function SharedLineRow({ line, review, party, other, closed, onTake, children }:
   const theirs = review.stances[line.key]?.[other];
   const second = review.secondOpinions[line.key];
   return (
-    <li className={`line ${s.kind}`}>
+    <li id={`line-${line.key}`} tabIndex={-1} className={`line ${s.kind}`}>
       <Sticker kind={s.kind} />
       <div className="claim">
         <div className="meta">

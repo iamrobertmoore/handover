@@ -12,6 +12,8 @@
   was asked and refused 2 as possibly unsafe, the bedroom ceiling crack among them. Its permissive guardrails cover text
   answers only, so after a refusal the iPhone asks the same question for plain text, still on the device, and code reads
   the JSON out of it and checks it as before (ios/Handover/AI/OnDeviceModel.swift).
+- **Sign from the bottom of the list.** After the last line, web and iPhone say how many lines still need your view
+  and go to the first one, or, once every line has one, sign right there instead of scrolling back to the top.
 
 - The "same mark" sentence names the pairs of words outright and must quote both reports: Nano and the cloud each
   passed code's check 28 times in 30 (from 23 and 26). /measure compares Nano's recorded run with a recorded cloud run,

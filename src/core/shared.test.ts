@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClaimLine } from './review';
-import { bothSigned, canSign, lineKey, newCode, sharedText, toShared } from './shared';
+import { bothSigned, canSign, lineKey, newCode, sharedText, toShared, waitingFor } from './shared';
 
 const line = (over: Partial<ClaimLine> = {}): ClaimLine => ({
   id: '7.1-0', roomRef: '7', room: 'Bedroom One (Front)', itemRef: '7.1', item: 'Ceiling', mark: 'crack', words: 'Crack to ceiling at corner above window.',
@@ -31,6 +31,15 @@ describe('signing', () => {
   it('lets a party sign only once every line has their view', () => {
     expect(canSign(doc, 'tenant')).toBe(false);
     expect(canSign({ ...doc, stances: { [lineKey('7.1-0')]: { tenant: 'dispute' } } }, 'tenant')).toBe(true);
+  });
+  it('lists the lines still waiting for a view, in the order the rooms are shown', () => {
+    const hall = line({ id: '2.1-0', room: 'Hall' });
+    const bed2 = line({ id: '7.2-0', room: 'Bedroom One (Front)' });
+    const three = toShared([line(), hall, bed2], { by: 'tenant', checkOutDate: null, checkedAgainst: [], stances: {}, checks: [] });
+    expect(waitingFor(three, 'tenant').map((l) => l.key)).toEqual([lineKey('7.1-0'), lineKey('7.2-0'), lineKey('2.1-0')]);
+    const one = { ...three, stances: { [lineKey('7.1-0')]: { tenant: 'agree' as const }, [lineKey('2.1-0')]: { landlord: 'agree' as const } } };
+    expect(waitingFor(one, 'tenant').map((l) => l.key)).toEqual([lineKey('7.2-0'), lineKey('2.1-0')]);
+    expect(waitingFor(one, 'landlord').map((l) => l.key)).toEqual([lineKey('7.1-0'), lineKey('7.2-0')]);
   });
   it('closes when both have signed', () => {
     expect(bothSigned({ ...doc, signatures: { tenant: { at: 'a', device: 'chrome' } } })).toBe(false);

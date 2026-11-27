@@ -189,6 +189,10 @@ nonisolated struct SharedReview: Equatable, Sendable {
     /// A party may sign once they have taken a view on every line.
     func canSign(_ party: Party) -> Bool { !lines.isEmpty && lines.allSatisfy { stance($0.key, party) != nil } }
 
+    /// The lines a party has not yet given a view on, room by room in the order the review shows them, as waitingFor
+    /// in shared.ts.
+    func waiting(_ party: Party) -> [SharedLine] { rooms.flatMap(\.lines).filter { stance($0.key, party) == nil } }
+
     var bothSigned: Bool { signature(.tenant) != nil && signature(.landlord) != nil }
 
     /// The money, from the stances, as money() in shared.ts: a deduction stands where both agree with a line that

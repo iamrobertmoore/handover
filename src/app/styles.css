@@ -384,6 +384,9 @@ label.money input:hover { border-color: var(--ink-3); }
 .sign small { grid-column: 1 / -1; font-size: 13px; color: var(--ink-3); }
 .sign.closed { background: color-mix(in srgb, var(--green) 14%, var(--wall)); }
 .sign.closed .verdict { color: var(--green-ink); }
+.sign-end { margin-top: var(--s8); }
+.line[id]:focus, .sign[id]:focus { outline: none; }
+.line[id]:focus-visible, .sign[id]:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 .money-result { margin: var(--s1) 0 var(--s3); display: grid; gap: 2px; font-size: 15px; color: var(--ink-2); }
 .money-result .lead { font-size: 22px; color: var(--ink); font-weight: 600; }
 .money-result .lead b { font-weight: 800; }

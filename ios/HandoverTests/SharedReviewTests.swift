@@ -56,6 +56,17 @@ final class SharedReviewTests: XCTestCase {
         XCTAssertFalse(r.bothSigned)
     }
 
+    func testListsTheLinesStillWaitingForAViewInTheOrderShown() throws {
+        let r = try XCTUnwrap(SharedReview(data: doc))
+        let shown = r.rooms.flatMap(\.lines).map(\.key)
+        XCTAssertEqual(r.waiting(.tenant).map(\.key), shown.filter { r.stance($0, .tenant) == nil })
+        XCTAssertFalse(r.waiting(.tenant).isEmpty)
+        var d = doc
+        d["stances"] = ["2_1-0": ["tenant": "agree"], "4_1-0": ["tenant": "dispute"], "9_1-0": ["tenant": "agree"]]
+        XCTAssertEqual(try XCTUnwrap(SharedReview(data: d)).waiting(.tenant).count, 0)
+        XCTAssertEqual(try XCTUnwrap(SharedReview(data: d)).waiting(.landlord).map(\.key), shown)
+    }
+
     func testSignOnlyWithAViewOnEveryLineAndClosedWhenBothSigned() throws {
         var d = doc
         d["stances"] = ["2_1-0": ["tenant": "agree"], "4_1-0": ["tenant": "dispute"], "9_1-0": ["tenant": "agree"]]

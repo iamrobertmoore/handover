@@ -129,6 +129,13 @@ export function sharedText(doc: Pick<SharedReview, 'lines'>): string {
 /** A party may sign once they have taken a view on every line. */
 export const canSign = (doc: SharedReview, party: Party) => doc.lines.length > 0 && doc.lines.every((l) => doc.stances[l.key]?.[party]);
 
+/** The lines a party has not yet given a view on, room by room in the order the review shows them. */
+export function waitingFor(doc: SharedReview, party: Party): SharedLine[] {
+  const rooms: string[] = [];
+  for (const l of doc.lines) if (!rooms.includes(l.room)) rooms.push(l.room);
+  return rooms.flatMap((r) => doc.lines.filter((l) => l.room === r && !doc.stances[l.key]?.[party]));
+}
+
 export const bothSigned = (doc: SharedReview) => Boolean(doc.signatures.tenant && doc.signatures.landlord);
 
 /** The money, from the stances: a deduction stands where both agree with a line that still counts; it falls where

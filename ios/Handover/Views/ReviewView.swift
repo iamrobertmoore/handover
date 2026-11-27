@@ -14,10 +14,11 @@ struct ReviewView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let review = store.review {
-                    content(review)
+                    content(review, proxy)
                 } else if store.missing {
                     Text("No review has the code \(store.code). Check the code or the link.").fontWeight(.semibold).foregroundStyle(Theme.redInk)
                 } else {
@@ -28,6 +29,7 @@ struct ReviewView: View {
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 32)
+        }
         }
         .background(Theme.wall.ignoresSafeArea())
         .navigationTitle(store.party == .tenant ? "Tenant" : "Landlord")
@@ -55,20 +57,27 @@ struct ReviewView: View {
         }
     }
 
-    @ViewBuilder private func content(_ r: SharedReview) -> some View {
+    @ViewBuilder private func content(_ r: SharedReview, _ proxy: ScrollViewProxy) -> some View {
         header(r)
         DevicePanel(store: store, review: r)
-        SignaturesView(store: store, review: r)
+        SignaturesView(store: store, review: r).id(Self.signID)
         // Each row's place in the whole review, so the rows rise in one stagger from top to bottom.
         let order = Dictionary(r.rooms.flatMap(\.lines).enumerated().map { ($1.key, $0) }, uniquingKeysWith: { a, _ in a })
         ForEach(r.rooms, id: \.room) { room in
             VStack(alignment: .leading, spacing: 0) {
                 RoomHeading(text: room.room, kinds: room.lines.map { StickerKind($0.state) }).padding(.top, 28)
-                ForEach(room.lines) { LineRow(store: store, review: r, line: $0, index: order[$0.key] ?? 0) }
+                ForEach(room.lines) { LineRow(store: store, review: r, line: $0, index: order[$0.key] ?? 0).id($0.key) }
             }
         }
+        SignEnd(store: store, review: r) { id in
+            if reduceMotion { proxy.scrollTo(id, anchor: .top) } else { withAnimation(.easeOut(duration: 0.5)) { proxy.scrollTo(id, anchor: .top) } }
+        }
+        .padding(.top, 12)
         LedgerView(review: r)
     }
+
+    static let signID = "sign"
+
 
     private func header(_ r: SharedReview) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -203,6 +212,55 @@ private struct DevicePanel: View {
         return "Apple\u{2019}s model is not available on this iPhone, so it cannot double-check marks or write your case itself. The first "
             + "check is still here for every mark. Where a line needs a model, you can ask Gemini in the cloud with your consent: you see "
             + "the exact words first."
+    }
+}
+
+/// The end of the list: after the last line, the party can sign without scrolling back up, or go to a line still
+/// waiting for their view. Signing here takes them up to the signing box, which shows the result.
+private struct SignEnd: View {
+    let store: ReviewStore
+    let review: SharedReview
+    let go: (String) -> Void
+
+    var body: some View {
+        let party = store.party
+        if review.signature(party) == nil {
+            let waiting = review.waiting(party)
+            VStack(alignment: .leading, spacing: 12) {
+                if let first = waiting.first {
+                    Text("\(waiting.count) line\(waiting.count == 1 ? "" : "s") still need\(waiting.count == 1 ? "s" : "") your view")
+                        .font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Button { go(first.key) } label: {
+                        Text(waiting.count == 1 ? "Go to it" : "Go to the first one").font(.body.weight(.bold))
+                            .padding(.horizontal, 24)
+                            .frame(minHeight: Theme.hit)
+                            .primaryCapsule(true)
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityIdentifier("goToWaiting")
+                    Text("Agree or dispute each one, then sign here.").font(.footnote).foregroundStyle(Theme.ink2)
+                } else {
+                    Text("Every line has your view")
+                        .font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Theme.ink)
+                    Button {
+                        store.sign()
+                        go(ReviewView.signID)
+                    } label: {
+                        Text("Sign as \(party.rawValue)").font(.body.weight(.bold))
+                            .padding(.horizontal, 24)
+                            .frame(minHeight: Theme.hit)
+                            .primaryCapsule(true)
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityIdentifier("signAtEnd")
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .raisedPanel()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("signEnd")
+        }
     }
 }
 
