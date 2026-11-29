@@ -89,7 +89,7 @@ export function toShared(
   const at = opts.at ?? new Date().toISOString();
   const shared = lines
     .filter((l): l is ClaimLine & { state: SharedLine['state'] } => l.state.kind !== 'checking')
-    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text }) => ({ source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}), ...(l.photo ? { photo: { verdict: l.photo.verdict, src: l.photo.src } } : {}), ...(l.match ? { match: { sentence: l.match.sentence, src: l.match.src } } : {}) }));
+    .map((l) => ({ key: lineKey(l.id), room: l.room, item: l.item, mark: l.mark, words: l.words, earlier: l.earlier.map(({ source, text, via }) => ({ source: via ? `${source} (${via})` : source, text })), state: l.state, ...(opts.amounts?.[l.id] ? { amount: opts.amounts[l.id] } : {}), ...(l.photo ? { photo: { verdict: l.photo.verdict, src: l.photo.src } } : {}), ...(l.match ? { match: { sentence: l.match.sentence, src: l.match.src } } : {}) }));
   const stances: SharedReview['stances'] = {};
   for (const [id, s] of Object.entries(opts.stances)) stances[lineKey(id)] = s;
   const doc: SharedReview = {

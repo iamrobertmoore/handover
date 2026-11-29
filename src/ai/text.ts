@@ -154,6 +154,9 @@ export interface EarlierRecord {
   text: string;
   /** The clerk's photos of that item on that date, for showing beside the line. Never sent to a model. */
   photos?: ReportPhoto[];
+  /** How the words were got, when not from a text PDF: "read by Gemini Nano from a photo of page 2". Not part of any
+   *  prompt; added to a strike's source so everyone who sees the quote sees where it came from. */
+  via?: string;
 }
 
 export const earlierSchema = () => ({

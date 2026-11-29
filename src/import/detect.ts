@@ -9,7 +9,7 @@ export type ReportFormat = ImportedReport['format'];
 
 export interface Detection {
   format: ReportFormat;
-  scores: Record<Exclude<ReportFormat, 'unknown'>, number>;
+  scores: Record<Exclude<ReportFormat, 'unknown' | 'photo'>, number>;
   warnings: string[];
 }
 
@@ -37,7 +37,7 @@ export function detectFormat(doc: DocumentModel): Detection {
   if (count(lines, /^Room\s*\/\s*item\b/i) >= 1) scores.word += 1;
   if (count(lines, /^PICTURES OF\b/) >= 1) scores.word += 1;
 
-  const ranked = (Object.entries(scores) as [Exclude<ReportFormat, 'unknown'>, number][]).sort((a, b) => b[1] - a[1]);
+  const ranked = (Object.entries(scores) as [Exclude<ReportFormat, 'unknown' | 'photo'>, number][]).sort((a, b) => b[1] - a[1]);
   const [best, bestScore] = ranked[0];
   if (bestScore < MIN_SCORE) {
     return {

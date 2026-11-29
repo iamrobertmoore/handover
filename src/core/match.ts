@@ -2,6 +2,7 @@
 // differ only by decoration ("BEDROOM ONE (FRONT)" against "Bedroom one"), so no model is needed here.
 import type { ImportedReport, ReportItem, ReportRoom } from '../import/types';
 import type { EarlierRecord } from '../ai/text';
+import { readFromLabel } from '../import/photo-report';
 
 const STOP = new Set(['and', 'the', 'of', 'to', 'room']);
 export const roomTokens = (name: string) =>
@@ -75,7 +76,7 @@ export function earlierRecordsFor(report: ImportedReport, roomRef: string, itemR
     for (const match of matchRooms(room.name, rep.rooms)) {
       for (const it of match.items) {
         const text = [it.atCheckIn, it.atCheckOut].filter(useful).join(' | ');
-        if (text) out.push({ source: label(rep, match, it, 'report'), text, photos: photosOf(match, it) });
+        if (text) out.push({ source: label(rep, match, it, 'report'), text, photos: photosOf(match, it), ...(it.readFrom ? { via: readFromLabel(it.readFrom.page) } : {}) });
       }
     }
   }

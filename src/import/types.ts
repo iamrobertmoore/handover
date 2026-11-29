@@ -21,6 +21,8 @@ export interface ReportItem {
   /** The clerk's text, verbatim, for each column the report has. */
   atCheckIn: string;
   atCheckOut: string;
+  /** Set when Gemini Nano read this item from a photo or scan of the page (src/import/photo-report.ts). */
+  readFrom?: { page: number };
 }
 
 export interface ReportRoom {
@@ -31,7 +33,7 @@ export interface ReportRoom {
 }
 
 export interface ImportedReport {
-  format: 'inventorybase' | 'isurvey' | 'word' | 'unknown';
+  format: 'inventorybase' | 'isurvey' | 'word' | 'photo' | 'unknown';
   kind: ReportKind;
   title: string;
   /** ISO dates where the report states them. */

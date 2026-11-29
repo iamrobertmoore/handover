@@ -131,6 +131,13 @@ export function stateFrom(
 
 const withSrc = (s: LineState, src: { src?: string }): LineState => (s.kind === 'checking' ? s : { ...s, ...src });
 
+/** A quote from a record that was read from a photo says so in its source, wherever the strike is shown or shared. */
+export function withVia(s: LineState, earlier: { source: string; via?: string }[]): LineState {
+  if (s.kind !== 'already' && s.kind !== 'worse') return s;
+  const via = earlier.find((r) => r.source === s.source)?.via;
+  return via ? { ...s, source: `${s.source} (${via})` } : s;
+}
+
 function stateOf(v: Awaited<ReturnType<typeof checkClaim>>, by: Where): LineState {
   if (v.verdict === 'already recorded')
     return v.worse ? { kind: 'worse', source: v.source, quote: v.quote, by, why: v.worse } : { kind: 'already', source: v.source, quote: v.quote, by };
@@ -158,7 +165,7 @@ export async function checkLine(model: TextModel, line: ClaimLine, where: Where,
   const sent = ran === 'cloud' && line.earlier.length ? claimText(line).length : 0;
   const outcome = 'worse' in v && v.worse ? 'recorded before, may be worse' : v.verdict;
   if (line.earlier.length) log({ where: ran, step: 'check earlier records', ms: v.ms, sent, outcome, consentBy: ran === 'cloud' ? consentBy : undefined, at: now() });
-  const state = stateFrom(v, where);
+  const state = withVia(stateFrom(v, where), line.earlier);
   // Say when the cloud was asked too, so a line it could not settle does not look untouched.
   return state.kind === 'look' && where === 'cloud' ? { ...state, by: 'cloud' } : state;
 }
