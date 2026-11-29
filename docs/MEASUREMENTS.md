@@ -57,6 +57,25 @@ grease, the limescale): there is nothing to explain, and the line says code saw 
 matches a word to itself is now refused. On the sample, Nano is asked on 4 lines instead of 7. The 30-ask tables above
 were measured before this rule.
 
+Later on 29 Nov reviewers found Nano's hall sentence still ended "'wall' is the same as 'wall'": one pair differed, so
+it passed. Now a sentence that quotes the same words twice is refused (src/ai/case.ts, `pairProblems`; the iPhone has
+the same check), and the prompt adds "Pair only words that differ: never say a word is the same as itself." Because
+that changed the prompt, the sample's recorded runs were re-recorded for the sentence step only: every other answer is
+the one Nano or the cloud gave on 26 Nov to the unchanged prompt, and the new prompts were asked live (Nano in Chrome
+on my laptop; the cloud through the consented path on /measure). Sentences that passed code's check, sample, one run:
+
+| "Why is this the same mark?", sample, 29 Nov rules | Gemini Nano | Cloud |
+|---|---|---|
+| lines asked | 4 | 6 |
+| passed within two tries | 3 | 5 |
+
+Nano's hall sentence now reads "'Rub marks' is the 'scuffing to wall', and 'beside power point' is the 'by socket'."
+(its first try came back as broken JSON). Two refusals show the rule at work: Nano's first try on the bathroom
+sealant ended "'bath' is along the 'bath'", and the cloud's grease sentence said "'inner door glass' is the 'inner door
+glass'". Bedroom Two still gets no sentence from Nano. The cloud is asked on two lines Nano isn't (grease, limescale)
+because its own reading of them differs: on limescale it quoted only "Limescale build-up to base", so the words no
+longer all match.
+
 ## Apple's on-device model on a real iPhone
 
 On 27 Nov the iPhone app (TestFlight) ran "Double-check all" on a copy of the sample, as the tenant, on an iPhone 17e

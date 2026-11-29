@@ -97,7 +97,9 @@ before any run (the reports stay private):
 
 On the public sample at [/measure](https://gethandover.vercel.app/measure), one Nano run on my laptop got 12 of 13 right
 and sent the 13th to a person; four cloud runs got 11, 13, 13 and 11; and Apple's on-device model, run through the
-iPhone app on a real iPhone 17e, got 11 of 13. No run struck anything it shouldn't. I wrote that
+iPhone app on a real iPhone 17e, got 11 of 13. No run struck anything it shouldn't. The "same mark" sentence there is
+re-recorded under today's rules (29 Nov: no sentence where both reports use the same words, and none that sets a word
+against itself): Nano 3 of 4 passed, the cloud 5 of 6; the 28 of 30 above was asked before those rules. I wrote that
 sample and its key, so it's a check anyone can rerun, not a benchmark. Photos, timings and every set:
 [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
