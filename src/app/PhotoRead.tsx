@@ -36,7 +36,7 @@ function models(mode: PhotoMode): { gate: ImageModel; read: ImageModel; skip?: (
 
 interface Props {
   pages: PageImage[];
-  /** What these pages are, in a sentence ("the made-up sample's 2024 report, rendered and made to look like phone photos"). */
+  /** What these pages are, in a sentence ("the made-up sample's 2024 report, printed and photographed on an iPhone"). */
   about: string;
   mode: PhotoMode;
   onUse: (report: ImportedReport) => void;

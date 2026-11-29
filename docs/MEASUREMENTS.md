@@ -227,6 +227,11 @@ now drops a leading reference number from room and item names before comparing; 
 failed the agreement check on those numbers alone. A page took 22 to 23 seconds (two reads and the check), the first
 44 seconds while the model loaded, and the terms page 3 seconds.
 
+Later on 29 Nov I printed the sample's 2024 report and photographed the four pages on an iPhone, in daylight on a
+table, and those photos replaced the rendered pages on the start page (metadata removed). Nano's live run on them:
+the page check dropped the terms page, both reads agreed on all 12 lines, every note word for word, nothing invented,
+5 to 17 seconds per model call. That run is the one replayed for browsers without Nano.
+
 Every strike that quotes a line read this way says so in its source ("read by Gemini Nano from a photo of page 3"),
 on the review, the shared review and the evidence pack. These are one run per image on one laptop; the real pages
 come from one report.

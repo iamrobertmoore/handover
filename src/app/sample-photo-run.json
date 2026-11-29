@@ -1,52 +1,52 @@
 [
  {
-  "key": "0c77cfec",
-  "text": "{\n  \"inventory\": true,\n  \"rooms\": [\n    \"Entrance Hall\",\n    \"Stairs and Landing\"\n  ],\n  \"checkIn\": \"2022-09-01\",\n  \"checkOut\": \"2024-08-28\"\n}",
-  "ms": 23127
+  "key": "bc25fff3",
+  "text": "{\"inventory\":true,\"rooms\":[\"Entrance Hall\",\"Stairs and Landing\"],\"checkIn\":\"2022-09-01\",\"checkOut\":\"2024-08-28\"}",
+  "ms": 16533
  },
  {
-  "key": "dfe1e389",
-  "text": "{\n  \"entries\": [\n    {\n      \"room\": \"Entrance Hall\",\n      \"item\": \"Walls\",\n      \"atCheckIn\": \"Painted white. Good condition.\",\n      \"atCheckOut\": \"Rub marks to paintwork beside power point. 2x plug holes at high level.\"\n    },\n    {\n      \"room\": \"Entrance Hall\",\n      \"item\": \"Light switch\",\n      \"atCheckIn\": \"White plastic. Working.\",\n      \"atCheckOut\": \"Grime to wall beneath switch.\"\n    },\n    {\n      \"room\": \"Stairs and Landing\",\n      \"item\": \"Walls\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Good, clean.\"\n    },\n    {\n      \"room\": \"Stairs and Landing\",\n      \"item\": \"Ceiling\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Good.\"\n    }\n  ]\n}",
-  "ms": 10746
+  "key": "b6537afe",
+  "text": "{\"entries\": [ {\"room\": \"Entrance Hall\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good condition.\", \"atCheckOut\": \"Rub marks to paintwork beside power point. 2x plug holes at high level.\"}, {\"room\": \"Entrance Hall\", \"item\": \"Light switch\", \"atCheckIn\": \"White plastic. Working.\", \"atCheckOut\": \"Grime to wall beneath switch.\"}, {\"room\": \"Stairs and Landing\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good, clean.\"}, {\"room\": \"Stairs and Landing\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good.\"}]}",
+  "ms": 8726
  },
  {
-  "key": "dfe1e389",
-  "text": "{\n  \"entries\": [\n    {\n      \"room\": \"Entrance Hall\",\n      \"item\": \"Walls\",\n      \"atCheckIn\": \"Painted white. Good condition.\",\n      \"atCheckOut\": \"Rub marks to paintwork beside power point. 2x plug holes at high level.\"\n    },\n    {\n      \"room\": \"Entrance Hall\",\n      \"item\": \"Light switch\",\n      \"atCheckIn\": \"White plastic. Working.\",\n      \"atCheckOut\": \"Grime to wall beneath switch.\"\n    },\n    {\n      \"room\": \"Stairs and Landing\",\n      \"item\": \"Walls\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Good, clean.\"\n    },\n    {\n      \"room\": \"Stairs and Landing\",\n      \"item\": \"Ceiling\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Good.\"\n    }\n  ]\n}",
-  "ms": 10612
+  "key": "b6537afe",
+  "text": "{\"entries\": [{\"room\": \"Entrance Hall\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good condition.\", \"atCheckOut\": \"Rub marks to paintwork beside power point. 2x plug holes at high level.\"}, {\"room\": \"Entrance Hall\", \"item\": \"Light switch\", \"atCheckIn\": \"White plastic. Working.\", \"atCheckOut\": \"Grime to wall beneath switch.\"}, {\"room\": \"Stairs and Landing\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good, clean.\"}, {\"room\": \"Stairs and Landing\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good.\"}]}",
+  "ms": 11453
  },
  {
-  "key": "83b1d240",
-  "text": "{\n  \"inventory\": true,\n  \"rooms\": [\n    \"Kitchen\",\n    \"Living Room\"\n  ],\n  \"checkIn\": \"2022-09-01\",\n  \"checkOut\": \"2024-08-28\"\n}",
-  "ms": 3990
+  "key": "09ed384d",
+  "text": "{\"inventory\": true, \"rooms\": [\"Kitchen\", \"Living Room\"], \"checkIn\": \"2022-09-01\", \"checkOut\": \"2024-08-28\"}",
+  "ms": 5947
  },
  {
-  "key": "550a29b9",
-  "text": "{\"entries\": [ {\"room\": \"5 Kitchen\", \"item\": \"Worktops\", \"atCheckIn\": \"Laminate, oak effect. Good.\", \"atCheckOut\": \"Minor scratches beside sink. Clean.\"}, {\"room\": \"5 Kitchen\", \"item\": \"Oven\", \"atCheckIn\": \"Clean, all shelves present.\", \"atCheckOut\": \"Light grease to inner door glass.\"}, {\"room\": \"6 Living Room\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good.\"}, {\"room\": \"6 Living Room\", \"item\": \"Floor\", \"atCheckIn\": \"Laminate, grey oak effect. Good.\", \"atCheckOut\": \"Light scratches by window. Some marking throughout.\"}]}",
-  "ms": 8099
+  "key": "96f1d6b4",
+  "text": "{\"entries\":[{\"room\":\"Kitchen\",\"item\":\"Worktops\",\"atCheckIn\":\"Laminate, oak effect. Good.\",\"atCheckOut\":\"Minor scratches beside sink. Clean.\"},{\"room\":\"Kitchen\",\"item\":\"Oven\",\"atCheckIn\":\"Clean, all shelves present.\",\"atCheckOut\":\"Light grease to inner door glass.\"},{\"room\":\"Living Room\",\"item\":\"Ceiling\",\"atCheckIn\":\"Painted white. Good.\",\"atCheckOut\":\"Good.\"},{\"room\":\"Living Room\",\"item\":\"Floor\",\"atCheckIn\":\"Laminate, grey oak effect. Good.\",\"atCheckOut\":\"Light scratches by window. Some marking throughout.\"}]}",
+  "ms": 8683
  },
  {
-  "key": "550a29b9",
-  "text": "{\n  \"entries\": [\n    {\n      \"room\": \"Kitchen\",\n      \"item\": \"Worktops\",\n      \"atCheckIn\": \"Laminate, oak effect. Good.\",\n      \"atCheckOut\": \"Minor scratches beside sink. Clean.\"\n    },\n    {\n      \"room\": \"Kitchen\",\n      \"item\": \"Oven\",\n      \"atCheckIn\": \"Clean, all shelves present.\",\n      \"atCheckOut\": \"Light grease to inner door glass.\"\n    },\n    {\n      \"room\": \"Living Room\",\n      \"item\": \"Ceiling\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Good.\"\n    },\n    {\n      \"room\": \"Living Room\",\n      \"item\": \"Floor\",\n      \"atCheckIn\": \"Laminate, grey oak effect. Good.\",\n      \"atCheckOut\": \"Light scratches by window. Some marking throughout.\"\n    }\n  ]\n}",
-  "ms": 10291
+  "key": "96f1d6b4",
+  "text": "{\"entries\": [{\"room\": \"Kitchen\", \"item\": \"Worktops\", \"atCheckIn\": \"Laminate, oak effect. Good.\", \"atCheckOut\": \"Minor scratches beside sink. Clean.\"}, {\"room\": \"Kitchen\", \"item\": \"Oven\", \"atCheckIn\": \"Clean, all shelves present.\", \"atCheckOut\": \"Light grease to inner door glass.\"}, {\"room\": \"Living Room\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Good.\"}, {\"room\": \"Living Room\", \"item\": \"Floor\", \"atCheckIn\": \"Laminate, grey oak effect. Good.\", \"atCheckOut\": \"Light scratches by window. Some marking throughout.\"}]}",
+  "ms": 9945
  },
  {
-  "key": "fb912a65",
-  "text": "{\n  \"inventory\": true,\n  \"rooms\": [\n    \"Bedroom One\",\n    \"Bedroom Two\",\n    \"Bathroom\"\n  ],\n  \"checkIn\": \"2022-09-01\",\n  \"checkOut\": \"2024-08-28\"\n}",
-  "ms": 4346
+  "key": "fc9801b0",
+  "text": "{\"inventory\": true, \"rooms\": [\"Bedroom One\", \"Bedroom Two\", \"Bathroom\"], \"checkIn\": \"2022-09-01\", \"checkOut\": \"2024-08-28\"}",
+  "ms": 5194
  },
  {
-  "key": "360d2b70",
+  "key": "f43116b5",
   "text": "{\n  \"entries\": [\n    {\n      \"room\": \"Bedroom One\",\n      \"item\": \"Ceiling\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Hairline crack to ceiling at corner above window.\"\n    },\n    {\n      \"room\": \"Bedroom Two\",\n      \"item\": \"Walls\",\n      \"atCheckIn\": \"Painted white. Good.\",\n      \"atCheckOut\": \"Rubbing to paintwork above bed head.\"\n    },\n    {\n      \"room\": \"Bathroom\",\n      \"item\": \"Shower screen\",\n      \"atCheckIn\": \"Glass, clean.\",\n      \"atCheckOut\": \"Limescale build-up to base of shower screen.\"\n    },\n    {\n      \"room\": \"Bathroom\",\n      \"item\": \"Sealant\",\n      \"atCheckIn\": \"White silicone, good.\",\n      \"atCheckOut\": \"Mildew to silicone seal along bath.\"\n    }\n  ]\n}",
-  "ms": 10615
+  "ms": 13445
  },
  {
-  "key": "360d2b70",
-  "text": "{\"entries\": [{\"room\": \"8 Bedroom One\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Hairline crack to ceiling at corner above window.\"}, {\"room\": \"9 Bedroom Two\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good.\", \"atCheckOut\": \"Rubbing to paintwork above bed head.\"}, {\"room\": \"10 Bathroom\", \"item\": \"Shower screen\", \"atCheckIn\": \"Glass, clean.\", \"atCheckOut\": \"Limescale build-up to base of shower screen.\"}, {\"room\": \"10 Bathroom\", \"item\": \"Sealant\", \"atCheckIn\": \"White silicone, good.\", \"atCheckOut\": \"Mildew to silicone seal along bath.\"}]}",
-  "ms": 8277
+  "key": "f43116b5",
+  "text": "{\"entries\": [{\"room\": \"Bedroom One\", \"item\": \"Ceiling\", \"atCheckIn\": \"Painted white. Good\", \"atCheckOut\": \"Hairline crack to ceiling at corner above window.\"}, {\"room\": \"Bedroom Two\", \"item\": \"Walls\", \"atCheckIn\": \"Painted white. Good\", \"atCheckOut\": \"Rubbing to paintwork above bed head.\"}, {\"room\": \"Bathroom\", \"item\": \"Shower screen\", \"atCheckIn\": \"Glass, clean.\", \"atCheckOut\": \"Limescale build-up to base of shower screen.\"}, {\"room\": \"Bathroom\", \"item\": \"Sealant\", \"atCheckIn\": \"White silicone, good.\", \"atCheckOut\": \"Mildew to silicone seal along bath.\"}]}",
+  "ms": 11515
  },
  {
-  "key": "87dc35df",
+  "key": "0716e482",
   "text": "{\"inventory\": false, \"rooms\": [], \"checkIn\": \"2022-09-01\", \"checkOut\": \"2024-08-28\"}",
-  "ms": 2919
+  "ms": 5691
  }
 ]

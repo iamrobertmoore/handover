@@ -27,7 +27,7 @@ import type { ImportedReport } from '../import/types';
 /** The made-up sample's 2024 report, printed and photographed (public/sample/report-2024.html; the fourth page is its
  *  terms and conditions, which the page check should drop). */
 export const SAMPLE_REPORT_PHOTOS = [1, 2, 3, 4].map((n) => `/sample/report-2024-p${n}.jpg`);
-const SAMPLE_PHOTOS_ABOUT = 'These pages are the made-up sample’s 2024 report, rendered and made to look like phone photos. The fourth is its terms and conditions, not an inventory table.';
+const SAMPLE_PHOTOS_ABOUT = 'These pages are the made-up sample’s 2024 report, printed and photographed on an iPhone. The fourth is its terms and conditions, not an inventory table.';
 
 type Stage =
   | { at: 'start' }
