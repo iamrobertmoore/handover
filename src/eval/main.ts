@@ -2,11 +2,14 @@
 // time limit, escalation rules) so the published accuracy is the accuracy of the shipped code.
 import { initializeApp } from 'firebase/app';
 import { startAppCheck } from '../ai/appcheck';
-import { CLOUD_MODEL, cloudModel, deviceModel, deviceStatus, prepareDevice } from '../ai/firebase';
+import { CLOUD_MODEL, cloudModel, deviceModel, deviceStatus, InferenceMode, prepareDevice, textModel } from '../ai/firebase';
 import { PROMPT, readPhoto } from '../ai/read';
 import { noteSchema } from '../core/note';
 import { pace, runText } from './text-run';
 import { runPhotoCheck } from './photo-check-run';
+import { runPairs, summarise, type Pair, type PairResult } from './pairs';
+import pairsKey from './pairs-v1.json';
+import { earlierPrompt } from '../ai/text';
 
 declare global {
   interface Window {
@@ -91,4 +94,34 @@ $('runPhotoCheck').onclick = async () => {
   await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify(out, null, 1) });
   window.evalRun = { state: 'done', done: out.results.length, total: out.results.length, saved: name };
   log(`done, saved ${name}`);
+};
+
+// The public synthetic key (src/eval/pairs-v1.json), through the app's own line check. Results are saved to the
+// private eval folder and copied into src/eval/pairs-results/ by hand once checked.
+$('runPairs').onclick = async () => {
+  const mode = $('mode').value as 'device' | 'cloud';
+  const pairs = pairsKey.pairs as Pair[];
+  window.evalRun = { state: 'running', done: 0, total: pairs.length };
+  const model = textModel(app, mode === 'device' ? InferenceMode.ONLY_ON_DEVICE : InferenceMode.ONLY_IN_CLOUD);
+  // A dev-server reload mid-run (another edit) must not lose the answers so far: each result is kept as it comes.
+  const slot = `pairs-v1-${mode}`;
+  const kept = JSON.parse(localStorage.getItem(slot) ?? '[]') as PairResult[];
+  window.evalRun.done = kept.length;
+  const { results, sent } = await runPairs(pairs, model, mode === 'device' ? 'on_device' : 'cloud', (s) => {
+    log(s);
+    window.evalRun.done++;
+  }, () => pace('cloud'), kept, (r) => localStorage.setItem(slot, JSON.stringify(r)));
+  // Keep the key's order, whatever order an interrupted run left them in.
+  results.sort((a, b) => a.id.localeCompare(b.id));
+  const at = new Date().toISOString();
+  const out = {
+    key: 'pairs-v1', mode, cloudModel: mode === 'cloud' ? CLOUD_MODEL : null, at, ua: navigator.userAgent, resumedFrom: kept.length,
+    charactersSentThisSession: sent, promptSha256: await sha256(earlierPrompt('CLAIM', 'ITEM', [])), summary: summarise(results), results,
+  };
+  const name = `pairs/results-${mode}-${at.replace(/[:.]/g, '-')}.json`;
+  await fetch(`/eval-data/${name}`, { method: 'POST', body: JSON.stringify(out, null, 1) });
+  (window as unknown as { pairsOut: typeof out }).pairsOut = out;
+  window.evalRun = { state: 'done', done: pairs.length, total: pairs.length, saved: name };
+  localStorage.removeItem(slot);
+  log(`done: ${JSON.stringify(out.summary.counts)}, saved ${name}`);
 };
