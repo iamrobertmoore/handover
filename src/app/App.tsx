@@ -16,13 +16,14 @@ import { Measure } from './Measure';
 import { Sticker } from './Sticker';
 import { Logo } from './Logo';
 import { Demo } from './Demo';
-import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER, sampleText } from './sample';
+import { loadSample, SAMPLE_PHOTOS, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER, sampleText } from './sample';
 import { useRef } from 'react';
 import type { Party } from './useReview';
 import { hasRecordedReading, PhotoRead, type PhotoMode } from './PhotoRead';
 import type { PageImage } from '../import/photo-report';
 import { imageDeviceStatus } from './firebase-app';
 import type { ImportedReport } from '../import/types';
+import { heldFetch, hold } from './warm';
 
 /** The made-up sample's 2024 report, printed and photographed (public/sample/report-2024.html; the fourth page is its
  *  terms and conditions, which the page check should drop). */
@@ -66,7 +67,7 @@ export function App() {
   /** The sample's 2024 report as page photos: read live where Gemini Nano can see images, else its recorded reading. */
   async function samplePhotos() {
     const { samplePages } = await import('../import/pages');
-    const pages = await samplePages(SAMPLE_REPORT_PHOTOS);
+    const pages = await samplePages(SAMPLE_REPORT_PHOTOS, heldFetch);
     const live = device === 'available' && (await imageDeviceStatus()) === 'available' && new URLSearchParams(location.search).get('nano') !== 'unavailable';
     setStage({ at: 'photos', pages, about: SAMPLE_PHOTOS_ABOUT, mode: live ? 'live' : 'recorded', sample: true });
   }
@@ -76,10 +77,16 @@ export function App() {
       setPhotographed((p) => [...p, { name: 'Photographed report', report, earlierOnly: true }]);
       return setStage({ at: 'start' });
     }
-    const { target } = await loadSample();
+    const { target } = await loadSample(SAMPLE_PHOTOS, heldFetch);
     const mode: Mode = s.mode === 'live' ? 'live' : 'recorded';
     setStage({ at: 'review', target: { name: 'Sample check-out', report: target }, earlier: [{ name: 'Photographed 2024 report', report, earlierOnly: true }], mode, deductions: SAMPLE_DEDUCTIONS, deposit: SAMPLE_DEPOSIT });
   }
+
+  // Fetch the sample's files and code now, so the sample still runs if the network goes away (a demo with Wi-Fi off).
+  useEffect(() => {
+    hold([...SAMPLE_REPORT_PHOTOS, ...SAMPLE_PHOTOS.map((p) => `${import.meta.env.BASE_URL}sample/${p.file}`)]);
+    import('../import/pages').catch(() => {});
+  }, []);
 
   useEffect(() => {
     // For testing what a visitor without Gemini Nano sees: ?nano=unavailable (or downloadable).
@@ -117,7 +124,7 @@ export function App() {
   async function runInCloud() {
     setAskingCloud(false);
     if (stage.at === 'review') return setStage({ ...stage, mode: 'cloud' });
-    const { target, earlier } = await loadSample();
+    const { target, earlier } = await loadSample(SAMPLE_PHOTOS, heldFetch);
     setStage({ at: 'review', target: { name: 'Sample check-out', report: target }, earlier: [{ name: 'Sample earlier report', report: earlier }], mode: 'cloud', deductions: SAMPLE_DEDUCTIONS, deposit: SAMPLE_DEPOSIT });
   }
   const nanoFor = (mode: Mode) =>
@@ -207,7 +214,7 @@ function Start({ device, progress, onBegin, onCloud, photographed, onSamplePhoto
   const [codeError, setCodeError] = useState('');
 
   async function sample(mode: Mode) {
-    const { target, earlier } = await loadSample();
+    const { target, earlier } = await loadSample(SAMPLE_PHOTOS, heldFetch);
     onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample earlier report', report: earlier }], mode, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, true);
   }
 

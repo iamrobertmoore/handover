@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The sample runs offline once the start page has loaded:** the start page fetches the sample's report photos and
+  clerk photos up front, so a Gemini Nano run with the network off still has them (src/app/warm.ts).
 - **Gaps the 95-pair key showed, closed in code, web and iPhone:** clerk words code didn't know (abrasion, nick, black
   spotting, scrape, impact damage), places it didn't know (by the basin, above the bed, the bath panel apart from the
   bath enamel), and "in areas" as vague wording. Made after seeing that key's results, so its published numbers are
