@@ -88,7 +88,7 @@
   --ink-2: #b9b9b4;
   --ink-3: #8a8a85;
   --rule: #2a2a2e;
-  --bar: rgb(11 11 12 / 0.82);
+  --bar: rgb(11 11 12 / 0.96);
   --bar-edge: #1f1f22;
   --red-ink: #ff7a63;
   --green-ink: #4fd696;
@@ -206,7 +206,7 @@ button:disabled { cursor: not-allowed; }
 .lede { font-size: 21px; line-height: 1.4; color: var(--ink-2); margin: 0 0 var(--s8); max-width: 36ch; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); align-items: center; }
 .legend { list-style: none; margin: var(--s8) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
-.legend li { display: flex; align-items: center; gap: var(--s2); font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.legend li { display: flex; align-items: center; gap: var(--s2); font-size: 13px; font-weight: 600; color: var(--ink-2); }
 
 /* The demo: the earlier photo beside the check-out photo, and the sticker that lands */
 .demo { margin: 0; background: var(--demo-bg); border-radius: 22px; box-shadow: var(--demo-drop); padding: var(--s5); position: relative; overflow: hidden; }
@@ -619,7 +619,6 @@ label.money.deposit { margin-top: var(--s4); }
 .measure .small { font-size: 13px; margin-top: var(--s4); }
 .measure .actions .link, .hero .actions a.link { align-self: center; }
 @media (max-width: 760px) { .measure-key { display: block; overflow-x: auto; } .measure-sum { min-width: 620px; } .measure-sum th, .measure-sum td { min-width: 96px; } }
-.hero .gloss { margin: calc(-1 * var(--s6)) 0 var(--s6); font-size: 13px; color: var(--ink-3); max-width: 48ch; }
 
 /* Photograph the old report: each page photo beside what Gemini Nano read from it, for a person to tick */
 .photo-read { padding-top: var(--s6); padding-bottom: var(--s16); }
@@ -644,7 +643,9 @@ label.money.deposit { margin-top: var(--s4); }
 .read-item { font-weight: 700; }
 .read-notes { display: grid; gap: var(--s1); font-size: 15px; color: var(--ink); }
 .read-notes em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--ink-3); margin-right: var(--s1); }
-.photo-use { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s6); padding: var(--s4) 0 var(--s5); background: var(--wall); border-top: 2px solid var(--ink); }
+/* Sticky only once something is ticked: at rest it sits after the pages instead of covering page 1. */
+.photo-use.stuck { position: sticky; bottom: 0; z-index: 5; }
+.photo-use { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s6); padding: var(--s4) 0 var(--s5); background: var(--wall); border-top: 2px solid var(--ink); }
 .photo-use small { flex-basis: 100%; }
 .photo-use .dates { display: flex; gap: var(--s4); flex-wrap: wrap; }
 .photo-use label { display: grid; gap: var(--s1); font-size: 13px; font-weight: 700; color: var(--ink-2); }

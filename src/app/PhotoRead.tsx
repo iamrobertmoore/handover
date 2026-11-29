@@ -141,7 +141,7 @@ export function PhotoRead({ pages, about, mode, onUse, onBack }: Props) {
       ))}
 
       {done ? (
-        <section className="photo-use" aria-label="Use the reading">
+        <section className={`photo-use${ticked.size ? ' stuck' : ''}`} aria-label="Use the reading">
           <div className="dates">
             <label>
               Tenancy began

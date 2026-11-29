@@ -253,30 +253,20 @@ function Start({ device, progress, onBegin, onCloud, photographed, onSamplePhoto
       <section className="hero">
         <div className="hero-copy">
           <h1>Was that mark already there?</h1>
-          <p className="lede">See which “new” damage on a check-out report was already there before the tenancy began.</p>
-          <p className="gloss">For US readers: the check-out report is the move-out walkthrough report, and the money at stake is the security deposit.</p>
-          <p className="who">Whoever holds the reports runs the check on their own computer, usually the landlord or letting agent. The other side gets a code; on an iPhone, Apple's model on their own phone checks every line again. Both sign.</p>
+          <p className="lede">See which “new” damage on a move-out report (in the UK, the check-out report) was already there before the tenancy began.</p>
+          <p className="who">Whoever holds the reports runs the check on their own computer, usually the landlord or letting agent. The other side gets a code; on an iPhone, Apple’s model re-checks every line that needs a model. Both sign.</p>
           <div className="actions">
             <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => sample(cannot ? 'recorded' : 'live')}>
               Try a sample flat
             </button>
-            {cannot ? (
-              <button className="link" onClick={onCloud}>
-                Or run it live on Gemini in the cloud
-              </button>
-            ) : device !== 'checking' && device !== 'preparing' ? (
-              <button className="link" onClick={() => sample('recorded')}>
-                Or watch a recorded run
-              </button>
-            ) : null}
-            <a className="link" href="/measure">
-              Measure it yourself
-            </a>
             {!cannot || hasRecordedReading ? (
               <button className="link" onClick={onSamplePhotos}>
                 Try it with the earlier report as photos
               </button>
             ) : null}
+            <a className="link" href="/measure">
+              Measure it yourself
+            </a>
           </div>
           <ul className="legend" aria-label="What the stickers mean">
             <li>

@@ -520,7 +520,7 @@ function By({ where, recorded, src }: { where: 'on_device' | 'cloud'; recorded: 
   // In a replay the banner at the top already says every on-device answer is Gemini Nano's, recorded; saying it again
   // on each line only adds noise. A cloud answer asked for during the replay still says so on its line.
   if (recorded && where !== 'cloud') return null;
-  const label = where === 'cloud' ? `Gemini in the cloud (${CLOUD_MODEL}), with consent` : recorded ? 'recorded Gemini Nano answer' : 'Gemini Nano on this device';
+  const label = where === 'cloud' ? `Gemini in the cloud (${CLOUD_MODEL}), with consent` : 'Gemini Nano on this device';
   return (
     <span className={`by ${where}`}>
       {label}
