@@ -12,6 +12,16 @@
   was asked and refused 2 as possibly unsafe, the bedroom ceiling crack among them. Its permissive guardrails cover text
   answers only, so after a refusal the iPhone asks the same question for plain text, still on the device, and code reads
   the JSON out of it and checks it as before (ios/Handover/AI/OnDeviceModel.swift).
+- **Without Gemini Nano, the sample plays Nano's recorded run in about 10 seconds** under one banner that says so, with
+  a live cloud run one consent away (the consent still shows the exact text and its length) and, where Chrome can run
+  Nano but hasn't downloaded it, the download starting in the background (src/app/Review.tsx, src/app/App.tsx).
+- **Every answer must come from the route its call allowed.** The web refuses an answer whose `inferenceSource` isn't
+  the pinned mode (src/ai/route.ts); the iPhone refuses an on-device answer not reported as Apple's model.
+- **/measure compares three models on one key:** Nano, the cloud and Apple's model on a real iPhone 17e (recorded
+  runs), plus a column where two models must agree before a charge is struck (docs/MEASUREMENTS.md, "Two models must
+  agree").
+- **Accessibility:** an axe WCAG 2.1 AA scan of the landing page, /measure, a shared review, /verify and the evidence
+  pack, at 1280 and 375 px wide, found no violations (automated checks only).
 - **No "same mark" sentence where there is nothing to explain.** When the check-out's describing words all appear in
   the earlier record, code asks no model and says so; a sentence that only matches a word to itself is refused, on
   the web and the iPhone, including in a party's case (src/ai/case.ts, ios/Handover/Core/CaseWriter.swift).

@@ -67,7 +67,7 @@ where both say, the same place.
 **Why on the device:** the person who runs this is usually a letting agent with hundreds of flats and years of reports
 for each. On the device every check costs nothing, and reports that carry tenants' names are never uploaded. The cloud
 is a choice per line, so the web app pins each call with `ONLY_ON_DEVICE` or `ONLY_IN_CLOUD` rather than letting the
-SDK fall back on its own.
+SDK fall back on its own, and refuses any answer that Firebase AI Logic reports came from the other route.
 
 ## Firebase AI Logic in this app
 
