@@ -105,38 +105,43 @@
   "ms": 1485
  },
  {
-  "key": "82599da7",
-  "text": "{\"sentence\": \"\\\"Rub marks\\\" is the \\\"scuffing\\\", and \\\"beside power point\\\" is the \\\"wall by socket\\\".\"}",
-  "ms": 891
+  "key": "808f6feb",
+  "text": "{\n  \"sentence\": \"\\\"Rub marks\\\" is the \\\"scuffing\\\", and \\\"power point\\\" is the \\\"socket\\\".\"\n}",
+  "ms": 1402
  },
  {
-  "key": "c1ae3b01",
-  "text": "{\n  \"sentence\": \"\\\"Grime\\\" in the earlier report means the same as \\\"dirt marks\\\" in the check-out report, and \\\"beneath switch\\\" in the earlier report means the same as \\\"to wall below switch\\\" in the check-out report.\"\n}",
-  "ms": 1325
+  "key": "b00a6a79",
+  "text": "{\n  \"sentence\": \"\\\"Grime\\\" is the \\\"dirt marks\\\", and \\\"beneath\\\" is the \\\"below\\\".\"\n}",
+  "ms": 974
  },
  {
-  "key": "f3dcab92",
+  "key": "8c183b10",
   "text": "{\n  \"sentence\": \"\\\"Light grease\\\" is the \\\"Grease\\\", and \\\"inner door glass\\\" is the \\\"inner door glass\\\".\"\n}",
-  "ms": 1223
+  "ms": 1175
  },
  {
-  "key": "37873cb8",
-  "text": "{\n  \"sentence\": \"\\\"Hairline crack\\\" is the \\\"Crack\\\", and \\\"ceiling at corner above window\\\" is the \\\"ceiling at corner above window\\\".\"\n}",
-  "ms": 1225
+  "key": "8c183b10",
+  "text": "{\n  \"sentence\": \"\\\"Light\\\" is the \\\"\\\", and \\\"\\\" is the \\\"Requires cleaning\\\".\"\n}",
+  "ms": 1007
  },
  {
-  "key": "5d45c3ad",
-  "text": "{\n  \"sentence\": \"\\\"Rubbing\\\" is the \\\"scuffing and marks\\\", and \\\"paintwork above bed head\\\" is the \\\"wall above bed\\\".\"\n}",
-  "ms": 1056
+  "key": "35f0e4fd",
+  "text": "{\"sentence\": \"\\\"Rubbing\\\" is the \\\"scuffing and marks\\\", and \\\"paintwork\\\" is the \\\"wall\\\".\"}",
+  "ms": 1370
  },
  {
-  "key": "510e7f5e",
+  "key": "04767664",
+  "text": "{\n  \"sentence\": \"\\\"build-up\\\" is the \\\"\\\", and \\\"base\\\" is the \\\"shower screen\\\".\"\n}",
+  "ms": 1296
+ },
+ {
+  "key": "04767664",
   "text": "{\n  \"sentence\": \"\\\"Limescale build-up\\\" is the \\\"Limescale\\\", and \\\"base\\\" is the \\\"shower screen\\\".\"\n}",
-  "ms": 1245
+  "ms": 1119
  },
  {
-  "key": "59f7e20d",
-  "text": "{\n  \"sentence\": \"\\\"Mildew\\\" is the \\\"mould\\\", and \\\"silicone seal along bath\\\" is the \\\"sealant by bath\\\".\"\n}",
-  "ms": 1383
+  "key": "0078bd1d",
+  "text": "{\n  \"sentence\": \"\\\"Mildew\\\" is the \\\"mould\\\", and \\\"silicone seal\\\" is the \\\"sealant\\\".\"\n}",
+  "ms": 1242
  }
 ]

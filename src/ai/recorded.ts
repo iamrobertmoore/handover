@@ -35,6 +35,34 @@ export function recording(model: TextModel) {
   return { model: wrapped, calls };
 }
 
+/** Re-records only what changed: a prompt the earlier run answered gets that answer back (with its recorded time),
+ *  and any other prompt goes to the live model. Used when one step's prompt changes, so the steps whose prompts did
+ *  not change keep the answers Gemini Nano gave them, and the new prompts get Nano's own new answers. */
+export function refreshing(earlier: RecordedCall[], live: TextModel) {
+  const byKey = new Map<string, RecordedCall[]>();
+  for (const c of earlier) byKey.set(c.key, [...(byKey.get(c.key) ?? []), c]);
+  const calls: RecordedCall[] = [];
+  let kept = 0, asked = 0;
+  const model: TextModel = {
+    async generate(prompt, schema, signal) {
+      const key = promptKey(prompt);
+      const queue = byKey.get(key);
+      if (queue?.length) {
+        const c = queue.shift()!;
+        calls.push(c);
+        kept++;
+        return { text: c.text, source: 'on_device' };
+      }
+      const t = performance.now();
+      const r = await live.generate(prompt, schema, signal);
+      calls.push({ key, text: r.text, ms: Math.round(performance.now() - t) });
+      asked++;
+      return r;
+    },
+  };
+  return { model, calls, counts: () => ({ kept, asked }) };
+}
+
 /** The speed that plays a whole recorded run back in about `targetMs`: never slower than it was recorded. The calls
  *  ran one after another, so their recorded times add up to the run's length. */
 export function speedFor(calls: RecordedCall[], targetMs: number): number {

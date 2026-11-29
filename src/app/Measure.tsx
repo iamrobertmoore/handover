@@ -5,7 +5,7 @@
 // recorded double-check from a real iPhone, and the rule that two models must agree before a charge is struck.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { paced } from '../ai/paced';
-import { replay, type RecordedCall } from '../ai/recorded';
+import { refreshing, replay, type RecordedCall } from '../ai/recorded';
 import { agree, phoneRows, runSample, scoreRun, scoreVerdicts, verdictsOf, SAMPLE_KEY, type Outcome, type PhoneLine, type SampleRun, type Truth, type Verdict } from './sample-key';
 import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER, sampleText } from './sample';
 import SAMPLE_RUN from './sample-run.json';
@@ -66,9 +66,16 @@ export function Measure() {
     setBusy({ kind, phase: 'starting', done: 0, total: 0 });
     try {
       const fb = await import('./firebase-app');
-      const model =
-        kind === 'recorded' ? replay(SAMPLE_RUN as RecordedCall[], Infinity).model : kind === 'cloud-recorded' ? replay(SAMPLE_RUN_CLOUD as RecordedCall[], Infinity).model : kind === 'cloud' ? paced(fb.inCloud, 1_200) : fb.onDevice;
+      // Dev only, ?record&refresh: a cloud run keeps the recorded cloud answers for prompts that haven't changed, asks
+      // the cloud only the new ones, and saves the result to the private evaluation folder for sample-run-cloud.json.
+      const refresh = import.meta.env.DEV && kind === 'cloud' && location.search.includes('record') && location.search.includes('refresh')
+        ? refreshing(SAMPLE_RUN_CLOUD as RecordedCall[], paced(fb.inCloud, 1_200))
+        : null;
+      const model = refresh
+        ? refresh.model
+        : kind === 'recorded' ? replay(SAMPLE_RUN as RecordedCall[], Infinity).model : kind === 'cloud-recorded' ? replay(SAMPLE_RUN_CLOUD as RecordedCall[], Infinity).model : kind === 'cloud' ? paced(fb.inCloud, 1_200) : fb.onDevice;
       const run = await runSample(model, kind === 'cloud' || kind === 'cloud-recorded' ? 'cloud' : 'on_device', (done, total, phase) => setBusy({ kind, phase, done, total }), kind === 'cloud' ? 'you' : undefined);
+      if (refresh) await fetch('/eval-data/sample-run-cloud.json', { method: 'POST', body: JSON.stringify(refresh.calls, null, 1) });
       setRuns((rs) => [...rs.filter((r) => r.kind !== kind), { kind, run, at: new Date().toISOString() }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));

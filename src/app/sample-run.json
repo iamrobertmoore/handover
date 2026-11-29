@@ -80,6 +80,11 @@
   "ms": 1826
  },
  {
+  "key": "27ae01a3",
+  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
+  "ms": 1443
+ },
+ {
   "key": "3491f131",
   "text": "{\"verdict\":\"already recorded\",\"source\":\"Record 2\",\"quote\":\"Hairline crack to ceiling at corner above window\"}",
   "ms": 1678
@@ -100,73 +105,38 @@
   "ms": 3050
  },
  {
-  "key": "577147c0",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2\", \"quote\": \"Rub marks to paintwork beside power point\"}",
-  "ms": 2269
+  "key": "ebfacf8f",
+  "text": "{\"sentence\": \"Scuffing\"  ,\"Rub marks\"  :\"scuffing\" , \"wall\"  :\"wall\" , \"socket\"  :\"power point\" , \"beside\"  :\"by\" , \"paintwork\"  :\"wall\" , \"power point\"  :\"socket\" }",
+  "ms": 14116
  },
  {
-  "key": "c8da44c3",
-  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
-  "ms": 1534
+  "key": "ebfacf8f",
+  "text": "{\"sentence\": \"'Rub marks' is the 'scuffing to wall', and 'beside power point' is the 'by socket'.\"}",
+  "ms": 1917
  },
  {
-  "key": "c3ee1922",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 3 (earlier tenancy (2022 to 2024), kitchen, oven)\", \"quote\": \"Light grease to inner door glass\"}",
-  "ms": 2711
+  "key": "2cb2fe15",
+  "text": "{\"sentence\":\"\\\"Dirt marks\\\" is the \\\"grime\\\", and \\\"below switch\\\" is the \\\"beneath switch\\\".\"}",
+  "ms": 1766
  },
  {
-  "key": "27ae01a3",
-  "text": "{\"verdict\": \"unclear\", \"source\": \"\", \"quote\": \"\"}",
-  "ms": 1443
+  "key": "aa4adcd3",
+  "text": "{\"sentence\": \"Scuffing is the kind of mark that is the same as 'Rubbing to paintwork above bed head' being the place.\"}",
+  "ms": 2053
  },
  {
-  "key": "4508252f",
-  "text": "{\"verdict\": \"already recorded\", \"source\": \"Record 2 (earlier tenancy (2022 to 2024), bedroom one, ceiling)\", \"quote\": \"\\\"Hairline crack to ceiling at corner above window\\\"\"}",
-  "ms": 2610
+  "key": "aa4adcd3",
+  "text": "{\"sentence\": \"Scuffing is the kind of mark that is similar to rubbing to paintwork above bed head, and the place is the bedroom.\"}",
+  "ms": 1989
  },
  {
-  "key": "cdc4ac23",
-  "text": "{\"sentence\": \"The words 'scuffing' and 'rub marks' both describe a type of mark, while 'wall' is the same as 'wall'.\"}",
-  "ms": 18552
+  "key": "f80f3241",
+  "text": "{\"sentence\": \"'Mildew' is the 'mould', and 'silicone seal' is the 'sealant' along the 'bath' is along the 'bath'.\"}",
+  "ms": 2376
  },
  {
-  "key": "223f4995",
-  "text": "{\"sentence\": \"The words \\\"dirt marks\\\" and \\\"grime\\\" both describe a type of mark, and \\\"wall\\\" and \\\"beneath switch\\\" both describe the location of the mark.\"}",
-  "ms": 2072
- },
- {
-  "key": "77d1b57b",
-  "text": "{\"sentence\": \"Grease\"  }",
-  "ms": 808
- },
- {
-  "key": "77d1b57b",
-  "text": "{\"sentence\": \"The kind of mark is \\\"grease\\\" in both reports, and the place is \\\"inner door glass\\\" in both reports.\"}",
-  "ms": 1648
- },
- {
-  "key": "e9b9716e",
-  "text": "{\"sentence\": \"The word \\\"crack\\\" in the check-out report is the same as the word \\\"crack\\\" in the earlier report, and the phrase \\\"corner above window\\\" in the check-out report is the same as the phrase \\\"corner above window\\\" in the earlier report.\"}",
-  "ms": 2773
- },
- {
-  "key": "96f5dcdf",
-  "text": "{\"sentence\": \"Scuffing is the kind of mark similar to 'Rubbing to paintwork above bed head.', and the place is the 'above bed head' similar to 'Rubbing to paintwork above bed head.'\"}",
-  "ms": 2221
- },
- {
-  "key": "96f5dcdf",
-  "text": "{\"sentence\": \"Scuffing\"  ,\"rubbing to paintwork above bed head\"  : \"scuffing\"}",
-  "ms": 1447
- },
- {
-  "key": "3a992954",
-  "text": "{\"sentence\": \"The kind of mark is the same: \\\"Limescale\\\" is the \\\"Limescale build-up\\\". The place is the same: \\\"to base of shower screen\\\" is the \\\"base of shower screen\\\".\"}",
-  "ms": 2324
- },
- {
-  "key": "3fdaa1d9",
-  "text": "{\"sentence\": \"'Mould' is the 'mould', and 'along bath' is the 'by bath'.\"}",
-  "ms": 1464
+  "key": "f80f3241",
+  "text": "{\"sentence\": \"'Mildew' is the 'mould', and 'silicone seal' is the 'sealant' along 'bath' is the 'by bath'.\"}",
+  "ms": 2092
  }
 ]

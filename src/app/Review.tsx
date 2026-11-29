@@ -5,7 +5,7 @@ import { claimText, photoPair, tally, type Check, type ClaimLine } from '../core
 import { sharedText, stanceChoices, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, inCloudImages, onDevice, onDeviceImages } from './firebase-app';
 import { photoNote, photoPrompt, type ImageModel } from '../ai/photo-check';
-import { recording, replay, speedFor, type RecordedCall } from '../ai/recorded';
+import { recording, refreshing, replay, speedFor, type RecordedCall } from '../ai/recorded';
 import { paced } from '../ai/paced';
 import SAMPLE_RUN from './sample-run.json';
 import type { TextModel } from '../ai/text';
@@ -29,7 +29,8 @@ function firstPass(mode: Mode): { model: TextModel; images?: ImageModel; replaye
   // The free tier allows about 15 calls a minute: space the sample's calls out.
   if (mode === 'cloud') return { model: paced(inCloud, 1_200), images: inCloudImages };
   if (import.meta.env.DEV && location.search.includes('record')) {
-    const r = recording(onDevice);
+    // ?record&refresh keeps the recorded run's answers for prompts that haven't changed and asks Nano only the new ones.
+    const r = location.search.includes('refresh') ? refreshing(SAMPLE_RUN as RecordedCall[], onDevice) : recording(onDevice);
     // Dev only: the private evaluation folder keeps the run (EVAL_DIR), to be copied into sample-run.json.
     const save = () => fetch('/eval-data/sample-run.json', { method: 'POST', body: JSON.stringify(r.calls, null, 1) });
     return { model: { generate: (p, s, sig) => r.model.generate(p, s, sig).finally(save) } };

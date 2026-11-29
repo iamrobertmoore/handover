@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { promptKey, recording, replay, speedFor } from './recorded';
+import { promptKey, recording, refreshing, replay, speedFor } from './recorded';
 import SAMPLE_RUN from '../app/sample-run.json';
 import type { TextModel } from './text';
 
@@ -45,5 +45,21 @@ describe('recorded runs', () => {
   });
   it('tells similar prompts apart', () => {
     expect(promptKey('crack above window')).not.toBe(promptKey('crack above windows'));
+  });
+});
+
+describe('re-recording only what changed', () => {
+  it('replays answers to unchanged prompts and asks the live model only the new ones', async () => {
+    const earlier = [{ key: promptKey('old'), text: 'kept', ms: 900 }];
+    const asked: string[] = [];
+    const live = { generate: async (p: string) => (asked.push(p), { text: 'fresh', source: 'on_device' }) };
+    const r = refreshing(earlier, live);
+    const sig = new AbortController().signal;
+    expect((await r.model.generate('old', {}, sig)).text).toBe('kept');
+    expect((await r.model.generate('new', {}, sig)).text).toBe('fresh');
+    expect(asked).toEqual(['new']);
+    expect(r.calls.map((c) => c.text)).toEqual(['kept', 'fresh']);
+    expect(r.calls[0].ms).toBe(900);
+    expect(r.counts()).toEqual({ kept: 1, asked: 1 });
   });
 });
