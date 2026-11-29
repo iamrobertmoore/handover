@@ -120,6 +120,48 @@ person rather than being lost. It costs reading: 10 of 18 lines go to a person, 
 unclear. It does not beat both models on every row. Code settled the remaining miss before any model was asked (no
 earlier record uses a word for that kind of mark), so no model pair would catch it.
 
+## Reading a photographed report
+
+Older inventories are often paper, scans or phone photos of the pages, with no text for the importer to read. Gemini
+Nano can read a page image on the device (`ONLY_ON_DEVICE`, image input). On 29 Nov I tested it in Chrome on my laptop,
+first with no safeguards, on clean page images and on copies made to look like a phone photo (tilted 2 degrees,
+blurred, lower contrast, JPEG quality 0.6):
+
+| No safeguards, one read per page | Clean page | "Phone photo" |
+|---|---|---|
+| Sample reports, 4 typeset pages, 25 items: notes word for word | 50 of 50 | 48 of 50, one invented row |
+| My real 2024 report, 3 inventory pages: notes word for word | 26 of 26 | 28 of 28 |
+| My real 2024 report, 2 terms-and-conditions pages: entries invented | 44 and 23 | 32 and 6 |
+
+Reading an inventory table is something Nano does well. The danger is the other pages: asked to read a page of terms
+and conditions, it confidently produces rows like "Hallway / Mirror / small crack". So the reader has three
+safeguards (src/import/photo-report.ts): a page check (one narrow question: is this an inventory table?), two
+independent reads of each page that passes, keeping only lines both reads give word for word, and a person ticking
+each line beside the page before it becomes the earlier record. The same real pages, with the safeguards:
+
+| With the safeguards | Clean page | "Phone photo" |
+|---|---|---|
+| Real inventory pages 19, 35, 9: lines kept (notes word for word) | 11 (21 of 21) | 10 (17 of 17) |
+| Real inventory pages: lines only one read gave, dropped | 6 | 8 |
+| Real terms pages 39, 40: dropped by the page check | 0 of 2 | 1 of 2 |
+| Real terms pages: invented lines left after the two reads | 0 (79 and 34 dropped) | 0 (67 dropped) |
+
+The page check is weaker than I hoped: on my real report it called three of the four terms-page images an inventory
+table. Reading twice is what stopped every invented line, because two reads of a page with no table don't invent the
+same rows. The cost is coverage: lines only one read gives are left out (14 across the six inventory images),
+and a page with a dense table can lose most of its lines (page 9 kept 1, with 4 left out).
+
+The public sample (four page photos of the made-up 2024 report, one of them its terms page; the photo flow on the
+start page) in two live runs: the page check dropped the terms page both times; all 12 lines were kept, 24 of 24
+notes word for word, nothing invented. One read sometimes copied the room's reference number ("5 Kitchen"), so code
+now drops a leading reference number from room and item names before comparing; before that, 8 of the 12 lines
+failed the agreement check on those numbers alone. A page took 22 to 23 seconds (two reads and the check), the first
+44 seconds while the model loaded, and the terms page 3 seconds.
+
+Every strike that quotes a line read this way says so in its source ("read by Gemini Nano from a photo of page 3"),
+on the review, the shared review and the evidence pack. These are one run per image on one laptop; the real pages
+come from one report.
+
 ## Why the web app doesn't use PREFER_ON_DEVICE
 
 The SDK can fall back to the cloud by itself when the device model isn't there. Here that would send a home's reports

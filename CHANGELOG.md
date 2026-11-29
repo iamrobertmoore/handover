@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Photograph the old report.** An earlier report that is paper, a scan or phone photos of its pages is read by Gemini
+  Nano on the device, page by page, with three safeguards: a page check drops pages that aren't an inventory table,
+  each kept page is read twice and only lines both reads agree on are kept, and a person ticks each line beside the
+  page before it counts. A strike that quotes one says "read by Gemini Nano from a photo of page N", on the review,
+  the shared review and the evidence pack. The sample's 2024 report is on the start page as page photos, with Nano's
+  recorded reading for browsers without Nano (src/import/photo-report.ts, src/app/PhotoRead.tsx,
+  docs/MEASUREMENTS.md "Reading a photographed report").
+
 - **iPhone app on TestFlight.** Release builds prove themselves to Firebase App Check with App Attest (DeviceCheck
   where App Attest isn't supported); the entitlement is Release only, so the free-account install steps in ios/README.md
   still work. Checked on an iPhone 12 Pro from TestFlight: a cloud double-check came back through App Attest.
