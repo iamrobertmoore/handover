@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { bothSigned, canSign, depositSplit, money, stanceChoices, stanceWords, theirView, waitingFor, type Party, type SharedLine, type SharedReview } from '../core/shared';
+import { bothSigned, canSign, depositSplit, ledgerSummary, money, stanceChoices, stanceWords, theirView, waitingFor, type Party, type SharedLine, type SharedReview } from '../core/shared';
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { photoNote, type PhotoCheck } from '../ai/photo-check';
@@ -125,8 +125,7 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 
       <details className="ledger">
         <summary>
-          Ledger: {review.ledger.filter((c) => c.where === 'on_device').length} {review.run === 'recorded' ? 'recorded Gemini Nano answers replayed' : 'model calls on a device'} ({review.ledger.filter((c) => c.device === 'iphone').length} on the iPhone),{' '}
-          {review.ledger.filter((c) => c.where === 'cloud').length} in the cloud; shared once: {review.shared.chars} characters by the {review.shared.by}
+          Ledger: {ledgerSummary(review)}
         </summary>
         <table>
           <thead>

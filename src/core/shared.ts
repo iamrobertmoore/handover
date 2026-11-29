@@ -129,6 +129,17 @@ export function sharedText(doc: Pick<SharedReview, 'lines'>): string {
 /** A party may sign once they have taken a view on every line. */
 export const canSign = (doc: SharedReview, party: Party) => doc.lines.length > 0 && doc.lines.every((l) => doc.stances[l.key]?.[party]);
 
+/** The ledger in one line, counted by the model that answered: Gemini Nano in Chrome for the first check (or its
+ *  recorded answers, replayed), Apple's on-device model on the iPhone, and the cloud. */
+export function ledgerSummary(doc: SharedReview): string {
+  const nano = doc.ledger.filter((c) => c.where === 'on_device' && c.device !== 'iphone').length;
+  const apple = doc.ledger.filter((c) => c.where === 'on_device' && c.device === 'iphone').length;
+  const cloud = doc.ledger.filter((c) => c.where === 'cloud').length;
+  const first = doc.run === 'recorded' ? `${nano} Gemini Nano answers replayed in the first check (its recorded run)` : `${nano} Gemini Nano calls in Chrome`;
+  const phone = apple ? `, ${apple} from Apple's on-device model on the iPhone` : '';
+  return `${first}${phone}, ${cloud} in the cloud; shared once: ${doc.shared.chars.toLocaleString('en-GB')} characters by the ${doc.shared.by}`;
+}
+
 /** The lines a party has not yet given a view on, room by room in the order the review shows them. */
 export function waitingFor(doc: SharedReview, party: Party): SharedLine[] {
   const rooms: string[] = [];

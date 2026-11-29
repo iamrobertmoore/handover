@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ClaimLine } from './review';
-import { bothSigned, canSign, lineKey, newCode, sharedText, toShared, waitingFor } from './shared';
+import { bothSigned, canSign, ledgerSummary, lineKey, newCode, sharedText, toShared, waitingFor } from './shared';
 
 const line = (over: Partial<ClaimLine> = {}): ClaimLine => ({
   id: '7.1-0', roomRef: '7', room: 'Bedroom One (Front)', itemRef: '7.1', item: 'Ceiling', mark: 'crack', words: 'Crack to ceiling at corner above window.',
@@ -52,5 +52,23 @@ describe('newCode', () => {
     const c = newCode();
     expect(c).toMatch(/^[a-hjkmnp-z2-9]{12}$/);
     expect(newCode(() => new Uint8Array(12).fill(0))).toBe('aaaaaaaaaaaa');
+  });
+});
+
+describe('the ledger summary', () => {
+  const doc = toShared([line()], { by: 'landlord', checkOutDate: null, checkedAgainst: [], stances: {}, checks: [] });
+  const at = 'x';
+  it("counts Gemini Nano, Apple's model and the cloud apart", () => {
+    const r = {
+      ...doc,
+      run: 'recorded' as const,
+      shared: { chars: 5699, by: 'landlord' as const, at },
+      ledger: [
+        { where: 'on_device' as const, step: 'read note' as const, ms: 1, sent: 0, outcome: '', at, device: 'chrome' as const },
+        { where: 'on_device' as const, step: 'second opinion' as const, ms: 1, sent: 0, outcome: '', at, device: 'iphone' as const },
+        { where: 'on_device' as const, step: 'second opinion' as const, ms: 1, sent: 0, outcome: '', at, device: 'iphone' as const },
+      ],
+    };
+    expect(ledgerSummary(r)).toBe("1 Gemini Nano answers replayed in the first check (its recorded run), 2 from Apple's on-device model on the iPhone, 0 in the cloud; shared once: 5,699 characters by the landlord");
   });
 });
