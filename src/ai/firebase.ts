@@ -7,6 +7,7 @@ import { noteSchema } from '../core/note';
 import { PROMPT, type PhotoModel } from './read';
 import type { TextModel } from './text';
 import { photoSchema, type ImageModel } from './photo-check';
+import { checkedSource } from './route';
 
 export const CLOUD_MODEL = import.meta.env.VITE_CLOUD_MODEL ?? 'gemini-3.5-flash-lite';
 
@@ -39,7 +40,7 @@ function asModel(app: FirebaseApp, mode: InferenceMode): PhotoModel {
   return {
     async read(image, signal) {
       const r = await model(app, mode, signal).generateContent([PROMPT, { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.base64 } }], { signal });
-      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+      return { text: r.response.text(), source: checkedSource(mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device', r.response.inferenceSource) };
     },
   };
 }
@@ -63,7 +64,7 @@ export function textModel(app: FirebaseApp, mode: InferenceMode = InferenceMode.
         inCloudParams: { model: CLOUD_MODEL, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema as Record<string, unknown> } },
       });
       const r = await m.generateContent(prompt, { signal });
-      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+      return { text: r.response.text(), source: checkedSource(mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device', r.response.inferenceSource) };
     },
   };
 }
@@ -114,7 +115,7 @@ export function imageModel(app: FirebaseApp, mode: InferenceMode = InferenceMode
         inCloudParams: { model: CLOUD_MODEL, generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema() } },
       });
       const r = await m.generateContent([prompt, { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.base64 } }], { signal });
-      return { text: r.response.text(), source: String(r.response.inferenceSource ?? (mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device')) };
+      return { text: r.response.text(), source: checkedSource(mode === InferenceMode.ONLY_IN_CLOUD ? 'in_cloud' : 'on_device', r.response.inferenceSource) };
     },
   };
 }
