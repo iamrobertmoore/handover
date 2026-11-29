@@ -12,6 +12,11 @@
   was asked and refused 2 as possibly unsafe, the bedroom ceiling crack among them. Its permissive guardrails cover text
   answers only, so after a refusal the iPhone asks the same question for plain text, still on the device, and code reads
   the JSON out of it and checks it as before (ios/Handover/AI/OnDeviceModel.swift).
+- **No "same mark" sentence where there is nothing to explain.** When the check-out's describing words all appear in
+  the earlier record, code asks no model and says so; a sentence that only matches a word to itself is refused, on
+  the web and the iPhone, including in a party's case (src/ai/case.ts, ios/Handover/Core/CaseWriter.swift).
+- **Apple's on-device model measured on a real iPhone 17e:** 11 of 13 on the public sample's key, no wrong strikes,
+  one run (docs/MEASUREMENTS.md).
 - **Sign from the bottom of the list.** After the last line, web and iPhone say how many lines still need your view
   and go to the first one, or, once every line has one, sign right there instead of scrolling back to the top.
 

@@ -51,6 +51,29 @@ A prompt that asked only for the words that differ read better when it passed, b
 cloud 24, of 30), so it wasn't kept. Code checks the quotes and the form, not the reasoning: a passing sentence can
 still be vague, which is why it is shown as the model's.
 
+On 29 Nov, after reviewers pointed at a sentence that only said "crack" is the same as "crack", code stopped asking
+for a sentence where the check-out's describing words all appear in the earlier record (the bedroom ceiling, the
+grease, the limescale): there is nothing to explain, and the line says code saw the same words. A sentence that only
+matches a word to itself is now refused. On the sample, Nano is asked on 4 lines instead of 7. The 30-ask tables above
+were measured before this rule.
+
+## Apple's on-device model on a real iPhone
+
+On 27 Nov the iPhone app (TestFlight) ran "Double-check all" on a copy of the sample, as the tenant, on an iPhone 17e
+with Apple Intelligence on, through Firebase AI Logic's `.systemModel()`. One run, scored against the same public key:
+
+| Sample, 13 marks, one run each | Apple's model (iPhone 17e) | Gemini Nano (laptop) | Gemini in the cloud |
+|---|---|---|---|
+| right | 11 of 13 | 12 of 13 | 11 to 13 (four runs) |
+| wrong strikes | 0 | 0 | 0 |
+
+Code settled 4 of the 13 before any model was asked (no earlier record uses a word for that kind of mark); Apple's
+model answered the other 9 in 0.6 to 2.2 s each. It missed one mark already on record (Bedroom Two, "Rubbing to
+paintwork above bed head") and called the "maybe" line not recorded, which leaves it charged for a person to raise.
+The first run that day failed on 2 of 8 lines: Apple's guardrails refused clerk notes about a crack and dirt marks as
+possibly unsafe, because the permissive setting covers plain-text answers only. The app now asks a refused line again
+for plain text, still on the phone, and code checks the answer the same way; the next run answered all 9.
+
 Before the code checks, on the first measurement, the cloud model read notes more accurately, which is why it's
 offered, with consent, on the lines the device can't settle:
 

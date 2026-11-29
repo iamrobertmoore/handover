@@ -90,11 +90,12 @@ before any run (the reports stay private):
 |---|---|---|
 | Marks already on record, found (8 claims) | 7 of 8 | 6 of 8 |
 | Struck though no earlier record had it (6 claims) | 1 of 6 | 0 of 6 |
-| "Why is this the same mark?" sentence passing code's check (30 asks) | 28 of 30 | 28 of 30 |
+| "Why is this the same mark?" sentence passing code's check (30 asks, before the same-words rule) | 28 of 30 | 28 of 30 |
 | Median time per claim | 4.1 s | 1.1 s |
 
-On the public sample at [/measure](https://gethandover.vercel.app/measure), Nano got 12 of 13 right on my laptop and
-sent the 13th to a person; four cloud runs got 11, 13, 13 and 11; no run struck anything it shouldn't. I wrote that
+On the public sample at [/measure](https://gethandover.vercel.app/measure), one Nano run on my laptop got 12 of 13 right
+and sent the 13th to a person; four cloud runs got 11, 13, 13 and 11; and Apple's on-device model, run through the
+iPhone app on a real iPhone 17e, got 11 of 13. No run struck anything it shouldn't. I wrote that
 sample and its key, so it's a check anyone can rerun, not a benchmark. Photos, timings and every set:
 [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
