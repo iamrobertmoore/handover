@@ -184,7 +184,7 @@ function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 
           <h1>Was that mark already there?</h1>
           <p className="lede">See which “new” damage on a check-out report was already there before the tenancy began.</p>
           <p className="gloss">For US readers: the check-out report is the move-out walkthrough report, and the money at stake is the security deposit.</p>
-          <p className="who">Whoever holds the reports runs the check, usually the landlord or letting agent. The other side gets a code to agree, dispute and sign.</p>
+          <p className="who">Whoever holds the reports runs the check on their own computer, usually the landlord or letting agent. The other side gets a code, their own phone or computer checks every line again, and both sign.</p>
           <div className="actions">
             <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => sample(cannot ? 'recorded' : 'live')}>
               Try a sample flat
