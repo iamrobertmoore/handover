@@ -4,6 +4,8 @@ import type { ImportedReport } from '../import/types';
 export interface Loaded {
   name: string;
   report: ImportedReport;
+  /** A report read from photos of its pages: always an earlier record, never the one under review. */
+  earlierOnly?: boolean;
 }
 
 const dateOf = (r: ImportedReport) => r.checkOutDate ?? r.checkInDate ?? '';
@@ -11,9 +13,10 @@ const dateOf = (r: ImportedReport) => r.checkOutDate ?? r.checkInDate ?? '';
 /** The newest report is the one under review; every older one is an earlier record. */
 export function arrange(loaded: Loaded[]): { target: Loaded; earlier: Loaded[] } | null {
   const usable = loaded.filter((l) => l.report.rooms.some((r) => r.items.length));
-  if (!usable.length) return null;
-  const sorted = [...usable].sort((a, b) => dateOf(b.report).localeCompare(dateOf(a.report)));
-  return { target: sorted[0], earlier: sorted.slice(1) };
+  const candidates = usable.filter((l) => !l.earlierOnly);
+  if (!candidates.length) return null;
+  const sorted = [...candidates].sort((a, b) => dateOf(b.report).localeCompare(dateOf(a.report)));
+  return { target: sorted[0], earlier: [...sorted.slice(1), ...usable.filter((l) => l.earlierOnly)] };
 }
 
 export const year = (r: ImportedReport) => dateOf(r).slice(0, 4) || 'undated';

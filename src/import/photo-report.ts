@@ -87,6 +87,9 @@ export const readSchema = () => ({
 export const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+/** A room or item name without the clerk's reference number in front ("5 Kitchen", "3.1 Walls"): one read sometimes
+ *  copies the number from its column, the other doesn't, and it is not part of the name. */
+const name = (v: unknown) => str(v).replace(/^\d+(\.\d+)*[.)]?\s+/, '');
 const date = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : '');
 
 export function parseCheck(text: string): PageCheck | null {
@@ -106,7 +109,7 @@ export function parseEntries(text: string): Entry[] {
     if (!Array.isArray(o.entries)) return [];
     return o.entries
       .map((e) => e as Record<string, unknown>)
-      .map((e) => ({ room: str(e.room), item: str(e.item), atCheckIn: str(e.atCheckIn), atCheckOut: str(e.atCheckOut) }))
+      .map((e) => ({ room: name(e.room), item: name(e.item), atCheckIn: str(e.atCheckIn), atCheckOut: str(e.atCheckOut) }))
       .filter((e) => e.item && (e.atCheckIn || e.atCheckOut));
   } catch {
     return [];

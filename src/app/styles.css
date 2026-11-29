@@ -620,3 +620,41 @@ label.money.deposit { margin-top: var(--s4); }
 .measure .actions .link, .hero .actions a.link { align-self: center; }
 @media (max-width: 760px) { .measure-key { display: block; overflow-x: auto; } .measure-sum { min-width: 620px; } .measure-sum th, .measure-sum td { min-width: 96px; } }
 .hero .gloss { margin: calc(-1 * var(--s6)) 0 var(--s6); font-size: 13px; color: var(--ink-3); max-width: 48ch; }
+
+/* Photograph the old report: each page photo beside what Gemini Nano read from it, for a person to tick */
+.photo-read { padding-top: var(--s6); padding-bottom: var(--s16); }
+.photo-read h1 { font-size: clamp(32px, 4.6vw, 58px); line-height: 0.98; letter-spacing: -0.02em; font-weight: 800; font-stretch: 120%; margin: var(--s4) 0 var(--s4); max-width: 18ch; }
+.photo-read .lede { max-width: 60ch; font-size: 19px; margin-bottom: var(--s3); }
+.photo-read .about { color: var(--ink-3); font-size: 14px; margin: 0 0 var(--s4); max-width: 72ch; }
+.photo-read .status-box { justify-items: start; margin: var(--s4) 0 var(--s6); }
+.photo-page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s6); padding: var(--s6) 0; border-top: 2px solid var(--ink); }
+.photo-page figure { margin: 0; }
+.photo-page img { width: 100%; display: block; border-radius: 10px; background: var(--wall-2); }
+.photo-page figcaption { font-size: 13px; font-weight: 700; color: var(--ink-3); margin-top: var(--s2); }
+.photo-page.skipped img { opacity: 0.45; filter: grayscale(1); }
+.photo-page .wait { color: var(--ink-2); font-size: 15px; margin: 0; max-width: 46ch; }
+.photo-page .wait b { color: var(--ink); }
+.reading-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s3); }
+.reading-head p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.reading-head b { color: var(--ink); }
+.read-room h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin: var(--s4) 0 var(--s2); }
+.read-room ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.read-room label { display: grid; grid-template-columns: 22px minmax(0, 9em) minmax(0, 1fr); gap: var(--s2) var(--s3); align-items: start; padding: var(--s3) var(--s4); border-radius: 12px; background: var(--wall-2); cursor: pointer; }
+.read-room input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); }
+.read-item { font-weight: 700; }
+.read-notes { display: grid; gap: var(--s1); font-size: 15px; color: var(--ink); }
+.read-notes em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--ink-3); margin-right: var(--s1); }
+.photo-use { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s6); padding: var(--s4) 0 var(--s5); background: var(--wall); border-top: 2px solid var(--ink); }
+.photo-use small { flex-basis: 100%; }
+.photo-use .dates { display: flex; gap: var(--s4); flex-wrap: wrap; }
+.photo-use label { display: grid; gap: var(--s1); font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.photo-use input { font: inherit; font-size: 15px; padding: var(--s2) var(--s3); border-radius: 8px; border: 1px solid var(--wall-3); background: var(--wall-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+.photo-use small { color: var(--ink-3); font-size: 13px; }
+@media (max-width: 720px) {
+  .photo-page { grid-template-columns: minmax(0, 1fr); }
+  .photo-page img { max-height: 340px; object-fit: contain; }
+  .read-room label { grid-template-columns: 22px minmax(0, 1fr); }
+  .read-notes { grid-column: 2; }
+  .photo-use { position: static; }
+  .photo-use .primary.big { width: 100%; white-space: normal; }
+}

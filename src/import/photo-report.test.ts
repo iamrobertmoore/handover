@@ -40,6 +40,11 @@ describe('safeguard 1: the page check', () => {
     expect(parseCheck('{"rooms":[]}')).toBeNull();
     expect(parseEntries('{"entries":[{"room":"Hall","item":"","atCheckIn":"x","atCheckOut":""}]}')).toEqual([]);
   });
+  it("drops the clerk's reference number from room and item names, not from the notes", () => {
+    expect(parseEntries('{"entries":[{"room":"5 Kitchen","item":"5.2 Oven","atCheckIn":"2 shelves.","atCheckOut":"3x marks."}]}')).toEqual([
+      { room: 'Kitchen', item: 'Oven', atCheckIn: '2 shelves.', atCheckOut: '3x marks.' },
+    ]);
+  });
 });
 
 describe('safeguard 2: two reads must agree', () => {

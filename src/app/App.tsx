@@ -13,12 +13,22 @@ import { Demo } from './Demo';
 import { loadSample, SAMPLE_CHECK_OUT, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, SAMPLE_EARLIER, sampleText } from './sample';
 import { useRef } from 'react';
 import type { Party } from './useReview';
+import { hasRecordedReading, PhotoRead, type PhotoMode } from './PhotoRead';
+import type { PageImage } from '../import/photo-report';
+import { imageDeviceStatus } from './firebase-app';
+import type { ImportedReport } from '../import/types';
+
+/** The made-up sample's 2024 report, printed and photographed (public/sample/report-2024.html; the fourth page is its
+ *  terms and conditions, which the page check should drop). */
+export const SAMPLE_REPORT_PHOTOS = [1, 2, 3, 4].map((n) => `/sample/report-2024-p${n}.jpg`);
+const SAMPLE_PHOTOS_ABOUT = 'These pages are the made-up sample’s 2024 report, rendered and made to look like phone photos. The fourth is its terms and conditions, not an inventory table.';
 
 type Stage =
   | { at: 'start' }
   | { at: 'review'; target: Loaded; earlier: Loaded[]; mode: Mode; deductions?: Record<string, number>; deposit?: number }
   | { at: 'shared' | 'verify' | 'pack'; code: string }
-  | { at: 'measure' };
+  | { at: 'measure' }
+  | { at: 'photos'; pages: PageImage[]; about: string; mode: PhotoMode; sample: boolean };
 
 const PAGES = { r: 'shared', verify: 'verify', pack: 'pack' } as const;
 /** The page a path names: /r/{code} is the review, /verify/{code} the signature check, /pack/{code} the evidence pack. */
@@ -44,6 +54,26 @@ export function App() {
   // Gemini Nano downloading in the background while the sample's recorded run plays.
   const [downloading, setDownloading] = useState(false);
   const [askingCloud, setAskingCloud] = useState(false);
+  /** Reports read from photographed pages, waiting on the start page as earlier records. */
+  const [photographed, setPhotographed] = useState<Loaded[]>([]);
+
+  /** The sample's 2024 report as page photos: read live where Gemini Nano can see images, else its recorded reading. */
+  async function samplePhotos() {
+    const { samplePages } = await import('../import/pages');
+    const pages = await samplePages(SAMPLE_REPORT_PHOTOS);
+    const live = (await imageDeviceStatus()) === 'available' && new URLSearchParams(location.search).get('nano') !== 'unavailable';
+    setStage({ at: 'photos', pages, about: SAMPLE_PHOTOS_ABOUT, mode: live ? 'live' : 'recorded', sample: true });
+  }
+
+  async function usePhotographed(report: ImportedReport, s: Extract<Stage, { at: 'photos' }>) {
+    if (!s.sample) {
+      setPhotographed((p) => [...p, { name: 'Photographed report', report, earlierOnly: true }]);
+      return setStage({ at: 'start' });
+    }
+    const { target } = await loadSample();
+    const mode: Mode = s.mode === 'live' ? 'live' : 'recorded';
+    setStage({ at: 'review', target: { name: 'Sample check-out', report: target }, earlier: [{ name: 'Photographed 2024 report', report, earlierOnly: true }], mode, deductions: SAMPLE_DEDUCTIONS, deposit: SAMPLE_DEPOSIT });
+  }
 
   useEffect(() => {
     // For testing what a visitor without Gemini Nano sees: ?nano=unavailable (or downloadable).
@@ -111,7 +141,17 @@ export function App() {
         </div>
       </nav>
       {stage.at === 'start' ? (
-        <Start device={device} progress={progress} onBegin={begin} onCloud={() => setAskingCloud(true)} />
+        <Start
+          device={device}
+          progress={progress}
+          onBegin={begin}
+          onCloud={() => setAskingCloud(true)}
+          photographed={photographed}
+          onSamplePhotos={samplePhotos}
+          onPhotos={(pages, about) => setStage({ at: 'photos', pages, about, mode: 'live', sample: false })}
+        />
+      ) : stage.at === 'photos' ? (
+        <PhotoRead pages={stage.pages} about={stage.about} mode={stage.mode} onUse={(r) => usePhotographed(r, stage)} onBack={() => setStage({ at: 'start' })} />
       ) : stage.at === 'review' ? (
         <Review
           target={stage.target.report}
@@ -147,8 +187,9 @@ export function App() {
   );
 }
 
-function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>, deposit?: number, sample?: boolean) => void; onCloud: () => void }) {
-  const [loaded, setLoaded] = useState<Loaded[]>([]);
+function Start({ device, progress, onBegin, onCloud, photographed, onSamplePhotos, onPhotos }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>, deposit?: number, sample?: boolean) => void; onCloud: () => void; photographed: Loaded[]; onSamplePhotos: () => void; onPhotos: (pages: PageImage[], about: string) => void }) {
+  const [own, setLoaded] = useState<Loaded[]>([]);
+  const loaded = [...own, ...photographed];
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const arranged = arrange(loaded);
@@ -164,17 +205,37 @@ function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 
     if (!files?.length) return;
     setError('');
     const { importPdf } = await import('../import/browser');
-    const out: Loaded[] = [...loaded];
-    for (const f of Array.from(files)) {
+    const { imagePage, pdfPages, pdfTextChars } = await import('../import/pages');
+    const out: Loaded[] = [...own];
+    // Photos and scans of an earlier report's pages: read by Gemini Nano on the device, page by page, then ticked.
+    const pages: PageImage[] = [];
+    for (const f of Array.from(files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))) {
       setBusy(`Opening ${f.name} on this device…`);
       try {
-        out.push({ name: f.name, report: await importPdf(f) });
+        if (f.type.startsWith('image/') || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)) {
+          pages.push(await imagePage(f, pages.length + 1));
+          continue;
+        }
+        const report = await importPdf(f);
+        // A scan has rooms the parser can't find and next to no text: read its pages as photos instead.
+        if (!report.rooms.some((r) => r.items.length) && (await pdfTextChars(new Uint8Array(await f.arrayBuffer()))) < 200) {
+          pages.push(...(await pdfPages(f, pages.length + 1)));
+          continue;
+        }
+        out.push({ name: f.name, report });
       } catch (e) {
         setError(`${f.name}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     setBusy('');
     setLoaded(out);
+    if (pages.length) {
+      if ((await imageDeviceStatus()) !== 'available') {
+        setError('Reading photographed or scanned pages needs Gemini Nano with image input, in desktop Chrome on a computer that can run it. Nothing was sent anywhere.');
+        return;
+      }
+      onPhotos(pages, `${pages.length} photographed or scanned page${pages.length === 1 ? '' : 's'}, read on this device: ${pages.map((p) => p.name).join(', ')}.`);
+    }
   }
 
   return (
@@ -201,6 +262,11 @@ function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 
             <a className="link" href="/measure">
               Measure it yourself
             </a>
+            {!cannot || hasRecordedReading ? (
+              <button className="link" onClick={onSamplePhotos}>
+                Try it with the earlier report as photos
+              </button>
+            ) : null}
           </div>
           <ul className="legend" aria-label="What the stickers mean">
             <li>
@@ -321,9 +387,9 @@ function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 
       <section className="own" aria-labelledby="own-title">
         <h2 id="own-title">Check your own reports</h2>
         <label className={`drop ${cannot ? 'off' : ''}`}>
-          <input type="file" accept="application/pdf" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
+          <input type="file" accept="application/pdf,image/*" multiple disabled={cannot} onChange={(e) => onFiles(e.target.files)} />
           <b>Add your own reports</b>
-          <span>The check-out PDF and any earlier check-in or check-out reports for the same home</span>
+          <span>The check-out PDF and any earlier check-in or check-out reports for the same home: PDFs, or scans and phone photos of the pages</span>
         </label>
         {busy ? <p className="status">{busy}</p> : null}
         {error ? <p className="error">{error}</p> : null}
