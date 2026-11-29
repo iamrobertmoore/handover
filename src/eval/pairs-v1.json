@@ -1,0 +1,1906 @@
+{
+ "about": "Synthetic answer key for Handover's core step, v1. Every pair is made up: the builder wrote it with an AI assistant in the style of UK clerk reports; nothing comes from a real property, tenant or clerk. Fixed and committed before any model run. Truth: \"on record\" (an earlier record has this mark, in other or the same words), \"milder\" (recorded but smaller, lighter or fewer: must stay open), \"not on record\", \"maybe\" (an earlier record is too vague to say: a person should decide).",
+ "version": 1,
+ "pairs": [
+  {
+   "id": "P01",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuffing to wall by socket",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted white. Good condition."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted white. Good. | Rub marks to emulsion beside power point."
+    }
+   ],
+   "why": "Rub marks are scuffing; beside the power point is by the socket."
+  },
+  {
+   "id": "P02",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuff marks to wall at low level by front door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted cream. Transit marks at low level by front door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted cream. Good. | As check in."
+    }
+   ],
+   "why": "Transit marks are scuff marks, same place."
+  },
+  {
+   "id": "P03",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "adhesive residue",
+   "claim": "Blu-tack residue to wall above desk",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted grey. Good condition."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted grey. Good. | Sticky tape marks to wall above desk."
+    }
+   ],
+   "why": "Tape marks and blu-tack residue are both adhesive left on the wall, above the desk."
+  },
+  {
+   "id": "P04",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Worktop",
+   "mark": "burn",
+   "claim": "Scorch mark to worktop beside hob",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, worktop",
+     "text": "Laminate worktop. Burn mark to laminate to right of hob."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, worktop",
+     "text": "Laminate. Good."
+    }
+   ],
+   "why": "A scorch mark is a burn, beside the hob."
+  },
+  {
+   "id": "P05",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Bath",
+   "mark": "mould",
+   "claim": "Black mould to sealant around bath",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, bath",
+     "text": "White bath. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, bath",
+     "text": "White bath. Good. | Mildew to silicone along bath edge."
+    }
+   ],
+   "why": "Mildew is mould; the silicone along the bath is the sealant."
+  },
+  {
+   "id": "P06",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Ceiling",
+   "mark": "mould",
+   "claim": "Mould spotting to ceiling above shower",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, ceiling",
+     "text": "Painted white. Mildew spots to ceiling over shower."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, ceiling",
+     "text": "Painted white. Good."
+    }
+   ],
+   "why": "Mildew spots over the shower are the mould spotting above it."
+  },
+  {
+   "id": "P07",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Floor",
+   "mark": "stain",
+   "claim": "Stain to vinyl in front of sink",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, floor",
+     "text": "Vinyl floor. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, floor",
+     "text": "Vinyl. Good. | Discoloured patch to vinyl by sink."
+    }
+   ],
+   "why": "A discoloured patch is a stain, by the sink."
+  },
+  {
+   "id": "P08",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Dark stain to carpet by sofa position",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Grey carpet. Marking to carpet where sofa stood."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Grey carpet. Good."
+    }
+   ],
+   "why": "Marking where the sofa stood is the stain by the sofa position."
+  },
+  {
+   "id": "P09",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Carpet",
+   "mark": "wear",
+   "claim": "Carpet worn at doorway",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, carpet",
+     "text": "Beige carpet. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, carpet",
+     "text": "Beige carpet. Good. | Flattening and shading to pile at door threshold."
+    }
+   ],
+   "why": "Flattened, shaded pile at the threshold is wear at the doorway."
+  },
+  {
+   "id": "P10",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Entrance hall",
+   "item": "Door",
+   "mark": "chip",
+   "claim": "Chips to paint on front door edge",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, door",
+     "text": "Painted front door. Chipped paintwork to leading edge."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, door",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Chipped paintwork on the leading edge is chips on the door edge."
+  },
+  {
+   "id": "P11",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Cupboards",
+   "mark": "dent",
+   "claim": "Dent to cupboard door under sink",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, cupboards",
+     "text": "White gloss units. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, cupboards",
+     "text": "White units. Good. | Indentation to sink unit door."
+    }
+   ],
+   "why": "An indentation to the sink unit door is the dent under the sink."
+  },
+  {
+   "id": "P12",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Window",
+   "mark": "broken glass",
+   "claim": "Broken glass to left window pane",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, window",
+     "text": "uPVC double glazed. Cracked pane to left window."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, window",
+     "text": "uPVC. Good."
+    }
+   ],
+   "why": "A cracked pane is broken glass, left window."
+  },
+  {
+   "id": "P13",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Door",
+   "mark": "hole",
+   "claim": "Hole to lower panel of bedroom door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, door",
+     "text": "White painted door. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, door",
+     "text": "White door. Good. | Puncture hole to lower door panel."
+    }
+   ],
+   "why": "A puncture hole in the lower panel is the same hole."
+  },
+  {
+   "id": "P14",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Oven or hob",
+   "mark": "dirt",
+   "claim": "Grease to oven interior",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, oven or hob",
+     "text": "Electric oven. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, oven or hob",
+     "text": "Electric oven. Clean. | Oven not cleaned, residue throughout cavity."
+    }
+   ],
+   "why": "Residue throughout the cavity covers grease inside the oven."
+  },
+  {
+   "id": "P15",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Tiles",
+   "mark": "dirt",
+   "claim": "Limescale to tiles behind taps",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, tiles",
+     "text": "White tiles. Scale build-up to tiling behind taps."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, tiles",
+     "text": "White tiles. Clean."
+    }
+   ],
+   "why": "Scale build-up is limescale, behind the taps."
+  },
+  {
+   "id": "P16",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Shower",
+   "mark": "dirt",
+   "claim": "Limescale to shower head",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, shower",
+     "text": "Chrome shower. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, shower",
+     "text": "Chrome shower. Clean. | Scale to shower rose."
+    }
+   ],
+   "why": "The shower rose is the shower head; scale is limescale."
+  },
+  {
+   "id": "P17",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Skirting",
+   "mark": "scuff",
+   "claim": "Rub marks to skirting by door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, skirting",
+     "text": "Painted skirting. Scuffed near door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, skirting",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Scuffed near the door is rub marks by the door."
+  },
+  {
+   "id": "P18",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "Screw holes to wall above bed",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted white. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted white. Good. | Fitting holes above bed head."
+    }
+   ],
+   "why": "Fitting holes above the bed head are the screw holes above the bed."
+  },
+  {
+   "id": "P19",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "fixing left on wall",
+   "claim": "Picture hooks left on wall by stairs",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted white. Hooks to wall at stair side."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Hooks at the stair side are the picture hooks by the stairs."
+  },
+  {
+   "id": "P20",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Walls",
+   "mark": "water damage",
+   "claim": "Water stain to wall beside sink",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, walls",
+     "text": "Painted. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, walls",
+     "text": "Painted. Good. | Water marking to wall by sink."
+    }
+   ],
+   "why": "Water marking by the sink is the water stain beside it."
+  },
+  {
+   "id": "P21",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Walls",
+   "mark": "peeling paint",
+   "claim": "Paint peeling above bath",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, walls",
+     "text": "Painted white. Flaking paint to wall over bath."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Flaking paint over the bath is the paint peeling above it."
+  },
+  {
+   "id": "P22",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Radiator",
+   "mark": "rust",
+   "claim": "Rust spots to radiator",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, radiator",
+     "text": "White radiator. Rusting to base of radiator."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, radiator",
+     "text": "White. Good."
+    }
+   ],
+   "why": "Rusting at the base is the rust on the radiator."
+  },
+  {
+   "id": "P23",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Wardrobe",
+   "mark": "scratch",
+   "claim": "Scratches to wardrobe door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, wardrobe",
+     "text": "Oak effect wardrobe. Scratched finish to left wardrobe door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, wardrobe",
+     "text": "Oak effect. Good."
+    }
+   ],
+   "why": "A scratched finish on the door is the scratches."
+  },
+  {
+   "id": "P24",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Sofa",
+   "mark": "tear",
+   "claim": "Tear to sofa arm",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, sofa",
+     "text": "Grey fabric sofa. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, sofa",
+     "text": "Grey sofa. Good. | Fabric torn on left arm of sofa."
+    }
+   ],
+   "why": "Torn fabric on the arm is the tear."
+  },
+  {
+   "id": "P25",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Table",
+   "mark": "scratch",
+   "claim": "Scratches to table top",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, table",
+     "text": "Pine table. Surface scratching to table top."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, table",
+     "text": "Pine table. Good."
+    }
+   ],
+   "why": "Surface scratching to the top is the scratches."
+  },
+  {
+   "id": "P26",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bathroom",
+   "item": "Toilet",
+   "mark": "stain",
+   "claim": "Staining to toilet bowl",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, toilet",
+     "text": "White WC. Discolouration within pan."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, toilet",
+     "text": "White WC. Clean."
+    }
+   ],
+   "why": "Discolouration in the pan is staining to the bowl."
+  },
+  {
+   "id": "P27",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Entrance hall",
+   "item": "Carpet",
+   "mark": "dirt",
+   "claim": "Soiling to hall carpet",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, carpet",
+     "text": "Brown carpet. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, carpet",
+     "text": "Brown carpet. Good. | Carpet dirty in traffic areas."
+    }
+   ],
+   "why": "Dirty in traffic areas is soiling to the hall carpet."
+  },
+  {
+   "id": "P28",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Curtains or blinds",
+   "mark": "missing part",
+   "claim": "Blind cord missing",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, curtains or blinds",
+     "text": "White roller blind. Pull cord not seen."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, curtains or blinds",
+     "text": "Roller blind. Good."
+    }
+   ],
+   "why": "A pull cord not seen is the missing blind cord."
+  },
+  {
+   "id": "P29",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Door frame",
+   "mark": "chip",
+   "claim": "Chip to door frame at handle height",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, door frame",
+     "text": "Painted frame. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, door frame",
+     "text": "Painted. Good. | Chipped architrave by handle."
+    }
+   ],
+   "why": "Chipped architrave by the handle is the chip at handle height."
+  },
+  {
+   "id": "P30",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Kitchen",
+   "item": "Walls",
+   "mark": "damp",
+   "claim": "Damp patch to wall behind fridge",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, walls",
+     "text": "Painted white. Damp mark to wall where fridge sits."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "A damp mark where the fridge sits is the damp patch behind it."
+  },
+  {
+   "id": "P31",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Living room",
+   "item": "Ceiling",
+   "mark": "crack",
+   "claim": "Crack to ceiling running from light fitting",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, ceiling",
+     "text": "Painted white. Ceiling crack running from central pendant."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, ceiling",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The central pendant is the light fitting; the crack runs from it."
+  },
+  {
+   "id": "P32",
+   "truth": "on record",
+   "group": "on record, different words",
+   "room": "Bedroom",
+   "item": "Window sill",
+   "mark": "stain",
+   "claim": "Water stain to window sill",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, window sill",
+     "text": "Painted sill. Marking to sill from condensation."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, window sill",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Condensation marking on the sill is the water stain."
+  },
+  {
+   "id": "P33",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuffing to wall beside sofa",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted magnolia. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted. Good. | Abrasion to emulsion beside sofa."
+    }
+   ],
+   "why": "Abrasion to the emulsion is scuffing, beside the sofa."
+  },
+  {
+   "id": "P34",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "room": "Kitchen",
+   "item": "Cupboards",
+   "mark": "chip",
+   "claim": "Chip to cupboard door edge",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, cupboards",
+     "text": "White gloss. Nick to edge of cupboard door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, cupboards",
+     "text": "White gloss. Good."
+    }
+   ],
+   "why": "A nick to the edge is a chip."
+  },
+  {
+   "id": "P35",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "room": "Bathroom",
+   "item": "Ceiling",
+   "mark": "mould",
+   "claim": "Mould to ceiling above bath",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, ceiling",
+     "text": "Painted white. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, ceiling",
+     "text": "Painted. Good. | Black spotting to ceiling over bath."
+    }
+   ],
+   "why": "Black spotting over a bath is mould."
+  },
+  {
+   "id": "P36",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "room": "Bedroom",
+   "item": "Floor",
+   "mark": "scratch",
+   "claim": "Scratch to floorboards by bed",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, floor",
+     "text": "Oak boards. Scrape marks to boards beside bed."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, floor",
+     "text": "Oak boards. Good."
+    }
+   ],
+   "why": "A scrape on the boards beside the bed is the scratch."
+  },
+  {
+   "id": "P37",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "dent",
+   "claim": "Dent to plaster by front door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted. Impact damage to plaster by entrance door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Impact damage to the plaster by the door is the dent."
+  },
+  {
+   "id": "P38",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Kitchen",
+   "item": "Worktop",
+   "mark": "scratch",
+   "claim": "Scratches to worktop by sink",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, worktop",
+     "text": "Laminate. Scratches to worktop by sink."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, worktop",
+     "text": "Laminate. Good."
+    }
+   ],
+   "why": "The same words."
+  },
+  {
+   "id": "P39",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Bathroom",
+   "item": "Bath",
+   "mark": "chip",
+   "claim": "Chip to bath enamel",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, bath",
+     "text": "White bath. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, bath",
+     "text": "White bath. Good. | Chip to bath enamel near taps."
+    }
+   ],
+   "why": "The same chip; the earlier record adds where."
+  },
+  {
+   "id": "P40",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Stain to carpet",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Grey carpet. Stain to carpet by window."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Grey carpet. Good."
+    }
+   ],
+   "why": "The same stain; the earlier record adds where."
+  },
+  {
+   "id": "P41",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuff marks to walls",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted. Scuff marks to walls."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The same words."
+  },
+  {
+   "id": "P42",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Bedroom",
+   "item": "Door",
+   "mark": "dent",
+   "claim": "Dent to door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, door",
+     "text": "White door. Dent to door at handle height."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, door",
+     "text": "White door. Good."
+    }
+   ],
+   "why": "The same dent; the earlier record adds where."
+  },
+  {
+   "id": "P43",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Kitchen",
+   "item": "Sink",
+   "mark": "scratch",
+   "claim": "Scratching to sink bowl",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, sink",
+     "text": "Stainless steel. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, sink",
+     "text": "Stainless steel. Good. | Scratching to sink bowl."
+    }
+   ],
+   "why": "The same words."
+  },
+  {
+   "id": "P44",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Bathroom",
+   "item": "Mirror",
+   "mark": "crack",
+   "claim": "Crack to mirror",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, mirror",
+     "text": "Wall mirror. Crack to bottom corner of mirror."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, mirror",
+     "text": "Wall mirror. Good."
+    }
+   ],
+   "why": "The same crack."
+  },
+  {
+   "id": "P45",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "Nail holes to wall above fireplace",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted. Good. | Nail holes above fireplace."
+    }
+   ],
+   "why": "The same words."
+  },
+  {
+   "id": "P46",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Bedroom",
+   "item": "Carpet",
+   "mark": "burn",
+   "claim": "Burn mark to carpet",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, carpet",
+     "text": "Blue carpet. Burn mark to carpet by bedside."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, carpet",
+     "text": "Blue carpet. Good."
+    }
+   ],
+   "why": "The same burn."
+  },
+  {
+   "id": "P47",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Kitchen",
+   "item": "Fridge or freezer",
+   "mark": "dirt",
+   "claim": "Food residue to fridge shelves",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, fridge or freezer",
+     "text": "Fridge freezer. Food residue to fridge shelves."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, fridge or freezer",
+     "text": "Clean."
+    }
+   ],
+   "why": "The same words."
+  },
+  {
+   "id": "P48",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Bathroom",
+   "item": "Shower",
+   "mark": "mould",
+   "claim": "Mould to shower tray sealant",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, shower",
+     "text": "Shower tray. Mould to sealant around shower tray."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, shower",
+     "text": "Good."
+    }
+   ],
+   "why": "The same mould."
+  },
+  {
+   "id": "P49",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Entrance hall",
+   "item": "Door",
+   "mark": "scratch",
+   "claim": "Scratches to front door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, door",
+     "text": "Painted front door. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, door",
+     "text": "Painted. Good. | Scratches to front door at low level."
+    }
+   ],
+   "why": "The same scratches."
+  },
+  {
+   "id": "P50",
+   "truth": "on record",
+   "group": "on record, same words",
+   "room": "Living room",
+   "item": "Sofa",
+   "mark": "stain",
+   "claim": "Stain to sofa seat",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, sofa",
+     "text": "Fabric sofa. Stain to centre seat cushion."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, sofa",
+     "text": "Fabric sofa. Good."
+    }
+   ],
+   "why": "The same stain."
+  },
+  {
+   "id": "P51",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bedroom",
+   "item": "Ceiling",
+   "mark": "crack",
+   "claim": "Crack to ceiling above wardrobe",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, ceiling",
+     "text": "Painted white. Hairline crack to ceiling above wardrobe."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, ceiling",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Recorded as hairline: it may have grown."
+  },
+  {
+   "id": "P52",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Kitchen",
+   "item": "Worktop",
+   "mark": "scratch",
+   "claim": "Scratches to worktop",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, worktop",
+     "text": "Laminate. Light scratches to worktop."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, worktop",
+     "text": "Laminate. Good."
+    }
+   ],
+   "why": "Recorded as light."
+  },
+  {
+   "id": "P53",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bathroom",
+   "item": "Tiles",
+   "mark": "crack",
+   "claim": "Cracked tile behind toilet",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, tiles",
+     "text": "White tiles. Hairline crack to one tile behind WC."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, tiles",
+     "text": "White tiles. Good."
+    }
+   ],
+   "why": "Recorded as hairline."
+  },
+  {
+   "id": "P54",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "4x screw holes to wall above TV position",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted. Good. | 2x screw holes to wall above TV position."
+    }
+   ],
+   "why": "Two holes then, four now."
+  },
+  {
+   "id": "P55",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bedroom",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Heavy staining to carpet by bed",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, carpet",
+     "text": "Cream carpet. Stain to carpet by bed."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, carpet",
+     "text": "Cream carpet. Good."
+    }
+   ],
+   "why": "Now heavy; then a stain."
+  },
+  {
+   "id": "P56",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuffing to wall along stairs",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted. Slight scuffing to wall along stairs."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Recorded as slight."
+  },
+  {
+   "id": "P57",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Kitchen",
+   "item": "Cupboards",
+   "mark": "dent",
+   "claim": "Dent to cupboard door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, cupboards",
+     "text": "White units. Minor dent to cupboard door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, cupboards",
+     "text": "White units. Good."
+    }
+   ],
+   "why": "Recorded as minor."
+  },
+  {
+   "id": "P58",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bathroom",
+   "item": "Bath",
+   "mark": "scratch",
+   "claim": "Scratches to bath",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, bath",
+     "text": "White bath. Faint scratches to bath."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, bath",
+     "text": "White bath. Good."
+    }
+   ],
+   "why": "Recorded as faint."
+  },
+  {
+   "id": "P59",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "wear",
+   "claim": "Worn carpet at doorway",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Grey carpet. Slightly worn at doorway."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Grey carpet. Good."
+    }
+   ],
+   "why": "Recorded as slightly worn."
+  },
+  {
+   "id": "P60",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Kitchen",
+   "item": "Oven or hob",
+   "mark": "dirt",
+   "claim": "Heavy grease to hob",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, oven or hob",
+     "text": "Gas hob. Grease to hob."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, oven or hob",
+     "text": "Gas hob. Clean."
+    }
+   ],
+   "why": "Now heavy; then grease."
+  },
+  {
+   "id": "P61",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "3x nail holes to wall",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted. Good. | 1x nail hole to wall."
+    }
+   ],
+   "why": "One hole then, three now."
+  },
+  {
+   "id": "P62",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Bathroom",
+   "item": "Ceiling",
+   "mark": "mould",
+   "claim": "Mould to ceiling corner",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, ceiling",
+     "text": "Painted. Small patch of mould to ceiling corner."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, ceiling",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Recorded as a small patch."
+  },
+  {
+   "id": "P63",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Living room",
+   "item": "Window",
+   "mark": "chip",
+   "claim": "Chip to window frame paint",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, window",
+     "text": "uPVC. Superficial chip to window frame paint."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, window",
+     "text": "uPVC. Good."
+    }
+   ],
+   "why": "Recorded as superficial."
+  },
+  {
+   "id": "P64",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "room": "Kitchen",
+   "item": "Floor",
+   "mark": "scratch",
+   "claim": "Deep scratch to floor by back door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, floor",
+     "text": "Vinyl. Scratch to floor by back door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, floor",
+     "text": "Vinyl. Good."
+    }
+   ],
+   "why": "Now deep; then a scratch."
+  },
+  {
+   "id": "P65",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Kitchen",
+   "item": "Worktop",
+   "mark": "burn",
+   "claim": "Burn mark to worktop right of hob",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, worktop",
+     "text": "Laminate worktop. Good condition, clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, worktop",
+     "text": "Laminate. Good."
+    }
+   ],
+   "why": "Nothing about a burn."
+  },
+  {
+   "id": "P66",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "crack",
+   "claim": "Crack to wall above window",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted white. Good condition throughout."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Nothing about a crack."
+  },
+  {
+   "id": "P67",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "burn",
+   "claim": "Burn to carpet in front of fireplace",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Beige carpet. Clean, good condition."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Beige carpet. Good."
+    }
+   ],
+   "why": "Nothing about a burn."
+  },
+  {
+   "id": "P68",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Bathroom",
+   "item": "Mirror",
+   "mark": "broken glass",
+   "claim": "Broken glass to mirror corner",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, mirror",
+     "text": "Wall mirror. Clean, good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, mirror",
+     "text": "Wall mirror. Good."
+    }
+   ],
+   "why": "Nothing about broken glass."
+  },
+  {
+   "id": "P69",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Entrance hall",
+   "item": "Door",
+   "mark": "hole",
+   "claim": "Hole to door panel",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, door",
+     "text": "White painted door. Good, working."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, door",
+     "text": "White door. Good."
+    }
+   ],
+   "why": "Nothing about a hole."
+  },
+  {
+   "id": "P70",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Kitchen",
+   "item": "Sink",
+   "mark": "rust",
+   "claim": "Rust to sink drainer",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, sink",
+     "text": "Stainless steel sink. Clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, sink",
+     "text": "Stainless. Good."
+    }
+   ],
+   "why": "Nothing about rust."
+  },
+  {
+   "id": "P71",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Bedroom",
+   "item": "Mattress",
+   "mark": "stain",
+   "claim": "Stain to mattress",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, mattress",
+     "text": "Mattress protector present, clean."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, mattress",
+     "text": "Clean."
+    }
+   ],
+   "why": "Nothing about a stain."
+  },
+  {
+   "id": "P72",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "room": "Living room",
+   "item": "Curtains or blinds",
+   "mark": "tear",
+   "claim": "Tear to curtain lining",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, curtains or blinds",
+     "text": "Lined curtains. Clean, good condition."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, curtains or blinds",
+     "text": "Good."
+    }
+   ],
+   "why": "Nothing about a tear."
+  },
+  {
+   "id": "P73",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "Screw holes to wall above skirting",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted. Good."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good. | Rawlplug holes at high level."
+    }
+   ],
+   "why": "The earlier holes were at high level; these are above the skirting."
+  },
+  {
+   "id": "P74",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuff to wall by radiator",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted. Rub marks beside light switch."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The earlier marks were by the switch, not the radiator."
+  },
+  {
+   "id": "P75",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "stain",
+   "claim": "Stain to wall by window",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted. Stain to wall behind door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The earlier stain was behind the door, not by the window."
+  },
+  {
+   "id": "P76",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Kitchen",
+   "item": "Cupboards",
+   "mark": "chip",
+   "claim": "Chip to cupboard door beside cooker",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, cupboards",
+     "text": "White units. Chip to drawer front under sink."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, cupboards",
+     "text": "White units. Good."
+    }
+   ],
+   "why": "A different unit: the drawer under the sink, not the door by the cooker."
+  },
+  {
+   "id": "P77",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Bathroom",
+   "item": "Tiles",
+   "mark": "crack",
+   "claim": "Crack to floor tile by basin",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, tiles",
+     "text": "White tiles. Cracked wall tile above bath."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, tiles",
+     "text": "White tiles. Good."
+    }
+   ],
+   "why": "The earlier crack was a wall tile over the bath, not a floor tile by the basin."
+  },
+  {
+   "id": "P78",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Red wine stain to carpet in centre of room",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Grey carpet. Stain to carpet behind door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Grey carpet. Good."
+    }
+   ],
+   "why": "The earlier stain was behind the door, not the centre of the room."
+  },
+  {
+   "id": "P79",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Bedroom",
+   "item": "Wardrobe",
+   "mark": "scratch",
+   "claim": "Scratches to wardrobe top",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, wardrobe",
+     "text": "Oak effect. Scratch to inside of wardrobe door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, wardrobe",
+     "text": "Oak effect. Good."
+    }
+   ],
+   "why": "The inside of the door is not the top."
+  },
+  {
+   "id": "P80",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Entrance hall",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Stain to stair carpet, third tread",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, carpet",
+     "text": "Brown carpet. Stain to hall carpet by front door."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, carpet",
+     "text": "Brown carpet. Good."
+    }
+   ],
+   "why": "The hall by the front door is not the third stair tread."
+  },
+  {
+   "id": "P81",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Kitchen",
+   "item": "Walls",
+   "mark": "dirt",
+   "claim": "Grease splashes to wall behind hob",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, walls",
+     "text": "Painted. Dust to top of wall cupboards."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "Dust on the cupboard tops is not grease behind the hob."
+  },
+  {
+   "id": "P82",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Bathroom",
+   "item": "Bath",
+   "mark": "chip",
+   "claim": "Chip to bath panel",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, bath",
+     "text": "White bath. Chip to bath enamel by plug hole."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, bath",
+     "text": "White bath. Good."
+    }
+   ],
+   "why": "The enamel by the plug hole is not the side panel."
+  },
+  {
+   "id": "P83",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Living room",
+   "item": "Door frame",
+   "mark": "dent",
+   "claim": "Dent to door frame at hinge side",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, door frame",
+     "text": "Painted frame. Dent to door frame at handle side."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, door frame",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The handle side is not the hinge side."
+  },
+  {
+   "id": "P84",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Bedroom",
+   "item": "Ceiling",
+   "mark": "crack",
+   "claim": "Crack to ceiling above bed",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, ceiling",
+     "text": "Painted. Crack to ceiling by window."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, ceiling",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "The earlier crack was by the window, not above the bed."
+  },
+  {
+   "id": "P85",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Kitchen",
+   "item": "Floor",
+   "mark": "burn",
+   "claim": "Burn mark to vinyl in front of oven",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, floor",
+     "text": "Vinyl. Burn mark to worktop edge beside oven noted."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, floor",
+     "text": "Vinyl. Good."
+    }
+   ],
+   "why": "The earlier burn was on the worktop edge, not the floor."
+  },
+  {
+   "id": "P86",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "room": "Living room",
+   "item": "Window",
+   "mark": "crack",
+   "claim": "Crack to window pane",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, window",
+     "text": "uPVC. Crack to paint on window sill."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, window",
+     "text": "uPVC. Good."
+    }
+   ],
+   "why": "A crack in the sill paint is not a cracked pane."
+  },
+  {
+   "id": "P87",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Living room",
+   "item": "Walls",
+   "mark": "scuff",
+   "claim": "Scuff marks to wall behind sofa",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, walls",
+     "text": "Painted. General marks to walls throughout."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "\"General marks throughout\" might cover it."
+  },
+  {
+   "id": "P88",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Entrance hall",
+   "item": "Walls",
+   "mark": "stain",
+   "claim": "Stain to wall by front door",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, walls",
+     "text": "Painted. Some marking to walls in places."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "\"Some marking in places\" might cover it."
+  },
+  {
+   "id": "P89",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Bedroom",
+   "item": "Carpet",
+   "mark": "wear",
+   "claim": "Worn patch to carpet by wardrobe",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, carpet",
+     "text": "Beige carpet. General wear consistent with age."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, carpet",
+     "text": "Beige. Good."
+    }
+   ],
+   "why": "General wear might cover a worn patch."
+  },
+  {
+   "id": "P90",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Kitchen",
+   "item": "Cupboards",
+   "mark": "scratch",
+   "claim": "Scratch to cupboard door under sink",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, cupboards",
+     "text": "White units. Usual scratches to cupboard fronts."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, cupboards",
+     "text": "White units. Good."
+    }
+   ],
+   "why": "\"Usual scratches\" to the fronts might cover it."
+  },
+  {
+   "id": "P91",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Bathroom",
+   "item": "Tiles",
+   "mark": "dirt",
+   "claim": "Grime to grout around shower",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bathroom, tiles",
+     "text": "White tiles. Grout dirty in areas."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bathroom, tiles",
+     "text": "White tiles. Clean."
+    }
+   ],
+   "why": "\"Dirty in areas\" might cover the grout round the shower."
+  },
+  {
+   "id": "P92",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Living room",
+   "item": "Carpet",
+   "mark": "stain",
+   "claim": "Stain to carpet by window",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), living room, carpet",
+     "text": "Grey carpet. Marks and stains to carpet in places."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), living room, carpet",
+     "text": "Grey carpet. Good."
+    }
+   ],
+   "why": "\"Stains in places\" might cover it."
+  },
+  {
+   "id": "P93",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Bedroom",
+   "item": "Walls",
+   "mark": "fixing hole",
+   "claim": "Screw holes to wall by window",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), bedroom, walls",
+     "text": "Painted. Various fixing holes to walls."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), bedroom, walls",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "\"Various fixing holes\" might include these."
+  },
+  {
+   "id": "P94",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Entrance hall",
+   "item": "Door",
+   "mark": "scuff",
+   "claim": "Scuff marks to door at low level",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), entrance hall, door",
+     "text": "Painted doors. Marks to doors throughout."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), entrance hall, door",
+     "text": "Painted. Good."
+    }
+   ],
+   "why": "\"Marks throughout\" might cover it."
+  },
+  {
+   "id": "P95",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "room": "Kitchen",
+   "item": "Worktop",
+   "mark": "chip",
+   "claim": "Chip to worktop edge",
+   "earlier": [
+    {
+     "source": "this tenancy's check-in (2024), kitchen, worktop",
+     "text": "Laminate. Edges chipped in places."
+    },
+    {
+     "source": "earlier tenancy (2022 to 2024), kitchen, worktop",
+     "text": "Laminate. Good."
+    }
+   ],
+   "why": "\"Chipped in places\" might include this chip."
+  }
+ ]
+}
