@@ -43,4 +43,10 @@ final class PlainTextAnswerTests: XCTestCase {
         XCTAssertFalse(OnDeviceModel.isRefusal(TimeoutError(message: "no answer within 20000 ms")))
         XCTAssertFalse(OnDeviceModel.isRefusal(CloudModel.NotConsented()))
     }
+
+    func testAnOnDeviceAskRefusesAnAnswerFromTheCloud() throws {
+        let apple = ModelAnswer(raw: "{}", modelVersion: CloudModel.onDeviceVersion)
+        XCTAssertEqual(try OnDeviceModel.onDeviceOnly(apple), apple)
+        XCTAssertThrowsError(try OnDeviceModel.onDeviceOnly(ModelAnswer(raw: "{}", modelVersion: "gemini-3.5-flash-lite")))
+    }
 }

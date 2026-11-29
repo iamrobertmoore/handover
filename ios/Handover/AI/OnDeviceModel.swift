@@ -136,10 +136,22 @@ nonisolated enum OnDeviceModel {
         do {
             let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
             let response = try await session.respond(to: prompt, generating: EarlierAnswer.self)
-            return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+            return try onDeviceOnly(ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion))
         } catch where isRefusal(error) {
-            return try await askAsText(EarlierCheck.plainTextPrompt(prompt))
+            return try onDeviceOnly(await askAsText(EarlierCheck.plainTextPrompt(prompt)))
         }
+    }
+
+    /// An on-device ask must be answered by Apple's model, as the response's `modelVersion` reports; anything else is
+    /// refused, so a line is never recorded as checked on this iPhone when it was not.
+    static func onDeviceOnly(_ a: ModelAnswer) throws -> ModelAnswer {
+        guard a.where == .onDevice else { throw RouteMismatch(model: a.model ?? "unknown") }
+        return a
+    }
+
+    struct RouteMismatch: Error, CustomStringConvertible {
+        let model: String
+        var description: String { "the answer came from \(model), not Apple's on-device model" }
     }
 
     /// One sentence for "Write my case", in a fresh session, on the iPhone only.
@@ -147,9 +159,9 @@ nonisolated enum OnDeviceModel {
         do {
             let session = FirebaseAI.firebaseAI().generativeModelSession(model: systemModel)
             let response = try await session.respond(to: prompt, generating: SentenceAnswer.self)
-            return ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion)
+            return try onDeviceOnly(ModelAnswer(raw: response.rawContent.jsonString, modelVersion: response.rawResponse.modelVersion))
         } catch where isRefusal(error) {
-            return try await askAsText(prompt + "\n\nReply with only a JSON object and nothing else, in this shape: {\"sentence\": \"\"}")
+            return try onDeviceOnly(await askAsText(prompt + "\n\nReply with only a JSON object and nothing else, in this shape: {\"sentence\": \"\"}"))
         }
     }
 
