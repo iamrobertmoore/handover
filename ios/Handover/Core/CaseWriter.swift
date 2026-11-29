@@ -145,7 +145,7 @@ nonisolated enum CaseWriter {
             + "In one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: "
             + "first for the kind of mark, then for the place. Quote words from both reports, in this form: \"Blu-tack marks\" is the "
             + "\"adhesive residue\", and \"left door\" is the \"left-hand door\". Do not compare how big or bad the mark is, do not "
-            + "take a side, and do not mention money, dates or people."
+            + "take a side, and do not mention money, dates or people. Pair only words that differ: never say a word is the same as itself."
     }
 
     static func sentencePrompt(_ f: CaseFacts, _ kind: SentenceKind) -> String {
@@ -221,6 +221,7 @@ nonisolated enum CaseWriter {
             if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inWords.contains($0) }) { problems.append("doesn't quote the check-out's words") }
             if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inEarlier.contains($0) }) { problems.append("doesn't quote the earlier words") }
             if onlyMatchesItself(t, words: f.words, quote: f.earlier?.quote ?? "") { problems.append("only matches words to themselves") }
+            else { problems.append(contentsOf: pairProblems(t)) }
         }
         return CaseCheck(ok: problems.isEmpty, problems: problems)
     }
@@ -278,10 +279,25 @@ nonisolated enum CaseWriter {
         return !quoted.isEmpty && quoted.allSatisfy { inWords.contains($0) && inEarlier.contains($0) }
     }
 
+    /// As pairProblems in case.ts: a sentence that quotes the same words twice sets a word against itself ("wall" is
+    /// the same as "wall"), which explains nothing, even when its other words differ.
+    static func pairProblems(_ sentence: String) -> [String] {
+        let quoted = (all(doubleQuoted, in: sentence) + all(singleQuoted, in: sentence)).sorted { $0.at < $1.at }
+        var seen = Set<String>(), twice: [String] = []
+        for m in quoted {
+            let q = m.groups[0] ?? ""
+            let b = bare(q)
+            if Statement.jsTrim(b).isEmpty { continue }
+            if seen.contains(b) && !twice.contains(q) { twice.append(q) }
+            seen.insert(b)
+        }
+        return twice.map { "says a word is itself: \"\($0)\"" }
+    }
+
     /// As shownMatch in case.ts: whether a stored "same mark" sentence is still shown. One that only says a word is
     /// itself (shared before that check existed) is left out, on the review and in the case.
     static func shows(_ sentence: String, words: String, quote: String) -> Bool {
-        !nothingToExplain(words, quote) && !onlyMatchesItself(sentence, words: words, quote: quote)
+        !nothingToExplain(words, quote) && !onlyMatchesItself(sentence, words: words, quote: quote) && pairProblems(sentence).isEmpty
     }
 
     static func contentWords(_ s: String) -> [String] {
@@ -416,6 +432,8 @@ nonisolated enum CaseWriter {
         var whole: String
         /// Each capture group, nil when it took no part in the match.
         var groups: [String?]
+        /// Where the first capture group starts, in UTF-16 units, as JavaScript counts.
+        var at: Int = 0
     }
 
     private static func regex(_ pattern: String, _ caseInsensitive: Bool) -> NSRegularExpression {
@@ -427,7 +445,7 @@ nonisolated enum CaseWriter {
         Match(whole: s.substring(with: r.range), groups: (1..<max(r.numberOfRanges, 1)).map { i in
             let g = r.range(at: i)
             return g.location == NSNotFound ? nil : s.substring(with: g)
-        })
+        }, at: r.numberOfRanges > 1 && r.range(at: 1).location != NSNotFound ? r.range(at: 1).location : r.range.location)
     }
 
     static func first(_ pattern: String, in text: String, caseInsensitive: Bool = false) -> Match? {

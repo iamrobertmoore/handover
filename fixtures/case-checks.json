@@ -274,6 +274,17 @@
       "stance": "dispute",
       "kind": "same mark",
       "sentence": "The words \"scuffing\" and \"rub marks\" both describe a type of mark, while \"wall\" is the same as \"wall\".",
+      "ok": false,
+      "problems": [
+        "says a word is itself: \"wall\""
+      ]
+    },
+    {
+      "line": "2_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "\"Rub marks\" is the \"scuffing\", and \"beside power point\" is \"by socket\".",
       "ok": true,
       "problems": []
     }
@@ -368,7 +379,7 @@
     }
   ],
   "prompts": {
-    "sameMark": "Two inventory reports describe the walls in the front door and entrance hall, years apart.\nCheck-out report: \"scuffing to wall by socket\".\nEarlier report: \"Rub marks to paintwork beside power point.\".\nIn one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: first for the kind of mark, then for the place. Quote words from both reports, in this form: \"Blu-tack marks\" is the \"adhesive residue\", and \"left door\" is the \"left-hand door\". Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.",
+    "sameMark": "Two inventory reports describe the walls in the front door and entrance hall, years apart.\nCheck-out report: \"scuffing to wall by socket\".\nEarlier report: \"Rub marks to paintwork beside power point.\".\nIn one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: first for the kind of mark, then for the place. Quote words from both reports, in this form: \"Blu-tack marks\" is the \"adhesive residue\", and \"left door\" is the \"left-hand door\". Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people. Pair only words that differ: never say a word is the same as itself.",
     "ownReason": "A tenant is writing to a tenancy deposit scheme about the walls in the stairs and landing. Their reason, in their own words: \"the chip was there when I moved in\".\nRewrite it as one clear sentence in the first person, keeping exactly its meaning. Do not add any fact, date, number or amount. Do not mention money."
   }
 }

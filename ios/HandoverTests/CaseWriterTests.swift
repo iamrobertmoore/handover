@@ -396,6 +396,8 @@ final class CaseStoreTests: XCTestCase {
         hall["words"] = "scuffing to wall by socket"
         hall["state"] = ["kind": "already", "source": "s", "quote": "Rub marks to paintwork beside power point.", "by": "on_device"]
         hall["match"] = ["sentence": "The words \"scuffing\" and \"rub marks\" both describe a type of mark, while \"wall\" is the same as \"wall\".", "src": "on_device"]
+        XCTAssertNil(try XCTUnwrap(SharedLine(data: hall)).match, "\"wall\" set against itself: not shown, even with one pair that differs")
+        hall["match"] = ["sentence": "\"Rub marks\" is the \"scuffing\", and \"beside power point\" is \"by socket\".", "src": "on_device"]
         XCTAssertNotNil(try XCTUnwrap(SharedLine(data: hall)).match, "the hall's sentence names different words and stays")
     }
 }

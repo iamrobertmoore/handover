@@ -52,14 +52,17 @@ describe('who argues what', () => {
     expect(sentencePrompt(caseFacts(hall, 'tenant', 'dispute'), 'same mark')).toContain('Earlier report: "Rub marks to paintwork beside power point."');
   });
 
-  it('asks no model when the describing words are the same in both reports, and hides a stored sentence that only matches a word to itself', async () => {
+  it('asks no model when the describing words are the same in both reports, and hides a stored sentence that sets a word against itself', async () => {
     expect(nothingToExplain('Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window.')).toBe(true);
     expect(nothingToExplain('Grease to inner door glass', 'Light grease to inner door glass.')).toBe(true);
     expect(nothingToExplain('scuffing to wall by socket', 'Rub marks to paintwork beside power point.')).toBe(false);
     const said = 'The word "crack" in the check-out report is the same as the word "crack" in the earlier report, and the phrase "corner above window" in the check-out report is the same as the phrase "corner above window" in the earlier report.';
     expect(shownMatch({ sentence: said, src: 'on_device' }, 'Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window')).toBeNull();
     const hallSaid = 'The words "scuffing" and "rub marks" both describe a type of mark, while "wall" is the same as "wall".';
-    expect(shownMatch({ sentence: hallSaid, src: 'on_device' }, 'scuffing to wall by socket', 'Rub marks to paintwork beside power point.')?.sentence).toBe(hallSaid);
+    // One pair differs, but "wall" is set against itself (and isn't in the earlier words at all): not shown either.
+    expect(shownMatch({ sentence: hallSaid, src: 'on_device' }, 'scuffing to wall by socket', 'Rub marks to paintwork beside power point.')).toBeNull();
+    const good = '"Rub marks" is the "scuffing", and "beside power point" is "by socket".';
+    expect(shownMatch({ sentence: good, src: 'on_device' }, 'scuffing to wall by socket', 'Rub marks to paintwork beside power point.')?.sentence).toBe(good);
     const asked = await explainMatch({ generate: () => Promise.reject(new Error('should not be called')) }, { room: 'Bedroom One (Front)', item: 'Ceiling', words: 'Crack to ceiling at corner above window', source: 's', quote: 'Hairline crack to ceiling at corner above window' });
     expect(asked).toEqual({ match: null, tries: [], ms: 0 });
   });

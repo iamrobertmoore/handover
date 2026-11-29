@@ -71,7 +71,7 @@ export function sameMarkPrompt(m: { room: string; item: string; words: string; q
   return `Two inventory reports describe the ${m.item.toLowerCase()} in the ${m.room.toLowerCase()}, years apart.
 Check-out report: "${m.words}".
 Earlier report: "${m.quote}".
-In one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: first for the kind of mark, then for the place. Quote words from both reports, in this form: "Blu-tack marks" is the "adhesive residue", and "left door" is the "left-hand door". Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people.`;
+In one plain sentence, say which words in the earlier report mean the same as which words in the check-out report: first for the kind of mark, then for the place. Quote words from both reports, in this form: "Blu-tack marks" is the "adhesive residue", and "left door" is the "left-hand door". Do not compare how big or bad the mark is, do not take a side, and do not mention money, dates or people. Pair only words that differ: never say a word is the same as itself.`;
 }
 
 export function sentencePrompt(f: CaseFacts, kind: SentenceKind): string {
@@ -86,8 +86,25 @@ const STOP = new Set('the a an to of on in at by and or with for is was are were
 const contentWords = (s: string) => norm(s).split(/[ .]+/).map((w) => w.replace(/^'+|'+$/g, '')).filter((w) => w.length > 2 && !STOP.has(w));
 /** Words for comparing quotes: normalised, "a", "an" and "the" dropped, one space at each end so matches are whole words. */
 const bare = (x: string) => ` ${norm(x).replace(/[.,]/g, ' ').replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
-/** What a sentence quotes, in double or single quotes. */
-const quotesIn = (t: string) => [...t.matchAll(/["“]([^"”]{2,}?)["”]/g), ...t.matchAll(/(?:^|[\s(])['‘]([^'‘’]{2,}?)['’](?=[\s.,;:)!?]|$)/g)].map((m) => m[1]);
+/** What a sentence quotes, in double or single quotes, in the order the sentence says them. */
+const quotesIn = (t: string) =>
+  [...t.matchAll(/["“]([^"”]{2,}?)["”]/g), ...t.matchAll(/(?:^|[\s(])['‘]([^'‘’]{2,}?)['’](?=[\s.,;:)!?]|$)/g)]
+    .map((m) => ({ q: m[1], at: (m.index ?? 0) + m[0].indexOf(m[1]) }))
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.q);
+
+/** A sentence that quotes the same words twice is setting a word against itself ("wall" is the same as "wall"),
+ *  which explains nothing, even when its other words differ. */
+export function pairProblems(sentence: string): string[] {
+  const seen = new Set<string>(), twice: string[] = [];
+  for (const q of quotesIn(sentence)) {
+    const b = bare(q);
+    if (!b.trim()) continue;
+    if (seen.has(b) && !twice.includes(q)) twice.push(q);
+    seen.add(b);
+  }
+  return twice.map((q) => `says a word is itself: "${q}"`);
+}
 
 /** The describing words of one report all appear in the other's ("Crack to ceiling at corner above window" and
  *  "Hairline crack to ceiling at corner above window"). Then there is no pair of different words for a model to
@@ -101,7 +118,7 @@ export function nothingToExplain(words: string, quote: string): boolean {
 /** A "same mark" sentence to show, or null: a stored sentence that only matches words to themselves is not shown. */
 export function shownMatch<M extends { sentence: string }>(match: M | undefined, words: string, quote: string): M | null {
   if (!match || nothingToExplain(words, quote)) return null;
-  return onlyMatchesItself(match.sentence, words, quote) ? null : match;
+  return onlyMatchesItself(match.sentence, words, quote) || pairProblems(match.sentence).length ? null : match;
 }
 
 /** Every phrase the sentence quotes is in both reports: it says "crack" is "crack" and names no different words. */
@@ -165,6 +182,7 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
     if (!quoted.some((q) => q.trim() && inWords.includes(q))) problems.push("doesn't quote the check-out's words");
     if (!quoted.some((q) => q.trim() && inEarlier.includes(q))) problems.push("doesn't quote the earlier words");
     if (onlyMatchesItself(t, f.words, f.earlier?.quote ?? '')) problems.push('only matches words to themselves');
+    else problems.push(...pairProblems(t));
   }
   return { ok: problems.length === 0, problems };
 }
