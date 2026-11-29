@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Gaps the 95-pair key showed, closed in code, web and iPhone:** clerk words code didn't know (abrasion, nick, black
+  spotting, scrape, impact damage), places it didn't know (by the basin, above the bed, the bath panel apart from the
+  bath enamel), and "in areas" as vague wording. Made after seeing that key's results, so its published numbers are
+  the runs before these fixes (src/ai/text.ts, ios/Handover/Core/EarlierCheck.swift, MarkWords.swift).
 - **Photograph the old report.** An earlier report that is paper, a scan or phone photos of its pages is read by Gemini
   Nano on the device, page by page, with three safeguards: a page check drops pages that aren't an inventory table,
   each kept page is read twice and only lines both reads agree on are kept, and a person ticks each line beside the

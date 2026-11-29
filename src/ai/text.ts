@@ -86,22 +86,22 @@ export function statusFromLayout(column: 'check-in' | 'check-out', text: string,
 export const MARK_WORDS: Record<Mark, RegExp> = {
   'crack': /\bcrack/,
   'hole': /\bhole|\bholes\b/,
-  'chip': /\bchip/,
-  'dent': /\bdent|\bindent/,
+  'chip': /\bchip|\bnick|\bimpact damage/,
+  'dent': /\bdent|\bindent|\bimpact damage/,
   'broken glass': /\bbroken\b.*\bglass|\bcracked\b.*\b(glass|pane)/,
   'burn': /\bburn|\bscorch/,
   'tear': /\btear|\btorn|\bfray|\bripped/,
   'missing part': /\bmissing|\bnot seen|\babsent/,
   'water damage': /\bwater damage|\bwater stain|\bwater mark/,
-  'mould': /\bmould|\bmold|\bmildew/,
+  'mould': /\bmould|\bmold|\bmildew|\bblack spot/,
   'damp': /\bdamp/,
   'peeling paint': /\bpeel|\bflak|\bshrinkage/,
   'rust': /\brust/,
   'stain': /\bstain|\bmarking|\bwater mark|\bdiscolou?r/,
   'dirt': /\bdust|\bdirt|\bresidue|\bgrease|\bgreasy|\bsplatter|\bsoil|\bgrime|\bcobweb|\bscale|limescale/,
   'adhesive residue': /\btape|\bblu.?tac|\badhesive|\bglue|\bsticker/,
-  'scuff': /\bscuff|\brub|\btransit mark|\bmarks?\b/,
-  'scratch': /\bscratch/,
+  'scuff': /\bscuff|\brub|\btransit mark|\bmarks?\b|\babrasion|\bscrape/,
+  'scratch': /\bscratch|\bscrape/,
   'wear': /\bwear|\bworn|\bshading|\bloose|\bperish|\bflatten|\busage|\bbald/,
   'fixing hole': /\bfit(ment|ting) hole|\bscrew hole|\bnail hole|\bpin hole|\brawl ?plug|\bplug|\bholes?\b|\bfixing/,
   'fixing left on wall': /\bhook|\bplug|\bbracket|\bfixture|\bfixing|\bnail/,
@@ -225,11 +225,20 @@ export const PLACES: [string, RegExp][] = [
   ['by the window', /\bwindows?\b|\bsill\b/],
   ['by the door', /\bdoors?\b/],
   ['by the radiator', /\bradiators?\b/],
-  ['above the bed', /\bbed ?head|\bheadboard/],
+  ['above the bed', /\bbed ?head|\bheadboard|\babove (the )?bed\b/],
   ['by the bath', /\bbath\b/],
+  ['by the basin', /\b(basin|sink|vanity unit)s?\b/],
+  ['on the bath panel', /\bbath ?panel|\bside panel/],
+  ['on the bath enamel', /\bbath enamel|\benamel\b/],
 ];
 
-const placesIn = (s: string) => PLACES.filter(([, re]) => re.test(s.toLowerCase())).map(([name]) => name);
+/** A place that is a part of a wider one: "bath panel" and "bath enamel" are both "by the bath", but not the same place. */
+const PART_OF: Record<string, string> = { 'on the bath panel': 'by the bath', 'on the bath enamel': 'by the bath' };
+
+const placesIn = (s: string) => {
+  const found = PLACES.filter(([, re]) => re.test(s.toLowerCase())).map(([name]) => name);
+  return found.filter((n) => !found.some((f) => PART_OF[f] === n));
+};
 
 /**
  * Code check: when the check-out and the earlier record both say where a mark is, and name different places, the
@@ -244,7 +253,7 @@ export function differentPlace(claim: string, earlier: string): string | null {
 }
 
 /** Words that make an earlier record vague about how many marks or where ("marks throughout", "chipped in places"). */
-const VAGUE = /\b(throughout|in places|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b/;
+const VAGUE = /\b(throughout|in (?:some )?(?:places|areas|parts)|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b/;
 
 /**
  * Code check: an earlier record that is vague about which marks or where ("Usual scratches to cupboard fronts",

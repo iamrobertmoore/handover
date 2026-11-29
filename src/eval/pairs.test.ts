@@ -24,9 +24,11 @@ describe('the synthetic key', () => {
   });
 
   it('is settled by code exactly where the key says no earlier record has a word for the mark', () => {
+    // The five "outside code word list" pairs were settled by code in the 29 Nov runs; code has known those clerk
+    // words since (abrasion, nick, black spotting, scrape, impact damage), so a model is asked on them now.
     for (const p of pairs) {
       const byCode = noEarlierMention(lineFor(p));
-      const expected = p.group.startsWith('not on record, no earlier word') || p.group.endsWith('(outside code word list)');
+      const expected = p.group.startsWith('not on record, no earlier word');
       expect(byCode, `${p.id} ${p.group}`).toBe(expected);
     }
   });
@@ -52,10 +54,10 @@ describe('scoring', () => {
   });
 
   it('counts a strike on a mark no earlier record has as a wrong strike, and a made-up quote never strikes', async () => {
-    const trap = pairs.find((x) => x.claim === 'Chip to cupboard door beside cooker')!; // the sink drawer is not the cooker door
-    const struck = await runPairs([trap], fixed(answer('already recorded', 'Chip to drawer front under sink', trap.earlier[0].source)), 'cloud', () => {});
+    const trap = pairs.find((x) => x.claim === 'Dent to door frame at hinge side')!; // the handle side is not the hinge side
+    const struck = await runPairs([trap], fixed(answer('already recorded', 'Dent to door frame at handle side', trap.earlier[0].source)), 'cloud', () => {});
     expect(struck.results[0].outcome).toBe('wrong strike');
-    const madeUp = await runPairs([trap], fixed(answer('already recorded', 'Chip to cupboard door beside cooker', trap.earlier[0].source)), 'cloud', () => {});
+    const madeUp = await runPairs([trap], fixed(answer('already recorded', 'Dent to door frame at hinge side', trap.earlier[0].source)), 'cloud', () => {});
     expect(madeUp.results[0].got).toBe('look');
   });
 

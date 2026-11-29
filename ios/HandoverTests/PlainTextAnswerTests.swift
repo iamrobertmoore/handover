@@ -59,4 +59,18 @@ final class PlainTextAnswerTests: XCTestCase {
                                    mark: "fixing hole", claim: "3x screw holes to wall by door")
         XCTAssertEqual(v.word, "unclear")
     }
+
+    func testTheLargerKeysGapsAreClosedAsOnTheWeb() {
+        XCTAssertNotNil(EarlierCheck.differentPlace("Crack to floor tile by basin", "Cracked wall tile above bath"))
+        XCTAssertNotNil(EarlierCheck.differentPlace("Chip to bath panel", "Chip to bath enamel by plug hole"))
+        XCTAssertNotNil(EarlierCheck.differentPlace("Crack to ceiling above bed", "Crack to ceiling by window"))
+        XCTAssertNil(EarlierCheck.differentPlace("mould to sealant by bath", "Mildew to silicone seal along bath"))
+        XCTAssertNil(EarlierCheck.differentPlace("Screw holes to wall above bed", "Fitting holes above bed head"))
+        XCTAssertNotNil(EarlierCheck.vagueRecord("Grime to grout around shower", "Grout dirty in areas"))
+        XCTAssertTrue(MarkWords.quoteMentions("scuff", "Abrasion to emulsion beside sofa"))
+        XCTAssertTrue(MarkWords.quoteMentions("chip", "Nick to edge of cupboard door"))
+        XCTAssertTrue(MarkWords.quoteMentions("mould", "Black spotting to ceiling over bath"))
+        XCTAssertTrue(MarkWords.quoteMentions("scratch", "Scrape marks to boards beside bed"))
+        XCTAssertTrue(MarkWords.quoteMentions("dent", "Impact damage to plaster by entrance door"))
+    }
 }

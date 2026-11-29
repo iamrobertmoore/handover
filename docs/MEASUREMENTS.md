@@ -154,6 +154,13 @@ doesn't know about. The cloud struck none. The cloud missed more marks that are 
 varied between 8 and 10). If both must agree before a charge is struck, the same runs give 68 right, 21 sent to a
 person, 5 missed and 1 wrong strike: Nano's three trap strikes go to a person, at the cost of more lines for one.
 
+After these runs, and because of them, code learned the gaps this key showed: the clerk words abrasion, nick, black
+spotting, scrape and impact damage; the places "by the basin", "above the bed" and the bath panel as a different place
+from the bath enamel; and "in areas" as vague wording. On the answers the runs recorded, that sends Nano's three trap
+strikes and both models' grout strike to a person, and the five marks code used to settle as new now go to a model.
+The tables above are the runs before these fixes, and they stay the published numbers: a re-run on this key would
+flatter the fixes, since they were made to fit it.
+
 ## Two models must agree
 
 In a shared review each party's own device checks every line again: Gemini Nano in the landlord's Chrome, Apple's

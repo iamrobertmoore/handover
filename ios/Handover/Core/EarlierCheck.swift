@@ -141,13 +141,20 @@ nonisolated enum EarlierCheck {
         ("by the window", #"\bwindows?\b|\bsill\b"#),
         ("by the door", #"\bdoors?\b"#),
         ("by the radiator", #"\bradiators?\b"#),
-        ("above the bed", #"\bbed ?head|\bheadboard"#),
+        ("above the bed", #"\bbed ?head|\bheadboard|\babove (the )?bed\b"#),
         ("by the bath", #"\bbath\b"#),
+        ("by the basin", #"\b(basin|sink|vanity unit)s?\b"#),
+        ("on the bath panel", #"\bbath ?panel|\bside panel"#),
+        ("on the bath enamel", #"\bbath enamel|\benamel\b"#),
     ].map { ($0.0, try! NSRegularExpression(pattern: $0.1)) }
+
+    /// A place that is a part of a wider one: "bath panel" and "bath enamel" are both "by the bath", but not the same place.
+    static let partOf = ["on the bath panel": "by the bath", "on the bath enamel": "by the bath"]
 
     private static func placesIn(_ s: String) -> [String] {
         let l = s.lowercased()
-        return places.filter { $0.re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)) != nil }.map(\.name)
+        let found = places.filter { $0.re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)) != nil }.map(\.name)
+        return found.filter { n in !found.contains { partOf[$0] == n } }
     }
 
     /// Code check: when the check-out and the earlier record both say where a mark is, and name different places, the
@@ -161,7 +168,7 @@ nonisolated enum EarlierCheck {
     }
 
     /// Words that make an earlier record vague about how many marks or where ("marks throughout", "chipped in places").
-    static let vague = try! NSRegularExpression(pattern: #"\b(throughout|in places|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b"#)
+    static let vague = try! NSRegularExpression(pattern: #"\b(throughout|in (?:some )?(?:places|areas|parts)|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b"#)
 
     /// Code check, as vagueRecord in text.ts: an earlier record vague about which marks or where might cover this mark
     /// or might not, so the line goes to a person. A check-out just as vague is left to the other checks.
