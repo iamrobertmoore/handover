@@ -1,5 +1,7 @@
 # Handover for iPhone
 
+**Install it from TestFlight: https://testflight.apple.com/join/RB77R1tm** (any iPhone; Apple's on-device model needs Apple Intelligence, iPhone 15 Pro or later). The steps below build it from source with a free Apple account instead.
+
 The second half of a Handover review. One party checks a check-out report in Chrome and shares the review as text.
 The other party opens it here, gets a second reading of each line from the iPhone's own on-device model, agrees or
 disputes each line, and signs. When both parties have signed, the review is closed.

@@ -4,7 +4,7 @@
 
 **A move-out report says a mark is new. Handover checks every line against the earlier reports twice, on two devices with two vendors' models: Gemini Nano on the landlord's computer, then Apple's own model on the tenant's iPhone. A charge is struck only with the earlier words quoted, a line the two read differently is flagged to talk through, and both sides sign what's left with a key that never leaves their device.**
 
-[Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
+[Live app](https://gethandover.vercel.app) · [iPhone app on TestFlight](https://testflight.apple.com/join/RB77R1tm) · [Changelog](CHANGELOG.md) · Apache 2.0
 
 When a tenancy ends in England and Wales, a clerk walks the flat and writes a check-out report (in US terms, the
 move-out walkthrough report). Anything the check-in didn't mention is written up as new, and new marks come out of the
@@ -32,7 +32,7 @@ was at issue in 49% of the disputes handled by TDS Insured
 | Open [gethandover.vercel.app](https://gethandover.vercel.app) and click **Try a sample flat** | Gemini Nano reads every clerk note on your computer and finds the marks an earlier report already has. Each match is struck through with the earlier words quoted and Nano's one-sentence reason, and its money comes off. The ledger shows 0 characters sent. |
 | Open [/measure](https://gethandover.vercel.app/measure) | The sample's answer key is public. Run Nano or the cloud on it and see each of the 13 marks scored: right, safe, missed or wrong strike. |
 | **Share with the other party**, then open the code as the tenant | Each party agrees or disputes every line and signs. On a disputed line, **Write my case** drafts a statement for the deposit scheme. |
-| On an iPhone, open the [iPhone app](ios/) and tap **No code? Try the sample flat** | Your own copy of the sample, as the tenant. Apple's on-device model double-checks each line through Firebase AI Logic; without Apple Intelligence, a line can go to Gemini in the cloud after you see the exact words. |
+| On an iPhone, install the [iPhone app from TestFlight](https://testflight.apple.com/join/RB77R1tm) and tap **No code? Try the sample flat** | Your own copy of the sample, as the tenant. Apple's on-device model double-checks each line through Firebase AI Logic; without Apple Intelligence, a line can go to Gemini in the cloud after you see the exact words. |
 | Open [a signed review](https://gethandover.vercel.app/verify/hn5jpyv4mq65) | Your browser rebuilds what each party signed and checks both signatures. The [evidence pack](https://gethandover.vercel.app/pack/hn5jpyv4mq65) is the same review for a deposit scheme. |
 
 Nano needs desktop Chrome on a supported computer ([requirements](https://developer.chrome.com/docs/ai/get-started));
