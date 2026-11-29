@@ -160,6 +160,16 @@ nonisolated enum EarlierCheck {
         return "the earlier record is \(ef), the check-out \(cf)"
     }
 
+    /// Words that make an earlier record vague about how many marks or where ("marks throughout", "chipped in places").
+    static let vague = try! NSRegularExpression(pattern: #"\b(throughout|in places|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b"#)
+
+    /// Code check, as vagueRecord in text.ts: an earlier record vague about which marks or where might cover this mark
+    /// or might not, so the line goes to a person. A check-out just as vague is left to the other checks.
+    static func vagueRecord(_ claim: String, _ earlier: String) -> String? {
+        guard let v = group(vague, earlier.lowercased()), group(vague, claim.lowercased()) == nil else { return nil }
+        return "the earlier record is vague (\"\(v)\"), so it may or may not cover this mark"
+    }
+
     /// Code check: "already recorded" stands only if the quote really is in an earlier record and names the mark.
     /// With the claim (the line's words), an earlier sentence that names another place makes it `.unclear`, and one
     /// that says the mark was smaller makes it `.worse`.
@@ -186,6 +196,9 @@ nonisolated enum EarlierCheck {
         let sentence = sentenceWith(hit.text, quote)
         if let claim, !claim.isEmpty, let elsewhere = differentPlace(claim, sentence) {
             return .unclear(reason: "a different place: \(elsewhere)")
+        }
+        if let claim, !claim.isEmpty, let why = vagueRecord(claim, sentence) {
+            return .unclear(reason: why)
         }
         if let claim, !claim.isEmpty, let why = worseThan(claim, sentence) {
             return .worse(source: hit.source, quote: quote, why: why)

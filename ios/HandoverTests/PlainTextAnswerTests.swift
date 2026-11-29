@@ -49,4 +49,14 @@ final class PlainTextAnswerTests: XCTestCase {
         XCTAssertEqual(try OnDeviceModel.onDeviceOnly(apple), apple)
         XCTAssertThrowsError(try OnDeviceModel.onDeviceOnly(ModelAnswer(raw: "{}", modelVersion: "gemini-3.5-flash-lite")))
     }
+
+    func testAVagueEarlierRecordGoesToAPersonAsOnTheWeb() {
+        XCTAssertNotNil(EarlierCheck.vagueRecord("Scratch to left cupboard door", "Usual scratches to cupboard fronts"))
+        XCTAssertNil(EarlierCheck.vagueRecord("scuffing to wall by socket", "Rub marks to paintwork beside power point"))
+        XCTAssertNil(EarlierCheck.vagueRecord("Marks throughout", "Some marking throughout"))
+        let raw = #"{"verdict": "already recorded", "source": "earlier", "quote": "Various fixing holes to walls"}"#
+        let v = EarlierCheck.check(raw: raw, earlier: [EarlierRecord(source: "earlier", text: "Various fixing holes to walls.")],
+                                   mark: "fixing hole", claim: "3x screw holes to wall by door")
+        XCTAssertEqual(v.word, "unclear")
+    }
 }

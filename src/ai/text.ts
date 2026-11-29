@@ -243,6 +243,20 @@ export function differentPlace(claim: string, earlier: string): string | null {
   return `the earlier record is ${e[0]}, the check-out ${c[0]}`;
 }
 
+/** Words that make an earlier record vague about how many marks or where ("marks throughout", "chipped in places"). */
+const VAGUE = /\b(throughout|in places|various|variety of|general|generally|usual|typical|all over|overall|here and there|around the room)\b/;
+
+/**
+ * Code check: an earlier record that is vague about which marks or where ("Usual scratches to cupboard fronts",
+ * "Various fixing holes to walls") might cover this mark or might not, so the line goes to a person rather than being
+ * struck. A check-out that is just as vague is left to the other checks. Returns why, or null.
+ */
+export function vagueRecord(claim: string, earlier: string): string | null {
+  const v = earlier.toLowerCase().match(VAGUE);
+  if (!v || VAGUE.test(claim.toLowerCase())) return null;
+  return `the earlier record is vague ("${v[1]}"), so it may or may not cover this mark`;
+}
+
 /** Code check: "already recorded" stands only if the quote really is in the named earlier record. */
 export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark, claim?: string): EarlierVerdict | { verdict: 'invalid'; error: string } {
   let d: { verdict?: unknown; source?: unknown; quote?: unknown };
@@ -261,6 +275,8 @@ export function checkEarlier(raw: string, earlier: EarlierRecord[], mark?: Mark,
   const sentence = sentenceWith(hit.text, quote);
   const elsewhere = claim ? differentPlace(claim, sentence) : null;
   if (elsewhere) return { verdict: 'unclear', reason: `a different place: ${elsewhere}` };
+  const vague = claim ? vagueRecord(claim, sentence) : null;
+  if (vague) return { verdict: 'unclear', reason: vague };
   const worse = claim ? worseThan(claim, sentence) : null;
   return worse ? { verdict: 'already recorded', source: hit.source, quote, worse } : { verdict: 'already recorded', source: hit.source, quote };
 }
