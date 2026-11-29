@@ -2,7 +2,7 @@
 
 ![The sample flat checked by Gemini Nano: a sticker on each mark the check-out calls new, then Nano's sentence on why the hall scuff is the same mark as the earlier rub marks](docs/demo.gif)
 
-**A check-out report says a mark is new. Handover finds it in an earlier report, on your own device, and both sides sign what's left with a key that never leaves their phone or computer.**
+**A move-out report says a mark is new. Handover checks every line against the earlier reports twice, on two devices with two vendors' models: Gemini Nano on the landlord's computer, then Apple's own model on the tenant's iPhone. A charge is struck only with the earlier words quoted, a line the two read differently is flagged to talk through, and both sides sign what's left with a key that never leaves their device.**
 
 [Live app](https://gethandover.vercel.app) · [iPhone app](ios/) · [Changelog](CHANGELOG.md) · Apache 2.0
 
