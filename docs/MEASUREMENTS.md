@@ -104,6 +104,56 @@ offered, with consent, on the lines the device can't settle:
 | wrongly "already recorded" when it wasn't | 1 of 6 | 0 of 6 |
 | median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
 
+## A larger synthetic key
+
+The public sample has 13 marks. To check the core step on more cases, I wrote a second key of 95 made-up claim pairs
+in UK clerk style (src/eval/pairs-v1.json, made by scripts/make-pairs.py), with an AI assistant's help, and committed
+it before running any model on it (commit a147b67). Nothing in it comes from a real property. Each pair is one mark the
+check-out calls new and the earlier records of that item, as the review would hold them:
+
+| Pairs | n |
+|---|---|
+| On record, in different words ("rub marks beside power point" for "scuffing by socket") | 32 |
+| On record, in clerk words outside code's word list ("abrasion", "nick", "black spotting", "scrape", "impact damage") | 5 |
+| On record, in the same words | 13 |
+| Recorded smaller (hairline, light, a smaller count): must stay open | 14 |
+| Not on record, and no earlier word for that kind of mark: code settles it | 8 |
+| Not on record, but the same kind of mark elsewhere (a trap) | 14 |
+| Maybe: the earlier record is too vague to say ("various fixing holes to walls") | 9 |
+
+Each pair goes through the review's own line check (code first, then the model, then code's checks on the answer) and
+is scored with the same rules as /measure: right, safe (kept open or sent to a person), missed (a mark on record left
+charged), wrong strike (a charge dropped that the record doesn't support). One run each (src/eval/pairs-results/):
+
+| 95 pairs, one run each | Gemini Nano (laptop) | Gemini in the cloud | Cloud, before the vague-record rule |
+|---|---|---|---|
+| right | 74 | 81 | 79 |
+| safe | 12 | 3 | 3 |
+| missed | 5 | 10 | 8 |
+| wrong strikes | 4 | 1 | 5 |
+| on record, right (of 50) | 42 | 40 | 42 |
+| recorded smaller, right (of 14) | 14 | 12 | 12 |
+| not on record, right (of 22) | 10 | 22 | 22 |
+| maybe, right (of 9) | 8 | 7 | 3 |
+| median time per model answer | 1.7 s | 1.0 s | 1.0 s |
+
+Code settled 13 pairs before any model was asked. The 5 marks recorded in words outside code's word list are missed by
+every model, because code decides there is no earlier mention before asking: a real gap in the word list.
+
+The first cloud run struck 5 "maybe" lines on vague records ("Usual scratches to cupboard fronts", "Edges chipped in
+places"). After seeing that run I added a code rule that sends a line to a person when the quoted record is vague
+("throughout", "in places", "various", "general", "usual" and a few more; src/ai/text.ts, `vagueRecord`). The rule was
+written after seeing these 5 cases, so the after-numbers on this key flatter it. It does not catch "Grout dirty in
+areas", which both models still struck.
+
+Nano is better than the cloud on marks recorded smaller (14 of 14 against 12) and on vague records (8 of 9 against 7),
+and misses fewer marks that are on record. It is worse on the traps: it struck 3 marks where an earlier record had the
+same kind of mark somewhere else (a cracked wall tile above the bath for a crack to a floor tile by the basin; a chip to
+the bath enamel for one to the bath panel; a ceiling crack by the window for one above the bed), which code's place check
+doesn't know about. The cloud struck none. The cloud missed more marks that are on record (10 against 5, run to run it
+varied between 8 and 10). If both must agree before a charge is struck, the same runs give 68 right, 21 sent to a
+person, 5 missed and 1 wrong strike: Nano's three trap strikes go to a person, at the cost of more lines for one.
+
 ## Two models must agree
 
 In a shared review each party's own device checks every line again: Gemini Nano in the landlord's Chrome, Apple's

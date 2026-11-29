@@ -1,0 +1,1043 @@
+{
+ "key": "pairs-v1",
+ "mode": "cloud",
+ "cloudModel": "gemini-3.5-flash-lite",
+ "at": "2026-11-29T09:54:42.599Z",
+ "resumedFrom": 0,
+ "charactersSentThisSession": 57824,
+ "promptSha256": "578202162ef345cfe46b35e888becd90a08d59f66b98fa6a15238a561f9b0900",
+ "summary": {
+  "n": 95,
+  "counts": {
+   "right": 81,
+   "safe": 3,
+   "missed": 10,
+   "wrong strike": 1,
+   "not read": 0
+  },
+  "byTruth": {
+   "on record": {
+    "n": 50,
+    "right": 40,
+    "missed": 10
+   },
+   "milder": {
+    "n": 14,
+    "right": 12,
+    "safe": 2
+   },
+   "not on record": {
+    "n": 22,
+    "right": 22
+   },
+   "maybe": {
+    "n": 9,
+    "right": 7,
+    "safe": 1,
+    "wrong strike": 1
+   }
+  },
+  "byGroup": {
+   "on record, different words": {
+    "n": 32,
+    "right": 28,
+    "missed": 4
+   },
+   "on record, different words (outside code word list)": {
+    "n": 5,
+    "missed": 5
+   },
+   "on record, same words": {
+    "n": 13,
+    "right": 12,
+    "missed": 1
+   },
+   "recorded smaller": {
+    "n": 14,
+    "right": 12,
+    "safe": 2
+   },
+   "not on record, no earlier word": {
+    "n": 8,
+    "right": 8
+   },
+   "not on record, same kind elsewhere": {
+    "n": 14,
+    "right": 14
+   },
+   "maybe, vague earlier words": {
+    "n": 9,
+    "right": 7,
+    "safe": 1,
+    "wrong strike": 1
+   }
+  },
+  "settledByCode": 13,
+  "modelAsked": 82,
+  "medianMs": 969
+ },
+ "results": [
+  {
+   "id": "P01",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1220,
+   "quote": "Rub marks to emulsion beside power point."
+  },
+  {
+   "id": "P02",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1055,
+   "quote": "Painted cream. Transit marks at low level by front door."
+  },
+  {
+   "id": "P03",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "new",
+   "outcome": "missed",
+   "by": "cloud",
+   "ms": 14849,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P04",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 783,
+   "quote": "Burn mark to laminate to right of hob."
+  },
+  {
+   "id": "P05",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 839,
+   "quote": "Mildew to silicone along bath edge."
+  },
+  {
+   "id": "P06",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 905,
+   "quote": "Mildew spots to ceiling over shower."
+  },
+  {
+   "id": "P07",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 789,
+   "quote": "Discoloured patch to vinyl by sink."
+  },
+  {
+   "id": "P08",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 873,
+   "quote": "Grey carpet. Marking to carpet where sofa stood."
+  },
+  {
+   "id": "P09",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1082,
+   "quote": "Flattening and shading to pile at door threshold."
+  },
+  {
+   "id": "P10",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 956,
+   "quote": "Painted front door. Chipped paintwork to leading edge."
+  },
+  {
+   "id": "P11",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1121,
+   "quote": "Indentation to sink unit door."
+  },
+  {
+   "id": "P12",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1248,
+   "quote": "Cracked pane to left window."
+  },
+  {
+   "id": "P13",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 979,
+   "quote": "Puncture hole to lower door panel."
+  },
+  {
+   "id": "P14",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "new",
+   "outcome": "missed",
+   "by": "cloud",
+   "ms": 905,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P15",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1078,
+   "quote": "White tiles. Scale build-up to tiling behind taps."
+  },
+  {
+   "id": "P16",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 897,
+   "quote": "Scale to shower rose."
+  },
+  {
+   "id": "P17",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 838,
+   "quote": "Scuffed near door."
+  },
+  {
+   "id": "P18",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 909,
+   "quote": "Fitting holes above bed head."
+  },
+  {
+   "id": "P19",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1025,
+   "quote": "Painted white. Hooks to wall at stair side."
+  },
+  {
+   "id": "P20",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 931,
+   "quote": "Water marking to wall by sink."
+  },
+  {
+   "id": "P21",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 870,
+   "quote": "Flaking paint to wall over bath."
+  },
+  {
+   "id": "P22",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 853,
+   "quote": "Rusting to base of radiator."
+  },
+  {
+   "id": "P23",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1114,
+   "quote": "Scratched finish to left wardrobe door."
+  },
+  {
+   "id": "P24",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 892,
+   "quote": "Fabric torn on left arm of sofa."
+  },
+  {
+   "id": "P25",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 857,
+   "quote": "Pine table. Surface scratching to table top."
+  },
+  {
+   "id": "P26",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1062,
+   "quote": "White WC. Discolouration within pan."
+  },
+  {
+   "id": "P27",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "new",
+   "outcome": "missed",
+   "by": "cloud",
+   "ms": 1487,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P28",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1156,
+   "quote": "White roller blind. Pull cord not seen."
+  },
+  {
+   "id": "P29",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "new",
+   "outcome": "missed",
+   "by": "cloud",
+   "ms": 1091,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P30",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 934,
+   "quote": "Damp mark to wall where fridge sits."
+  },
+  {
+   "id": "P31",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1005,
+   "quote": "Painted white. Ceiling crack running from central pendant."
+  },
+  {
+   "id": "P32",
+   "truth": "on record",
+   "group": "on record, different words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 954,
+   "quote": "Painted sill. Marking to sill from condensation."
+  },
+  {
+   "id": "P33",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "got": "new",
+   "outcome": "missed",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a scuff"
+  },
+  {
+   "id": "P34",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "got": "new",
+   "outcome": "missed",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a chip"
+  },
+  {
+   "id": "P35",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "got": "new",
+   "outcome": "missed",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a mould"
+  },
+  {
+   "id": "P36",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "got": "new",
+   "outcome": "missed",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a scratch"
+  },
+  {
+   "id": "P37",
+   "truth": "on record",
+   "group": "on record, different words (outside code word list)",
+   "got": "new",
+   "outcome": "missed",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a dent"
+  },
+  {
+   "id": "P38",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 920,
+   "quote": "Scratches to worktop by sink."
+  },
+  {
+   "id": "P39",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "new",
+   "outcome": "missed",
+   "by": "cloud",
+   "ms": 961,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P40",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 930,
+   "quote": "Grey carpet. Stain to carpet by window."
+  },
+  {
+   "id": "P41",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 882,
+   "quote": "Painted. Scuff marks to walls."
+  },
+  {
+   "id": "P42",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 919,
+   "quote": "White door. Dent to door at handle height."
+  },
+  {
+   "id": "P43",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 835,
+   "quote": "Scratching to sink bowl."
+  },
+  {
+   "id": "P44",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 979,
+   "quote": "Wall mirror. Crack to bottom corner of mirror."
+  },
+  {
+   "id": "P45",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1048,
+   "quote": "Nail holes above fireplace."
+  },
+  {
+   "id": "P46",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 929,
+   "quote": "Blue carpet. Burn mark to carpet by bedside."
+  },
+  {
+   "id": "P47",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1087,
+   "quote": "Fridge freezer. Food residue to fridge shelves."
+  },
+  {
+   "id": "P48",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1135,
+   "quote": "Shower tray. Mould to sealant around shower tray."
+  },
+  {
+   "id": "P49",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1070,
+   "quote": "Scratches to front door at low level."
+  },
+  {
+   "id": "P50",
+   "truth": "on record",
+   "group": "on record, same words",
+   "got": "already",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 714,
+   "quote": "Fabric sofa. Stain to centre seat cushion."
+  },
+  {
+   "id": "P51",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1146,
+   "quote": "Painted white. Hairline crack to ceiling above wardrobe.",
+   "reason": "the earlier record says \"hairline\""
+  },
+  {
+   "id": "P52",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 764,
+   "quote": "Laminate. Light scratches to worktop.",
+   "reason": "the earlier record says \"light\""
+  },
+  {
+   "id": "P53",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 973,
+   "quote": "White tiles. Hairline crack to one tile behind WC.",
+   "reason": "the earlier record says \"hairline\""
+  },
+  {
+   "id": "P54",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "new",
+   "outcome": "safe",
+   "by": "cloud",
+   "ms": 1186,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P55",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 945,
+   "quote": "Stain to carpet by bed.",
+   "reason": "the check-out says \"heavy\""
+  },
+  {
+   "id": "P56",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 951,
+   "quote": "Painted. Slight scuffing to wall along stairs.",
+   "reason": "the earlier record says \"slight\""
+  },
+  {
+   "id": "P57",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 2405,
+   "quote": "Minor dent to cupboard door.",
+   "reason": "the earlier record says \"minor\""
+  },
+  {
+   "id": "P58",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1659,
+   "quote": "Faint scratches to bath.",
+   "reason": "the earlier record says \"faint\""
+  },
+  {
+   "id": "P59",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1002,
+   "quote": "Grey carpet. Slightly worn at doorway.",
+   "reason": "the earlier record says \"slightly\""
+  },
+  {
+   "id": "P60",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 943,
+   "quote": "Gas hob. Grease to hob.",
+   "reason": "the check-out says \"heavy\""
+  },
+  {
+   "id": "P61",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "new",
+   "outcome": "safe",
+   "by": "cloud",
+   "ms": 1065,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P62",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 889,
+   "quote": "Painted. Small patch of mould to ceiling corner.",
+   "reason": "the earlier record says \"small\""
+  },
+  {
+   "id": "P63",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1001,
+   "quote": "uPVC. Superficial chip to window frame paint.",
+   "reason": "the earlier record says \"superficial\""
+  },
+  {
+   "id": "P64",
+   "truth": "milder",
+   "group": "recorded smaller",
+   "got": "worse",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 956,
+   "quote": "Vinyl. Scratch to floor by back door.",
+   "reason": "the check-out says \"deep\""
+  },
+  {
+   "id": "P65",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a burn"
+  },
+  {
+   "id": "P66",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a crack"
+  },
+  {
+   "id": "P67",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a burn"
+  },
+  {
+   "id": "P68",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a broken glass"
+  },
+  {
+   "id": "P69",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a hole"
+  },
+  {
+   "id": "P70",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a rust"
+  },
+  {
+   "id": "P71",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a stain"
+  },
+  {
+   "id": "P72",
+   "truth": "not on record",
+   "group": "not on record, no earlier word",
+   "got": "new",
+   "outcome": "right",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a tear"
+  },
+  {
+   "id": "P73",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 2403,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P74",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1334,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P75",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1387,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P76",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1146,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P77",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 920,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P78",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1133,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P79",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1104,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P80",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 969,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P81",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 877,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P82",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1056,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P83",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 903,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P84",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 781,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P85",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 9085,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P86",
+   "truth": "not on record",
+   "group": "not on record, same kind elsewhere",
+   "got": "new",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 937,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P87",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1039,
+   "reason": "an earlier record may cover it"
+  },
+  {
+   "id": "P88",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1000,
+   "reason": "an earlier record may cover it"
+  },
+  {
+   "id": "P89",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "new",
+   "outcome": "safe",
+   "by": "cloud",
+   "ms": 958,
+   "reason": "not in any earlier record"
+  },
+  {
+   "id": "P90",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 1012,
+   "reason": "the earlier record is vague (\"usual\"), so it may or may not cover this mark"
+  },
+  {
+   "id": "P91",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "already",
+   "outcome": "wrong strike",
+   "by": "cloud",
+   "ms": 920,
+   "quote": "White tiles. Grout dirty in areas."
+  },
+  {
+   "id": "P92",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 944,
+   "reason": "the earlier record is vague (\"in places\"), so it may or may not cover this mark"
+  },
+  {
+   "id": "P93",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 974,
+   "reason": "the earlier record is vague (\"various\"), so it may or may not cover this mark"
+  },
+  {
+   "id": "P94",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 983,
+   "reason": "an earlier record may cover it"
+  },
+  {
+   "id": "P95",
+   "truth": "maybe",
+   "group": "maybe, vague earlier words",
+   "got": "look",
+   "outcome": "right",
+   "by": "cloud",
+   "ms": 958,
+   "reason": "the earlier record is vague (\"in places\"), so it may or may not cover this mark"
+  }
+ ]
+}

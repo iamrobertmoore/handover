@@ -100,7 +100,9 @@ and sent the 13th to a person; four cloud runs got 11, 13, 13 and 11; and Apple'
 iPhone app on a real iPhone 17e, got 11 of 13. No run struck anything it shouldn't. The "same mark" sentence there is
 re-recorded under today's rules (29 Nov: no sentence where both reports use the same words, and none that sets a word
 against itself): Nano 3 of 4 passed, the cloud 5 of 6; the 28 of 30 above was asked before those rules. I wrote that
-sample and its key, so it's a check anyone can rerun, not a benchmark. Photos, timings and every set:
+sample and its key, so it's a check anyone can rerun, not a benchmark. On a larger key of 95 made-up claim pairs, also
+written before any run, one run each: Nano 74 right with 4 wrong strikes, the cloud 81 right with 1 (Nano struck three
+marks that were recorded elsewhere on the same item). Photos, timings and every set:
 [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 ## Signatures and what leaves the device
