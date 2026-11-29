@@ -103,3 +103,48 @@ export async function runSample(model: TextModel, where: Where, onStep?: (done: 
   }
   return { lines, checks, explained, ms: Date.now() - started };
 }
+
+/** A line's verdict as a run left it: struck, kept open smaller, still charged, or to a person. Null: not read. */
+export type Verdict = 'already' | 'worse' | 'new' | 'look';
+
+/** One line of a run recorded on another device, as the review stored it: Apple's on-device model double-checking the
+ *  shared sample on a real iPhone (sample-run-iphone.json). `by` is "code" where code settled the line with no model. */
+export interface PhoneLine {
+  itemRef: string;
+  words: string;
+  kind: Verdict;
+  by: 'apple' | 'code';
+  ms: number;
+  quote?: string;
+  reason?: string;
+}
+
+const verdictOf = (k: LineState['kind'] | undefined | null): Verdict | null => (k === 'already' || k === 'worse' || k === 'new' || k === 'look' ? k : null);
+
+/** Each key claim's verdict in a run, in key order. */
+export const verdictsOf = (rows: Scored[]): (Verdict | null)[] => rows.map((r) => verdictOf(r.line?.state.kind));
+
+/** A phone run's lines paired with the key the same way scoreRun pairs a run's lines. */
+export function phoneRows(lines: PhoneLine[]): (PhoneLine | null)[] {
+  const used = new Set<PhoneLine>();
+  return SAMPLE_KEY.map((key) => {
+    const line = lines.find((l) => !used.has(l) && l.itemRef === key.itemRef && key.words.test(l.words)) ?? null;
+    if (line) used.add(line);
+    return line;
+  });
+}
+
+/** Two models must agree before a charge is struck. Both say already recorded: struck. Both say the same other thing:
+ *  that. They differ: a person looks, as the review flags a line where the other party's double-check differs. */
+export function agree(a: Verdict | null, b: Verdict | null): Verdict | null {
+  if (!a || !b) return a ?? b;
+  return a === b ? a : 'look';
+}
+
+/** Counts of each outcome for verdicts in key order. */
+export function scoreVerdicts(verdicts: (Verdict | null)[]): { outcomes: Outcome[]; counts: Record<Outcome, number> } {
+  const outcomes = SAMPLE_KEY.map((k, i) => outcome(k.truth, verdicts[i] ?? null));
+  const counts = { right: 0, safe: 0, missed: 0, 'wrong strike': 0, 'not read': 0 } as Record<Outcome, number>;
+  for (const o of outcomes) counts[o]++;
+  return { outcomes, counts };
+}

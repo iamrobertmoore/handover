@@ -1,14 +1,16 @@
 // /measure: anyone can check the claims. The sample flat is made up, so its answer key is public (sample-key.ts).
 // The page runs the review's own pipeline on the sample (read each note, check each mark, explain each match) on
 // Gemini Nano in this browser, on Gemini in the cloud after consent, or on Nano's recorded answers, and scores each
-// run against the key, line by line. Every run can be downloaded as JSON.
+// run against the key, line by line. Every run can be downloaded as JSON. Beside them: Apple's on-device model's
+// recorded double-check from a real iPhone, and the rule that two models must agree before a charge is struck.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { paced } from '../ai/paced';
 import { replay, type RecordedCall } from '../ai/recorded';
-import { runSample, scoreRun, SAMPLE_KEY, type Outcome, type SampleRun, type Truth } from './sample-key';
+import { agree, phoneRows, runSample, scoreRun, scoreVerdicts, verdictsOf, SAMPLE_KEY, type Outcome, type PhoneLine, type SampleRun, type Truth, type Verdict } from './sample-key';
 import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER, sampleText } from './sample';
 import SAMPLE_RUN from './sample-run.json';
 import SAMPLE_RUN_CLOUD from './sample-run-cloud.json';
+import SAMPLE_RUN_IPHONE from './sample-run-iphone.json';
 import { Sticker } from './Sticker';
 import { shownMatch } from '../ai/case';
 
@@ -24,6 +26,28 @@ const TRUTH: Record<Truth, string> = { 'on record': 'Already on record', milder:
 const EXPECT: Record<Truth, 'already' | 'worse' | 'new' | 'look'> = { 'on record': 'already', milder: 'worse', 'not on record': 'new', maybe: 'look' };
 const GOT: Record<string, string> = { already: 'struck', worse: 'kept open, smaller', new: 'stands', look: 'to a person' };
 const median = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] : 0);
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+// Apple's on-device model on a real iPhone 17e (TestFlight, 27 Nov), double-checking the shared sample as the tenant.
+const PHONE = phoneRows(SAMPLE_RUN_IPHONE.lines as PhoneLine[]);
+const PHONE_NAME = 'Apple’s on-device model, iPhone 17e, recorded';
+const AGREE_NAME = 'Nano and the iPhone must agree';
+
+/** One column of the tables: a run, the iPhone's recorded run, or the two models agreeing. */
+interface Column {
+  id: string;
+  name: string;
+  verdicts: (Verdict | null)[];
+  outcomes: Outcome[];
+  counts: Record<Outcome, number>;
+  extra: string;
+  explained: string;
+  time: string;
+  sent: string;
+  /** What to say under a line's verdict, if anything. */
+  note: (i: number) => string | undefined;
+  sentence: (i: number) => string | undefined;
+}
 
 export function Measure() {
   const [device, setDevice] = useState<'checking' | 'available' | 'other'>('checking');
@@ -31,6 +55,7 @@ export function Measure() {
   const [busy, setBusy] = useState<{ kind: Kind; phase: string; done: number; total: number } | null>(null);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
+  const [phone, setPhone] = useState(false);
 
   useEffect(() => {
     import('./firebase-app').then((fb) => fb.textDeviceStatus()).then((s) => setDevice(s === 'available' ? 'available' : 'other'), () => setDevice('other'));
@@ -53,6 +78,61 @@ export function Measure() {
   };
 
   const scored = runs.map((r) => ({ ...r, s: scoreRun(r.run.lines) }));
+  const columns: Column[] = scored.map((r) => ({
+    id: r.kind,
+    name: NAMES[r.kind],
+    verdicts: verdictsOf(r.s.rows),
+    outcomes: r.s.rows.map((row) => row.outcome),
+    counts: r.s.counts,
+    extra: String(r.s.extra.length),
+    explained: `${r.run.explained.filter((e) => e.match).length} of ${r.run.explained.length}`,
+    time:
+      r.kind === 'recorded' || r.kind === 'cloud-recorded'
+        ? 'replayed, not timed'
+        : seconds(median(r.run.checks.filter((c) => c.step === 'check earlier records').map((c) => c.ms))),
+    sent: r.run.checks.reduce((n, c) => n + c.sent, 0).toLocaleString('en-GB'),
+    note: () => undefined,
+    sentence: (i) => {
+      const row = r.s.rows[i];
+      const st = row.line?.state;
+      const found = row.line ? r.run.explained.find((e) => e.id === row.line!.id)?.match ?? undefined : undefined;
+      return st && (st.kind === 'already' || st.kind === 'worse') ? shownMatch(found, row.line!.words, st.quote)?.sentence : undefined;
+    },
+  }));
+  if (phone) {
+    const verdicts = PHONE.map((l) => l?.kind ?? null);
+    const { outcomes, counts } = scoreVerdicts(verdicts);
+    columns.push({
+      id: 'iphone',
+      name: PHONE_NAME,
+      verdicts,
+      outcomes,
+      counts,
+      extra: 'checks the shared lines',
+      explained: 'not asked on the phone',
+      time: `${seconds(median(PHONE.filter((l) => l?.by === 'apple').map((l) => l!.ms)))} on the phone`,
+      sent: '0',
+      note: (i) => (PHONE[i]?.by === 'code' ? 'Settled by code, no model asked' : undefined),
+      sentence: () => undefined,
+    });
+    const nano = columns.find((c) => c.id === 'device') ?? columns.find((c) => c.id === 'recorded');
+    if (nano) {
+      const both = nano.verdicts.map((v, i) => agree(v, verdicts[i]));
+      const scoredBoth = scoreVerdicts(both);
+      columns.push({
+        id: 'agree',
+        name: AGREE_NAME,
+        verdicts: both,
+        ...scoredBoth,
+        extra: '',
+        explained: '',
+        time: 'each on its own device',
+        sent: nano.sent,
+        note: (i) => (nano.verdicts[i] && verdicts[i] && nano.verdicts[i] !== verdicts[i] ? 'The two differ: to a person' : undefined),
+        sentence: () => undefined,
+      });
+    }
+  }
 
   return (
     <div className="measure">
@@ -70,8 +150,8 @@ export function Measure() {
           <button className="ask-cloud" disabled={Boolean(busy)} onClick={() => setAsking(true)}>
             Run on Gemini in the cloud
           </button>
-          <button className="link" disabled={Boolean(busy)} onClick={() => (start('recorded').then(() => start('cloud-recorded')))}>
-            Compare the recorded runs: Nano and the cloud
+          <button className="link" disabled={Boolean(busy)} onClick={() => start('recorded').then(() => start('cloud-recorded')).then(() => setPhone(true))}>
+            Compare the recorded runs: Nano, the cloud and an iPhone
           </button>
         </div>
         <small>
@@ -92,61 +172,65 @@ export function Measure() {
         {error ? <p className="error">{error}</p> : null}
       </section>
 
-      {scored.length ? (
+      {columns.length ? (
         <section aria-label="Scores">
           <h2>Scores</h2>
-          <table className="measure-sum">
-            <thead>
-              <tr>
-                <th />
-                {scored.map((r) => (
-                  <th key={r.kind}>{NAMES[r.kind]}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {(['right', 'safe', 'missed', 'wrong strike', 'not read'] as Outcome[]).map((o) => (
-                <tr key={o}>
-                  <th>{OUTCOME_WORDS[o]}</th>
-                  {scored.map((r) => (
-                    <td key={r.kind} className="figure">
-                      {r.s.counts[o]} of 13
-                    </td>
+          <div className="measure-scroll">
+            <table className="measure-sum">
+              <thead>
+                <tr>
+                  <th />
+                  {columns.map((c) => (
+                    <th key={c.id}>{c.name}</th>
                   ))}
                 </tr>
-              ))}
-              <tr>
-                <th>Marks read that the clerk didn’t call new</th>
-                {scored.map((r) => (
-                  <td key={r.kind} className="figure">{r.s.extra.length}</td>
+              </thead>
+              <tbody>
+                {(['right', 'safe', 'missed', 'wrong strike', 'not read'] as Outcome[]).map((o) => (
+                  <tr key={o}>
+                    <th>{OUTCOME_WORDS[o]}</th>
+                    {columns.map((c) => (
+                      <td key={c.id} className="figure">
+                        {c.counts[o]} of 13
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-              <tr>
-                <th>“Why is this the same mark?” sentence passed code’s check</th>
-                {scored.map((r) => (
-                  <td key={r.kind} className="figure">
-                    {r.run.explained.filter((e) => e.match).length} of {r.run.explained.length}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th>Median time per mark checked</th>
-                {scored.map((r) => (
-                  <td key={r.kind} className="figure">
-                    {r.kind === 'recorded' || r.kind === 'cloud-recorded'
-                      ? 'replayed, not timed'
-                      : `${(median(r.run.checks.filter((c) => c.step === 'check earlier records').map((c) => c.ms)) / 1000).toFixed(1)} s`}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th>Characters sent to the cloud</th>
-                {scored.map((r) => (
-                  <td key={r.kind} className="figure">{r.run.checks.reduce((n, c) => n + c.sent, 0).toLocaleString('en-GB')}</td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
+                <tr>
+                  <th>Marks read that the clerk didn’t call new</th>
+                  {columns.map((c) => (
+                    <td key={c.id} className="figure">{c.extra}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>“Why is this the same mark?” sentence passed code’s check</th>
+                  {columns.map((c) => (
+                    <td key={c.id} className="figure">{c.explained}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Median time per mark checked</th>
+                  {columns.map((c) => (
+                    <td key={c.id} className="figure">{c.time}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Characters sent to the cloud</th>
+                  {columns.map((c) => (
+                    <td key={c.id} className="figure">{c.sent}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {phone ? (
+            <p className="small muted">
+              The iPhone column is one run of Apple’s on-device model through Firebase AI Logic on a real iPhone 17e (27 Nov), double-checking this sample
+              as the tenant; it checks the lines the review shared, so it doesn’t read notes or write sentences. The last column strikes a mark only when
+              Nano and the iPhone both say it is already recorded, and sends it to a person when they differ, as a shared review flags a line where the two
+              checks differ.
+            </p>
+          ) : null}
           <p className="row">
             {scored.map((r) => (
               <button key={r.kind} className="link" onClick={() => download(r)}>
@@ -165,8 +249,8 @@ export function Measure() {
               <th>Check-out calls new</th>
               <th>Earlier record</th>
               <th>Key</th>
-              {scored.map((r) => (
-                <th key={r.kind}>{NAMES[r.kind]}</th>
+              {columns.map((c) => (
+                <th key={c.id}>{c.name}</th>
               ))}
             </tr>
           </thead>
@@ -184,19 +268,20 @@ export function Measure() {
                   </span>
                   <small>{k.why}</small>
                 </td>
-                {scored.map((r) => {
-                  const row = r.s.rows[i];
-                  const st = row.line?.state;
-                  const found = row.line ? r.run.explained.find((e) => e.id === row.line!.id)?.match ?? undefined : undefined;
-                  const sentence = st && (st.kind === 'already' || st.kind === 'worse') ? shownMatch(found, row.line!.words, st.quote)?.sentence : undefined;
+                {columns.map((c) => {
+                  const v = c.verdicts[i];
+                  const o = c.outcomes[i];
+                  const sentence = c.sentence(i);
+                  const note = c.note(i);
                   return (
-                    <td key={r.kind} className={`got ${row.outcome.replace(' ', '-')}`}>
-                      {row.line ? (
+                    <td key={c.id} className={`got ${o.replace(' ', '-')}`}>
+                      {v ? (
                         <>
                           <span className="key-verdict">
-                            <Sticker kind={row.line.state.kind === 'checking' ? 'look' : row.line.state.kind} small /> {GOT[row.line.state.kind] ?? row.line.state.kind}
+                            <Sticker kind={v} small /> {GOT[v]}
                           </span>
-                          <b className="outcome">{OUTCOME_WORDS[row.outcome]}</b>
+                          <b className="outcome">{OUTCOME_WORDS[o]}</b>
+                          {note ? <small>{note}</small> : null}
                           {sentence ? <small><mark className="model-words">{sentence}</mark></small> : null}
                         </>
                       ) : (

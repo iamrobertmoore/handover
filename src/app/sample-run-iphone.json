@@ -1,0 +1,134 @@
+{
+ "review": "kge2g4pma5kh",
+ "device": "iPhone 17e, iOS 27.2.1, Apple Intelligence on",
+ "app": "Handover TestFlight build 3",
+ "recorded": "2026-11-27",
+ "note": "Apple's on-device model (Firebase AI Logic .systemModel()) double-checking the shared sample as the tenant; copied from the review's secondOpinions in Firestore.",
+ "lines": [
+  {
+   "itemRef": "2.1",
+   "words": "scuffing to wall by socket.",
+   "kind": "already",
+   "by": "apple",
+   "ms": 2158,
+   "quote": "Painted white. Good condition. | Rub marks to paintwork beside power point. 2x plug holes at high level.",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:13.631Z"
+  },
+  {
+   "itemRef": "2.1",
+   "words": "3x screw holes above skirting.",
+   "kind": "new",
+   "by": "apple",
+   "ms": 590,
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:14.424Z"
+  },
+  {
+   "itemRef": "2.2",
+   "words": "dirt marks to wall below switch",
+   "kind": "already",
+   "by": "apple",
+   "ms": 2093,
+   "quote": "White plastic. Working. | Grime to wall beneath switch.",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:16.594Z"
+  },
+  {
+   "itemRef": "3.1",
+   "words": "Chip to plaster on wall corner by stairs",
+   "kind": "new",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a chip",
+   "at": "2026-11-27T08:54:16.686Z"
+  },
+  {
+   "itemRef": "3.2",
+   "words": "Paint chips along edge of bulkhead.",
+   "kind": "new",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a chip",
+   "at": "2026-11-27T08:54:16.757Z"
+  },
+  {
+   "itemRef": "4.1",
+   "words": "burn mark",
+   "kind": "new",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a burn",
+   "at": "2026-11-27T08:54:16.993Z"
+  },
+  {
+   "itemRef": "4.2",
+   "words": "Grease to inner door glass.",
+   "kind": "worse",
+   "by": "apple",
+   "ms": 1004,
+   "quote": "Light grease to inner door glass.",
+   "reason": "the earlier record says \"light\"",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:18.084Z"
+  },
+  {
+   "itemRef": "5.1",
+   "words": "Crack to ceiling line above curtain pole",
+   "kind": "new",
+   "by": "code",
+   "ms": 0,
+   "reason": "no earlier record mentions a crack",
+   "at": "2026-11-27T08:54:18.141Z"
+  },
+  {
+   "itemRef": "5.2",
+   "words": "3x brown stains to floor by desk",
+   "kind": "new",
+   "by": "apple",
+   "ms": 569,
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:18.786Z"
+  },
+  {
+   "itemRef": "7.1",
+   "words": "Crack to ceiling at corner above window",
+   "kind": "worse",
+   "by": "apple",
+   "ms": 1855,
+   "quote": "Painted white. Good. | Hairline crack to ceiling at corner above window.",
+   "reason": "the earlier record says \"hairline\"",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:20.703Z"
+  },
+  {
+   "itemRef": "8.1",
+   "words": "scuffing",
+   "kind": "new",
+   "by": "apple",
+   "ms": 595,
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:21.375Z"
+  },
+  {
+   "itemRef": "9.1",
+   "words": "Limescale",
+   "kind": "already",
+   "by": "apple",
+   "ms": 864,
+   "quote": "Glass, clean. | Limescale build-up to base of shower screen.",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:22.284Z"
+  },
+  {
+   "itemRef": "9.2",
+   "words": "mould to sealant by bath",
+   "kind": "already",
+   "by": "apple",
+   "ms": 887,
+   "quote": "White silicone, good. | Mildew to silicone seal along bath.",
+   "model": "apple-foundation-models-system-language-model",
+   "at": "2026-11-27T08:54:23.242Z"
+  }
+ ]
+}

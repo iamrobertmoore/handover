@@ -608,6 +608,7 @@ label.money.deposit { margin-top: var(--s4); }
 .measure thead th { font-size: 13px; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
 .measure-sum { max-width: 980px; }
 .measure-scroll { overflow-x: auto; }
+.measure p.row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); }
 .measure-sum tbody th { font-weight: 500; color: var(--ink-2); }
 .measure .figure { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
 .measure-key td small { display: block; margin-top: var(--s1); color: var(--ink-2); }
@@ -617,5 +618,5 @@ label.money.deposit { margin-top: var(--s4); }
 .measure .muted { color: var(--ink-3); }
 .measure .small { font-size: 13px; margin-top: var(--s4); }
 .measure .actions .link, .hero .actions a.link { align-self: center; }
-@media (max-width: 760px) { .measure-key { display: block; overflow-x: auto; } }
+@media (max-width: 760px) { .measure-key { display: block; overflow-x: auto; } .measure-sum { min-width: 620px; } .measure-sum th, .measure-sum td { min-width: 96px; } }
 .hero .gloss { margin: calc(-1 * var(--s6)) 0 var(--s6); font-size: 13px; color: var(--ink-3); max-width: 48ch; }

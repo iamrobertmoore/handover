@@ -85,6 +85,41 @@ offered, with consent, on the lines the device can't settle:
 | wrongly "already recorded" when it wasn't | 1 of 6 | 0 of 6 |
 | median time per note / per claim | 2.0 s / 4.3 s | 1.2 s / 1.0 s |
 
+## Two models must agree
+
+In a shared review each party's own device checks every line again: Gemini Nano in the landlord's Chrome, Apple's
+model on the tenant's iPhone. Where the two checks differ, the line says so ("The two checks differ: worth talking
+through"). Scored as a rule, a mark is struck only when both models say it is already recorded, and goes to a person
+when they differ. One run of each model, recorded; the sample's key is mine, so these are checks, not benchmarks.
+
+On the public sample (the runs on [/measure](https://gethandover.vercel.app/measure), 13 marks):
+
+| Sample, one recorded run each | Nano | Cloud | Apple's model, iPhone 17e | Nano and the iPhone must agree | Nano and the cloud must agree |
+|---|---|---|---|---|---|
+| right | 12 | 13 | 11 | 11 | 12 |
+| safe (kept open or to a person) | 1 | 0 | 1 | 2 | 1 |
+| missed (on record, still charged) | 0 | 0 | 1 | 0 | 0 |
+| wrong strikes | 0 | 0 | 0 | 0 | 0 |
+
+No model struck anything wrongly on the sample, so agreement can't show its main benefit there. What it does show:
+the iPhone's one miss (Bedroom Two, "Rubbing to paintwork above bed head") goes to a person instead of staying
+charged, and the screw holes, which Nano sent to a person and the iPhone kept as charged, stay with a person.
+
+On my real reports only Nano and the cloud have been run (25 Nov, 18 claims: 8 already on record, 6 not, 4 unclear):
+
+| Real reports, 18 claims, one run each | Nano | Cloud | Both must agree |
+|---|---|---|---|
+| already on record, found (of 8) | 7 | 6 | 6 |
+| already on record, sent to a person (of 8) | 0 | 0 | 1 |
+| already on record, missed (of 8) | 1 | 2 | 1 |
+| struck though no earlier record had it (of 6) | 1 | 0 | 0 |
+| all lines sent to a person (of 18) | 8 | 1 | 10 |
+
+Agreement keeps the cloud's zero wrong strikes and Nano's single miss, and the one mark Nano alone found goes to a
+person rather than being lost. It costs reading: 10 of 18 lines go to a person, most of them lines Nano already called
+unclear. It does not beat both models on every row. Code settled the remaining miss before any model was asked (no
+earlier record uses a word for that kind of mark), so no model pair would catch it.
+
 ## Why the web app doesn't use PREFER_ON_DEVICE
 
 The SDK can fall back to the cloud by itself when the device model isn't there. Here that would send a home's reports
