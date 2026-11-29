@@ -55,7 +55,7 @@ export type SentenceKind = 'same mark' | 'own reason';
 export function sentencesFor(f: CaseFacts): SentenceKind[] {
   const out: SentenceKind[] = [];
   // What changed on a line kept open is code's own finding (the earlier record was milder), so no model is asked.
-  if (f.earlier && !(f.kind === 'worse' && position(f) === 'claim')) out.push('same mark');
+  if (f.earlier && !(f.kind === 'worse' && position(f) === 'claim') && !nothingToExplain(f.words, f.earlier.quote)) out.push('same mark');
   if (f.note) out.push('own reason');
   return out;
 }
@@ -84,6 +84,32 @@ Rewrite it as one clear sentence in the first person, keeping exactly its meanin
 const norm = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9£'. ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const STOP = new Set('the a an to of on in at by and or with for is was are were this that these those its it from as be has have had some'.split(' '));
 const contentWords = (s: string) => norm(s).split(/[ .]+/).map((w) => w.replace(/^'+|'+$/g, '')).filter((w) => w.length > 2 && !STOP.has(w));
+/** Words for comparing quotes: normalised, "a", "an" and "the" dropped, one space at each end so matches are whole words. */
+const bare = (x: string) => ` ${norm(x).replace(/[.,]/g, ' ').replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
+/** What a sentence quotes, in double or single quotes. */
+const quotesIn = (t: string) => [...t.matchAll(/["“]([^"”]{2,}?)["”]/g), ...t.matchAll(/(?:^|[\s(])['‘]([^'‘’]{2,}?)['’](?=[\s.,;:)!?]|$)/g)].map((m) => m[1]);
+
+/** The describing words of one report all appear in the other's ("Crack to ceiling at corner above window" and
+ *  "Hairline crack to ceiling at corner above window"). Then there is no pair of different words for a model to
+ *  explain, and any sentence could only say a word is itself, so code doesn't ask. */
+export function nothingToExplain(words: string, quote: string): boolean {
+  const a = new Set(contentWords(words)), b = new Set(contentWords(quote));
+  if (!a.size || !b.size) return false;
+  return [...a].every((w) => b.has(w)) || [...b].every((w) => a.has(w));
+}
+
+/** A "same mark" sentence to show, or null: a stored sentence that only matches words to themselves is not shown. */
+export function shownMatch<M extends { sentence: string }>(match: M | undefined, words: string, quote: string): M | null {
+  if (!match || nothingToExplain(words, quote)) return null;
+  return onlyMatchesItself(match.sentence, words, quote) ? null : match;
+}
+
+/** Every phrase the sentence quotes is in both reports: it says "crack" is "crack" and names no different words. */
+function onlyMatchesItself(sentence: string, words: string, quote: string): boolean {
+  const inWords = bare(words), inEarlier = bare(quote);
+  const quoted = quotesIn(sentence).map((q) => bare(q)).filter((q) => q.trim());
+  return quoted.length > 0 && quoted.every((q) => inWords.includes(q) && inEarlier.includes(q));
+}
 
 /** Every number the facts contain: amounts, years in report names, counts in the clerk's words. */
 function allowedNumbers(f: CaseFacts): Set<string> {
@@ -112,12 +138,11 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
   if (t.length > 360) problems.push('too long');
   if (!/[.!]["”']?$/.test(t)) problems.push('ends mid-sentence');
   // A quote counts if it is in the reports word for word, ignoring "a", "an" and "the"; "x/y" is two quotes.
-  const bare = (x: string) => ` ${norm(x).replace(/[.,]/g, ' ').replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
   const sources = bare([f.words, f.earlier?.quote ?? '', f.note ?? ''].join(' | '));
-  const quotes = [...t.matchAll(/["“]([^"”]{2,}?)["”]/g), ...t.matchAll(/(?:^|[\s(])['‘]([^'‘’]{2,}?)['’](?=[\s.,;:)!?]|$)/g)];
-  for (const m of quotes) {
-    const parts = m[1].split('/').map(bare).filter((x) => x.trim());
-    if (parts.some((q) => !sources.includes(q))) problems.push(`quote not in the reports: "${m[1]}"`);
+  const quotes = quotesIn(t);
+  for (const q of quotes) {
+    const parts = q.split('/').map(bare).filter((x) => x.trim());
+    if (parts.some((p) => !sources.includes(p))) problems.push(`quote not in the reports: "${q}"`);
   }
   const allowed = allowedNumbers(f);
   for (const n of t.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []) if (!allowed.has(String(Number(n.replace(/,/g, ''))))) problems.push(`number not in the facts: ${n}`);
@@ -134,12 +159,12 @@ export function checkSentence(sentence: string, f: CaseFacts, kind: SentenceKind
     if (side) problems.push(`takes a side: "${side[0]}"`);
     const compares = COMPARES.exec(t);
     if (compares) problems.push(`compares the marks: "${compares[0]}"`);
-    // Grounded in both descriptions: it must use a word from each.
-    // Grounded in both descriptions: it must quote words from each.
-    const quoted = quotes.map((m) => bare(m[1]));
+    // Grounded in both descriptions: it must quote words from each, and name at least one pair that differs.
+    const quoted = quotes.map(bare);
     const inWords = bare(f.words), inEarlier = bare(f.earlier?.quote ?? '');
     if (!quoted.some((q) => q.trim() && inWords.includes(q))) problems.push("doesn't quote the check-out's words");
     if (!quoted.some((q) => q.trim() && inEarlier.includes(q))) problems.push("doesn't quote the earlier words");
+    if (onlyMatchesItself(t, f.words, f.earlier?.quote ?? '')) problems.push('only matches words to themselves');
   }
   return { ok: problems.length === 0, problems };
 }
@@ -228,6 +253,7 @@ export async function explainMatch(model: TextModel, m: { room: string; item: st
   const f: CaseFacts = { party: 'tenant', stance: 'dispute', room: m.room, item: m.item, words: m.words, kind: 'already', earlier: { source: m.source, quote: m.quote } };
   const started = Date.now();
   const tries: string[][] = [];
+  if (nothingToExplain(m.words, m.quote)) return { match: null, tries, ms: 0 };
   for (let i = 0; i < 2; i++) {
     try {
       const r = await withTimeout(timeoutMs, (signal) => model.generate(sameMarkPrompt(m), sentenceSchema(), signal));

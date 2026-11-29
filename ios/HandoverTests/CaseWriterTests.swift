@@ -378,4 +378,24 @@ final class CaseStoreTests: XCTestCase {
         XCTAssertEqual(runs.map(\.0), ["One. ", "Two.", " Three."])
         XCTAssertEqual(runs.map(\.1), [false, true, false])
     }
+    func testNoModelIsAskedWhenTheWordsAreTheSameAndAStoredSelfMatchIsHidden() throws {
+        XCTAssertTrue(CaseWriter.nothingToExplain("Crack to ceiling at corner above window", "Hairline crack to ceiling at corner above window."))
+        XCTAssertTrue(CaseWriter.nothingToExplain("Grease to inner door glass", "Light grease to inner door glass."))
+        XCTAssertFalse(CaseWriter.nothingToExplain("scuffing to wall by socket", "Rub marks to paintwork beside power point."))
+        let said = "The word \"crack\" in the check-out report is the same as the word \"crack\" in the earlier report, and the phrase "
+            + "\"corner above window\" in the check-out report is the same as the phrase \"corner above window\" in the earlier report."
+        let line: [String: Any] = [
+            "key": "7_1-0", "room": "Bedroom One (Front)", "item": "Ceiling", "mark": "crack", "words": "Crack to ceiling at corner above window",
+            "earlier": [["source": "earlier tenancy (2022 to 2024), bedroom one, ceiling", "text": "Hairline crack to ceiling at corner above window."]],
+            "state": ["kind": "worse", "source": "earlier tenancy (2022 to 2024), bedroom one, ceiling",
+                      "quote": "Hairline crack to ceiling at corner above window", "by": "on_device", "why": "the earlier record says \"hairline\""],
+            "match": ["sentence": said, "src": "on_device"],
+        ]
+        XCTAssertNil(try XCTUnwrap(SharedLine(data: line)).match, "the ceiling's self-match is not shown or reused")
+        var hall = line
+        hall["words"] = "scuffing to wall by socket"
+        hall["state"] = ["kind": "already", "source": "s", "quote": "Rub marks to paintwork beside power point.", "by": "on_device"]
+        hall["match"] = ["sentence": "The words \"scuffing\" and \"rub marks\" both describe a type of mark, while \"wall\" is the same as \"wall\".", "src": "on_device"]
+        XCTAssertNotNil(try XCTUnwrap(SharedLine(data: hall)).match, "the hall's sentence names different words and stays")
+    }
 }

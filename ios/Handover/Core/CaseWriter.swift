@@ -129,7 +129,8 @@ nonisolated enum CaseWriter {
     static func sentencesFor(_ f: CaseFacts) -> [SentenceKind] {
         var out: [SentenceKind] = []
         // What changed on a line kept open is code's own finding (the earlier record was milder), so no model is asked.
-        if f.earlier != nil && !(f.kind == "worse" && position(f) == .claim) { out.append(.sameMark) }
+        // The same describing words in both reports: nothing for a model to explain, so none is asked.
+        if let e = f.earlier, !(f.kind == "worse" && position(f) == .claim), !nothingToExplain(f.words, e.quote) { out.append(.sameMark) }
         if f.note != nil { out.append(.ownReason) }
         return out
     }
@@ -219,6 +220,7 @@ nonisolated enum CaseWriter {
             let inWords = bare(f.words), inEarlier = bare(f.earlier?.quote ?? "")
             if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inWords.contains($0) }) { problems.append("doesn't quote the check-out's words") }
             if !quoted.contains(where: { !Statement.jsTrim($0).isEmpty && inEarlier.contains($0) }) { problems.append("doesn't quote the earlier words") }
+            if onlyMatchesItself(t, words: f.words, quote: f.earlier?.quote ?? "") { problems.append("only matches words to themselves") }
         }
         return CaseCheck(ok: problems.isEmpty, problems: problems)
     }
@@ -258,6 +260,29 @@ nonisolated enum CaseWriter {
 
     private static let stopWords: Set<String> = Set(
         "the a an to of on in at by and or with for is was are were this that these those its it from as be has have had some".split(separator: " ").map(String.init))
+
+    /// As nothingToExplain in case.ts: the describing words of one report all appear in the other's ("Crack to ceiling
+    /// at corner above window" and "Hairline crack to ceiling at corner above window"), so there is no pair of
+    /// different words for a model to explain and code doesn't ask.
+    static func nothingToExplain(_ words: String, _ quote: String) -> Bool {
+        let a = Set(contentWords(words)), b = Set(contentWords(quote))
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        return a.isSubset(of: b) || b.isSubset(of: a)
+    }
+
+    /// Every phrase the sentence quotes is in both reports: it says "crack" is "crack" and names no different words.
+    static func onlyMatchesItself(_ sentence: String, words: String, quote: String) -> Bool {
+        let inWords = bare(words), inEarlier = bare(quote)
+        let quoted = (all(doubleQuoted, in: sentence) + all(singleQuoted, in: sentence))
+            .map { bare($0.groups[0] ?? "") }.filter { !Statement.jsTrim($0).isEmpty }
+        return !quoted.isEmpty && quoted.allSatisfy { inWords.contains($0) && inEarlier.contains($0) }
+    }
+
+    /// As shownMatch in case.ts: whether a stored "same mark" sentence is still shown. One that only says a word is
+    /// itself (shared before that check existed) is left out, on the review and in the case.
+    static func shows(_ sentence: String, words: String, quote: String) -> Bool {
+        !nothingToExplain(words, quote) && !onlyMatchesItself(sentence, words: words, quote: quote)
+    }
 
     static func contentWords(_ s: String) -> [String] {
         norm(s).split(whereSeparator: { $0 == " " || $0 == "." }).map { word in

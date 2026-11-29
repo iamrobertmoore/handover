@@ -35,6 +35,7 @@ function firstPass(mode: Mode): { model: TextModel; images?: ImageModel; replaye
 import { formatDate } from './load';
 import { Cluster, Sticker } from './Sticker';
 import { span } from '../core/match';
+import { nothingToExplain } from '../ai/case';
 import { useReview, type Party, type Stance, type Stances } from './useReview';
 
 interface Props {
@@ -444,6 +445,13 @@ function PhotoLine({ line }: { line: ClaimLine; recorded?: boolean }) {
 function Match({ line, recorded, onExplain, cloudRun }: { line: ClaimLine; recorded: boolean; onExplain: () => Promise<unknown>; cloudRun?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const s = line.state;
+  if ((s.kind === 'already' || s.kind === 'worse') && nothingToExplain(line.words, s.quote))
+    return (
+      <p className="match">
+        <small>Both reports use the same words for this mark, so code asks no model why it is the same one.</small>
+      </p>
+    );
   if (line.match)
     return (
       <p className="match">

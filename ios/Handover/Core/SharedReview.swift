@@ -303,7 +303,15 @@ nonisolated extension SharedLine {
         default: state = .look(reason: s["reason"] as? String ?? "")
         }
         if let m = d["match"] as? [String: Any], let sentence = m["sentence"] as? String {
-            match = Match(sentence: sentence, src: m["src"] as? String ?? "on_device")
+            // A sentence that only says a word is itself is not shown or reused, as withShownMatch in Shared.tsx. The
+            // signed statement doesn't include it, so leaving it out changes no signature.
+            let quote: String? = switch state {
+            case let .already(_, q, _), let .worse(_, q, _, _): q
+            default: nil
+            }
+            if quote.map({ CaseWriter.shows(sentence, words: words, quote: $0) }) ?? true {
+                match = Match(sentence: sentence, src: m["src"] as? String ?? "on_device")
+            }
         }
     }
 }

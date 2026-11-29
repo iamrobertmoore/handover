@@ -220,8 +220,10 @@
       "stance": "dispute",
       "kind": "same mark",
       "sentence": "Both reports describe a \"crack to ceiling\" at the same place, \"corner above window\".",
-      "ok": true,
-      "problems": []
+      "ok": false,
+      "problems": [
+        "only matches words to themselves"
+      ]
     },
     {
       "line": "7_1-0",
@@ -231,7 +233,8 @@
       "sentence": "Both reports refer to the same place, \"corner above window\", differing only in the severity of the \"crack\".",
       "ok": false,
       "problems": [
-        "compares the marks: \"differing\""
+        "compares the marks: \"differing\"",
+        "only matches words to themselves"
       ]
     },
     {
@@ -253,6 +256,26 @@
       "problems": [
         "doesn't quote the check-out's words"
       ]
+    },
+    {
+      "line": "7_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "The word \"crack\" in the check-out report is the same as the word \"crack\" in the earlier report, and the phrase \"corner above window\" in the check-out report is the same as the phrase \"corner above window\" in the earlier report.",
+      "ok": false,
+      "problems": [
+        "only matches words to themselves"
+      ]
+    },
+    {
+      "line": "2_1-0",
+      "party": "tenant",
+      "stance": "dispute",
+      "kind": "same mark",
+      "sentence": "The words \"scuffing\" and \"rub marks\" both describe a type of mark, while \"wall\" is the same as \"wall\".",
+      "ok": true,
+      "problems": []
     }
   ],
   "statements": [
@@ -302,9 +325,7 @@
       "line": "7_1-0",
       "party": "tenant",
       "stance": "dispute",
-      "asks": [
-        "same mark"
-      ],
+      "asks": [],
       "sentences": {},
       "text": "The check-out report records \"Crack to ceiling at corner above window\" for Bedroom One (Front), ceiling. The clerk's check-in report at the start of this tenancy (2024) recorded \"Hairline crack to ceiling at corner above window\". I dispute the £90 deduction."
     },

@@ -3,7 +3,7 @@
 // in other words, two it records as milder, four nobody recorded, one recorded in a different place, and one maybe.
 // A run of the review (Gemini Nano, the cloud or the recorded run) is scored against it on /measure.
 import { checkLine, linesForNote, notesToRead, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
-import { explainMatch, type MatchExplained } from '../ai/case';
+import { explainMatch, nothingToExplain, type MatchExplained } from '../ai/case';
 import type { TextModel } from '../ai/text';
 import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER } from './sample';
 
@@ -97,6 +97,7 @@ export async function runSample(model: TextModel, where: Where, onStep?: (done: 
   for (const [i, l] of matched.entries()) {
     onStep?.(i, matched.length, 'explaining matches');
     const s = l.state as Extract<LineState, { kind: 'already' | 'worse' }>;
+    if (nothingToExplain(l.words, s.quote)) continue;
     const r = await explainMatch(model, { room: l.room, item: l.item, words: l.words, source: s.source, quote: s.quote });
     explained.push({ id: l.id, match: r.match, tries: r.tries });
   }

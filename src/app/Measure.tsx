@@ -10,6 +10,7 @@ import { SAMPLE_CHECK_OUT, SAMPLE_EARLIER, sampleText } from './sample';
 import SAMPLE_RUN from './sample-run.json';
 import SAMPLE_RUN_CLOUD from './sample-run-cloud.json';
 import { Sticker } from './Sticker';
+import { shownMatch } from '../ai/case';
 
 type Kind = 'device' | 'cloud' | 'recorded' | 'cloud-recorded';
 interface Done {
@@ -185,7 +186,9 @@ export function Measure() {
                 </td>
                 {scored.map((r) => {
                   const row = r.s.rows[i];
-                  const sentence = row.line ? r.run.explained.find((e) => e.id === row.line!.id)?.match?.sentence : undefined;
+                  const st = row.line?.state;
+                  const found = row.line ? r.run.explained.find((e) => e.id === row.line!.id)?.match ?? undefined : undefined;
+                  const sentence = st && (st.kind === 'already' || st.kind === 'worse') ? shownMatch(found, row.line!.words, st.quote)?.sentence : undefined;
                   return (
                     <td key={r.kind} className={`got ${row.outcome.replace(' ', '-')}`}>
                       {row.line ? (

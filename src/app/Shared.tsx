@@ -6,6 +6,7 @@ import { photoNote, type PhotoCheck } from '../ai/photo-check';
 import { useVerdicts, VerdictLine } from './Proof';
 import { keyFingerprint } from '../core/statement';
 import { CaseBox } from './CaseBox';
+import { shownMatch } from '../ai/case';
 
 type Store = typeof import('./share');
 
@@ -111,9 +112,9 @@ export function Shared({ code, party }: { code: string; party: Party }) {
           </h2>
           <ul>
             {ls.map((l) => (
-              <SharedLineRow key={l.key} line={l} review={review} party={party} other={other} closed={closed}
+              <SharedLineRow key={l.key} line={withShownMatch(l)} review={review} party={party} other={other} closed={closed}
                 onTake={(s) => store && act(() => store.setStance(code, l.key, party, s))}>
-                <CaseBox line={l} review={review} party={party} other={other} code={code} store={store} onError={(e) => setError(e.message)} />
+                <CaseBox line={withShownMatch(l)} review={review} party={party} other={other} code={code} store={store} onError={(e) => setError(e.message)} />
               </SharedLineRow>
             ))}
           </ul>
@@ -150,6 +151,16 @@ export function Shared({ code, party }: { code: string; party: Party }) {
 }
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+/** The line with its stored "same mark" sentence only if code still shows it: a sentence that only says a word is
+ *  itself (shared before that check existed) is left out, on the review and in the case. */
+function withShownMatch(l: SharedLine): SharedLine {
+  const s = l.state;
+  const match = s.kind === 'already' || s.kind === 'worse' ? shownMatch(l.match, l.words, s.quote) : null;
+  if (match === (l.match ?? null)) return l;
+  const { match: _hidden, ...rest } = l;
+  return match ? { ...rest, match } : rest;
+}
 
 /** Moves the page to an element and hands it the keyboard, without the smooth scroll when motion is reduced. */
 function goTo(id: string) {

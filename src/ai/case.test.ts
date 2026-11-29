@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SharedLine } from '../core/shared';
-import { assembleCase, caseFacts, checkSentence, draftCase, plainCase, position, sentencePrompt, sentencesFor, sourceWords } from './case';
+import { assembleCase, caseFacts, checkSentence, draftCase, explainMatch, nothingToExplain, plainCase, position, sentencePrompt, sentencesFor, shownMatch, sourceWords } from './case';
 import type { TextModel } from './text';
 
 const hall: SharedLine = {
@@ -45,10 +45,23 @@ describe('who argues what', () => {
   it('asks the model why the words match, and leaves what changed on a line kept open to code', () => {
     expect(sentencesFor(caseFacts(hall, 'tenant', 'dispute'))).toEqual(['same mark']);
     expect(sentencesFor(caseFacts(ceiling, 'landlord', 'agree'))).toEqual([]);
-    expect(sentencesFor(caseFacts(ceiling, 'tenant', 'dispute'))).toEqual(['same mark']);
+    // The same words in both reports ("crack to ceiling at corner above window"): nothing for a model to explain.
+    expect(sentencesFor(caseFacts(ceiling, 'tenant', 'dispute'))).toEqual([]);
     expect(sentencesFor(caseFacts(chip, 'landlord', 'agree'))).toEqual([]);
     expect(sentencesFor(caseFacts(chip, 'tenant', 'dispute', 'it was there when I moved in'))).toEqual(['own reason']);
     expect(sentencePrompt(caseFacts(hall, 'tenant', 'dispute'), 'same mark')).toContain('Earlier report: "Rub marks to paintwork beside power point."');
+  });
+
+  it('asks no model when the describing words are the same in both reports, and hides a stored sentence that only matches a word to itself', async () => {
+    expect(nothingToExplain('Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window.')).toBe(true);
+    expect(nothingToExplain('Grease to inner door glass', 'Light grease to inner door glass.')).toBe(true);
+    expect(nothingToExplain('scuffing to wall by socket', 'Rub marks to paintwork beside power point.')).toBe(false);
+    const said = 'The word "crack" in the check-out report is the same as the word "crack" in the earlier report, and the phrase "corner above window" in the check-out report is the same as the phrase "corner above window" in the earlier report.';
+    expect(shownMatch({ sentence: said, src: 'on_device' }, 'Crack to ceiling at corner above window', 'Hairline crack to ceiling at corner above window')).toBeNull();
+    const hallSaid = 'The words "scuffing" and "rub marks" both describe a type of mark, while "wall" is the same as "wall".';
+    expect(shownMatch({ sentence: hallSaid, src: 'on_device' }, 'scuffing to wall by socket', 'Rub marks to paintwork beside power point.')?.sentence).toBe(hallSaid);
+    const asked = await explainMatch({ generate: () => Promise.reject(new Error('should not be called')) }, { room: 'Bedroom One (Front)', item: 'Ceiling', words: 'Crack to ceiling at corner above window', source: 's', quote: 'Hairline crack to ceiling at corner above window' });
+    expect(asked).toEqual({ match: null, tries: [], ms: 0 });
   });
 
   it("names where the earlier record came from without calling it the party's", () => {

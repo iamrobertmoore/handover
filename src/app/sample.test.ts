@@ -23,7 +23,7 @@ describe('the sample flat', () => {
     expect(tally(lines)).toMatchSnapshot();
   });
 
-  it("replays Gemini Nano's recorded 'why is this the same mark?': code passes 6 of the 7, and leaves Bedroom Two without one", async () => {
+  it("replays Gemini Nano's recorded 'why is this the same mark?': no model on the 3 lines with the same words in both reports, 3 of the other 4 pass, Bedroom Two without one", async () => {
     const lines = await run();
     const { model } = replay(SAMPLE_RUN as RecordedCall[], Infinity);
     const matched = lines.filter((l) => l.state.kind === 'already' || l.state.kind === 'worse');
@@ -34,8 +34,9 @@ describe('the sample flat', () => {
       const r = await explainMatch(model, { room: l.room, item: l.item, words: l.words, source: s.source, quote: s.quote });
       if (r.match) passed.push(l.room);
     }
-    expect(passed).toHaveLength(6);
+    expect(passed).toEqual(['Front Door and Entrance Hall', 'Front Door and Entrance Hall', 'Bathroom']);
     expect(passed).not.toContain('Bedroom Two (Rear)');
+    expect(passed).not.toContain('Bedroom One (Front)');
   });
 
   it('scores the recorded run against the published answer key', async () => {
@@ -45,7 +46,9 @@ describe('the sample flat', () => {
     expect(s.counts).toEqual({ right: 12, safe: 1, missed: 0, 'wrong strike': 0, 'not read': 0 });
     expect(s.extra).toHaveLength(0);
     expect(s.rows.find((r) => r.outcome === 'safe')?.key.checkOut).toBe('3x screw holes above skirting');
-    expect(run.explained.filter((e) => e.match)).toHaveLength(6);
+    // Ceiling, grease and limescale use the same words in both reports, so no model is asked; 3 of the other 4 pass.
+    expect(run.explained).toHaveLength(4);
+    expect(run.explained.filter((e) => e.match)).toHaveLength(3);
   });
 
   it('never counts a strike on a maybe or a milder record as anything but wrong', () => {

@@ -5,7 +5,7 @@ import type { ImportedReport } from '../import/types';
 import type { TextModel } from '../ai/text';
 import { checkLine, linesForNote, notesToRead, photoPair, type Check, type ClaimLine, type LineState, type Where } from '../core/review';
 import { checkPhotos, checkPhotosScreened, photoPrompt, toBase64, type ImageModel } from '../ai/photo-check';
-import { explainMatch, sameMarkPrompt } from '../ai/case';
+import { explainMatch, nothingToExplain, sameMarkPrompt } from '../ai/case';
 
 export type Party = 'tenant' | 'landlord';
 export type Stance = 'agree' | 'dispute';
@@ -47,6 +47,8 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
     async (line: ClaimLine) => {
       const s = line.state;
       if (s.kind !== 'already' && s.kind !== 'worse') return null;
+      // Same words in both reports: nothing for a model to explain, so none is asked and nothing is logged.
+      if (nothingToExplain(line.words, s.quote)) return null;
       const m = { room: line.room, item: line.item, words: line.words, source: s.source, quote: s.quote };
       const r = await explainMatch(device, m);
       if (r.match) setLines((ls) => ls.map((l) => (l.id === line.id ? { ...l, match: r.match! } : l)));
@@ -79,7 +81,8 @@ export function useReview(target: ImportedReport, earlier: ImportedReport[], dev
         setProgress({ phase: 'checking', done: i + 1, total: all.length });
       }
       // Gemini Nano says, in one checked sentence, why each match is the same mark.
-      const matched = checked.filter((l) => l.state.kind === 'already' || l.state.kind === 'worse');
+      // Lines with the same words in both reports have nothing to explain, so they don't count in the progress.
+      const matched = checked.filter((l) => (l.state.kind === 'already' || l.state.kind === 'worse') && !nothingToExplain(l.words, l.state.quote));
       for (const [i, line] of matched.entries()) {
         setProgress({ phase: 'explaining', done: i, total: matched.length });
         await explainLine(line);
