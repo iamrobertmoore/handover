@@ -308,6 +308,13 @@ button:disabled { cursor: not-allowed; }
 .money-note { margin: 0 0 var(--s2); color: var(--ink-2); }
 .money-note s, .money-sum s { text-decoration-color: var(--green); text-decoration-thickness: 2px; }
 .recorded-note { font-size: 14px; margin-top: var(--s3); }
+.replay-banner { margin: var(--s4) 0 0; padding: var(--s4) var(--s5); background: var(--wall-2); border-radius: var(--r-row); max-width: 72ch; }
+.replay-banner p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.replay-banner p b { color: var(--ink); }
+.replay-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s3); }
+.replay-actions .ask-cloud { margin-top: 0; }
+.replay-download { font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.replay-download .count { color: var(--ink); }
 .busy-note { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); background: var(--blue-wash); color: var(--ink); border-radius: var(--r-photo); font-size: 14px; }
 
 /* Rooms and lines: rows on the wall, each led by its sticker */
@@ -455,7 +462,7 @@ label.money input:hover { border-color: var(--ink-3); }
 .sticker.checking { box-shadow: none; }
 .hero::after { content: ''; position: absolute; inset: -48px -24px; z-index: -2; pointer-events: none;
   background: radial-gradient(circle at var(--fx) var(--fy), var(--spot), transparent 45%); animation: drift 18s ease-in-out infinite alternate; }
-.sign, .sharebox, .reports, .how-pic, .tally > div, .band, .drop, .got-code input { border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi); }
+.sign, .sharebox, .replay-banner, .reports, .how-pic, .tally > div, .band, .drop, .got-code input { border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi); }
 .tally > div { background: var(--raised); border-radius: var(--r-row); padding: var(--s6); border-top: 1px solid var(--edge); }
 .band { background: linear-gradient(180deg, var(--raised-2), var(--raised)); }
 .drop { border-style: dashed; border-width: 2px; background: var(--raised); }
@@ -599,7 +606,8 @@ label.money.deposit { margin-top: var(--s4); }
 .measure table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .measure th, .measure td { text-align: left; vertical-align: top; padding: var(--s3) var(--s3) var(--s3) 0; border-bottom: 1px solid var(--rule); }
 .measure thead th { font-size: 13px; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
-.measure-sum { max-width: 760px; }
+.measure-sum { max-width: 980px; }
+.measure-scroll { overflow-x: auto; }
 .measure-sum tbody th { font-weight: 500; color: var(--ink-2); }
 .measure .figure { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 700; }
 .measure-key td small { display: block; margin-top: var(--s1); color: var(--ink-2); }

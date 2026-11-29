@@ -41,19 +41,49 @@ export function App() {
   const [device, setDevice] = useState<DeviceStatus | 'checking' | 'preparing'>('checking');
   const [progress, setProgress] = useState(0);
 
+  // Gemini Nano downloading in the background while the sample's recorded run plays.
+  const [downloading, setDownloading] = useState(false);
+  const [askingCloud, setAskingCloud] = useState(false);
+
   useEffect(() => {
+    // For testing what a visitor without Gemini Nano sees: ?nano=unavailable (or downloadable).
+    const forced = new URLSearchParams(location.search).get('nano');
+    if (forced === 'unavailable' || forced === 'downloadable') return setDevice(forced);
     textDeviceStatus().then(setDevice);
   }, []);
 
-  /** Chrome only fetches the model after a click, so the first review also prepares it. */
-  async function begin(target: Loaded, earlier: Loaded[], mode: Mode = 'live', deductions?: Record<string, number>, deposit?: number) {
+  /** Chrome only fetches the model after a click, so the first review also prepares it. For the sample, nobody waits
+   *  for the download: Gemini Nano's recorded run plays while it downloads, and a live run is one click once it's in. */
+  async function begin(target: Loaded, earlier: Loaded[], mode: Mode = 'live', deductions?: Record<string, number>, deposit?: number, sample = false) {
     if (mode === 'live' && (device === 'downloadable' || device === 'downloading')) {
+      if (sample) {
+        setDownloading(true);
+        prepareTextDevice(app, setProgress)
+          .then(textDeviceStatus)
+          .then(setDevice)
+          .catch(() => setDevice('unavailable'))
+          .finally(() => setDownloading(false));
+        setStage({ at: 'review', target, earlier, mode: 'recorded', deductions, deposit });
+        return;
+      }
       setDevice('preparing');
       await prepareTextDevice(app, setProgress);
       setDevice(await textDeviceStatus());
     }
     setStage({ at: 'review', target, earlier, mode, deductions, deposit });
   }
+
+  /** The sample run live on Gemini in the cloud, after the consent dialog: from the start page or from a replay. */
+  async function runInCloud() {
+    setAskingCloud(false);
+    if (stage.at === 'review') return setStage({ ...stage, mode: 'cloud' });
+    const { target, earlier } = await loadSample();
+    setStage({ at: 'review', target: { name: 'Sample check-out', report: target }, earlier: [{ name: 'Sample earlier report', report: earlier }], mode: 'cloud', deductions: SAMPLE_DEDUCTIONS, deposit: SAMPLE_DEPOSIT });
+  }
+  const nanoFor = (mode: Mode) =>
+    mode === 'recorded' && (downloading || device === 'available') && device !== 'unavailable'
+      ? { downloading, progress, ready: !downloading && device === 'available', onLive: () => stage.at === 'review' && setStage({ ...stage, mode: 'live' }) }
+      : undefined;
 
   return (
     <div className="page">
@@ -81,7 +111,7 @@ export function App() {
         </div>
       </nav>
       {stage.at === 'start' ? (
-        <Start device={device} progress={progress} onBegin={begin} />
+        <Start device={device} progress={progress} onBegin={begin} onCloud={() => setAskingCloud(true)} />
       ) : stage.at === 'review' ? (
         <Review
           target={stage.target.report}
@@ -92,6 +122,8 @@ export function App() {
           deductions={stage.deductions}
           deposit={stage.deposit}
           onRecorded={() => setStage({ ...stage, mode: 'recorded' })}
+          onCloud={stage.mode === 'recorded' && stage.deposit === SAMPLE_DEPOSIT ? () => setAskingCloud(true) : undefined}
+          nano={nanoFor(stage.mode)}
           onBack={() => setStage({ at: 'start' })}
           onShared={(code) => {
             history.pushState(null, '', `/r/${code}`);
@@ -107,6 +139,7 @@ export function App() {
       ) : (
         <Shared code={stage.code} party={party} />
       )}
+      {askingCloud ? <SampleConsent onCancel={() => setAskingCloud(false)} onSend={runInCloud} /> : null}
       <footer className="foot">
         Open source under the Apache 2.0 licence. Built with Firebase AI Logic: Gemini Nano on this device, Gemini in the cloud only with consent.
       </footer>
@@ -114,18 +147,17 @@ export function App() {
   );
 }
 
-function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>, deposit?: number) => void }) {
+function Start({ device, progress, onBegin, onCloud }: { device: DeviceStatus | 'checking' | 'preparing'; progress: number; onBegin: (t: Loaded, e: Loaded[], mode?: Mode, deductions?: Record<string, number>, deposit?: number, sample?: boolean) => void; onCloud: () => void }) {
   const [loaded, setLoaded] = useState<Loaded[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const arranged = arrange(loaded);
   const cannot = device === 'unavailable';
-  const [asking, setAsking] = useState(false);
   const [codeError, setCodeError] = useState('');
 
   async function sample(mode: Mode) {
     const { target, earlier } = await loadSample();
-    onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample earlier report', report: earlier }], mode, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT);
+    onBegin({ name: 'Sample check-out', report: target }, [{ name: 'Sample earlier report', report: earlier }], mode, SAMPLE_DEDUCTIONS, SAMPLE_DEPOSIT, true);
   }
 
   async function onFiles(files: FileList | null) {
@@ -154,10 +186,14 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
           <p className="gloss">For US readers: the check-out report is the move-out walkthrough report, and the money at stake is the security deposit.</p>
           <p className="who">Whoever holds the reports runs the check, usually the landlord or letting agent. The other side gets a code to agree, dispute and sign.</p>
           <div className="actions">
-            <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => (cannot ? setAsking(true) : sample('live'))}>
-              {cannot ? 'Try the sample flat with Gemini in the cloud' : 'Try a sample flat'}
+            <button className="primary big" disabled={device === 'preparing' || device === 'checking'} onClick={() => sample(cannot ? 'recorded' : 'live')}>
+              Try a sample flat
             </button>
-            {!cannot && device !== 'checking' && device !== 'preparing' ? (
+            {cannot ? (
+              <button className="link" onClick={onCloud}>
+                Or run it live on Gemini in the cloud
+              </button>
+            ) : device !== 'checking' && device !== 'preparing' ? (
               <button className="link" onClick={() => sample('recorded')}>
                 Or watch a recorded run
               </button>
@@ -196,16 +232,15 @@ function Start({ device, progress, onBegin }: { device: DeviceStatus | 'checking
       {cannot ? (
         <div className="sub">
           <p>
-            This browser can’t run Gemini Nano, so the sample can run on Gemini in the cloud instead, after you see what is sent. Or{' '}
-            <button className="link inline" onClick={() => sample('recorded')}>
-              watch a recorded run
-            </button>
-            : Gemini Nano’s own answers from Chrome, put through the same checks. To read your own reports, use desktop Chrome on a computer that can
-            run Gemini Nano.
+            This browser can’t run Gemini Nano, so the sample plays Gemini Nano’s own run, recorded in Chrome and put through the same checks, in
+            about 12 seconds. To see it live here,{' '}
+            <button className="link inline" onClick={onCloud}>
+              run it on Gemini in the cloud
+            </button>{' '}
+            after you see exactly what is sent. To read your own reports, use desktop Chrome on a computer that can run Gemini Nano.
           </p>
         </div>
       ) : null}
-      {asking ? <SampleConsent onCancel={() => setAsking(false)} onSend={() => (setAsking(false), sample('cloud'))} /> : null}
 
       <section className="how" aria-labelledby="how-title">
         <h2 id="how-title">From PDF to a signed list</h2>
@@ -332,7 +367,7 @@ function SampleConsent({ onCancel, onSend }: { onCancel: () => void; onSend: () 
       </p>
       <pre>{text}</pre>
       <p className="small">
-        <span>Report text from which each prompt is built</span>
+        <span>Report text, {text.length.toLocaleString('en-GB')} characters, from which each prompt is built</span>
         <span>Every call and its characters recorded in the ledger</span>
       </p>
       <div className="row">

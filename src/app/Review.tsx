@@ -5,7 +5,7 @@ import { claimText, photoPair, tally, type Check, type ClaimLine } from '../core
 import { sharedText, stanceChoices, stanceWords, theirView, toShared, type SharedReview } from '../core/shared';
 import { CLOUD_MODEL, inCloud, inCloudImages, onDevice, onDeviceImages } from './firebase-app';
 import { photoNote, photoPrompt, type ImageModel } from '../ai/photo-check';
-import { recording, replay, type RecordedCall } from '../ai/recorded';
+import { recording, replay, speedFor, type RecordedCall } from '../ai/recorded';
 import { paced } from '../ai/paced';
 import SAMPLE_RUN from './sample-run.json';
 import type { TextModel } from '../ai/text';
@@ -14,12 +14,16 @@ import type { TextModel } from '../ai/text';
  *  through Gemini in the cloud, after one consent, for a browser that cannot run Gemini Nano. */
 export type Mode = 'live' | 'recorded' | 'cloud';
 
+/** How much faster than recorded the replay plays: the whole run in about 12 seconds. */
+export const REPLAY_SPEED = speedFor(SAMPLE_RUN as RecordedCall[], 12_000);
+
 /** The model this review reads with. In development, ?record saves every live answer so a new sample run can be kept. */
 /** `images` is set only for the cloud sample, where one consent covered the made-up flat's photos too. Anywhere
  *  else, the photo check runs one line at a time after its own consent: the on-device model can't do it (see README). */
 function firstPass(mode: Mode): { model: TextModel; images?: ImageModel; replayed?: ReturnType<typeof replay> } {
   if (mode === 'recorded') {
-    const r = replay(SAMPLE_RUN as RecordedCall[]);
+    // A replay is shown to someone whose browser has no Gemini Nano: the whole run plays in about 12 seconds.
+    const r = replay(SAMPLE_RUN as RecordedCall[], REPLAY_SPEED);
     return { model: r.model, replayed: r };
   }
   // The free tier allows about 15 calls a minute: space the sample's calls out.
@@ -51,6 +55,10 @@ interface Props {
   onRecorded?: () => void;
   /** The deposit held, when known (the sample has one). */
   deposit?: number;
+  /** Opens the consent to run the sample live on Gemini in the cloud, offered with a replay. */
+  onCloud?: () => void;
+  /** Gemini Nano downloading in this browser while the replay plays, and the switch to a live run once it's ready. */
+  nano?: { downloading: boolean; progress: number; ready: boolean; onLive: () => void };
 }
 
 /** Outcomes a model call gives when it answered; anything else in the ledger is a failure. */
@@ -58,7 +66,7 @@ const ANSWERED = /marks$|recorded|unclear|worse/;
 
 const pounds = (n: number) => `£${n.toLocaleString('en-GB')}`;
 
-export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit }: Props) {
+export function Review({ target, earlier, party, onBack, onShared, mode = 'live', deductions = {}, onRecorded, deposit: givenDeposit, onCloud, nano }: Props) {
   const recorded = mode === 'recorded';
   const [pass] = useState(() => firstPass(mode));
   const { lines, checks, progress, stances, askCloud, askPhotos, explain, take } = useReview(target, earlier, pass.model, inCloud, true, mode === 'cloud' ? 'cloud' : 'on_device', mode === 'cloud' ? party : undefined, pass.images, inCloudImages, mode === 'live' ? onDeviceImages : undefined);
@@ -115,12 +123,7 @@ export function Review({ target, earlier, party, onBack, onShared, mode = 'live'
             ) : null}
             Checked against {checkedAgainst.join(' and ')}.
           </p>
-          {recorded ? (
-            <p className="sub recorded-note">
-              This browser can’t run Gemini Nano, so these are Gemini Nano’s own answers on this sample, recorded in Chrome and replayed through the same
-              checks.
-            </p>
-          ) : null}
+          {recorded ? <ReplayBanner onCloud={onCloud} nano={nano} /> : null}
           {mode === 'cloud' && onRecorded && checks.filter((c) => c.where === 'cloud' && !ANSWERED.test(c.outcome)).length >= 3 ? (
             <p className="busy-note">
               Gemini in the cloud is refusing calls right now, probably because many people are trying the sample at once.{' '}
@@ -255,26 +258,60 @@ const title = (s: string) =>
     .toLowerCase()
     .replace(/(^|[\s(/-])([a-z]+)/g, (_, a: string, w: string) => a + (a && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1)));
 
+/** What a replay is, said once at the top: whose answers these are, and the two ways to see a live run instead. */
+function ReplayBanner({ onCloud, nano }: { onCloud?: () => void; nano?: Props['nano'] }) {
+  const speed = Math.round(REPLAY_SPEED);
+  return (
+    <section className="replay-banner" aria-label="About this run">
+      <p>
+        <b>This is Gemini Nano’s own run of the sample, replayed.</b>{' '}
+        {nano?.downloading
+          ? 'Gemini Nano is downloading in this browser; meanwhile these are its answers, recorded in Chrome on a laptop,'
+          : nano?.ready
+            ? 'These are its answers, recorded in Chrome on a laptop,'
+            : 'Your browser can’t run Gemini Nano, so these are its answers, recorded in Chrome on a laptop,'}{' '}
+        put through the same checks here{speed > 1 ? `, ${speed} times faster than they came` : ''}.
+      </p>
+      <div className="replay-actions">
+        {nano?.ready ? (
+          <button className="primary" onClick={nano.onLive}>
+            Run it live on Gemini Nano
+          </button>
+        ) : nano?.downloading ? (
+          <span className="replay-download" role="status">
+            Downloading Gemini Nano <span className="count">{Math.round(nano.progress * 100)}%</span>
+          </span>
+        ) : null}
+        {onCloud && !nano?.ready ? (
+          <button className="ask-cloud" onClick={onCloud}>
+            Run it live on Gemini in the cloud
+          </button>
+        ) : null}
+        {!nano ? (
+          <a className="link" href="https://developer.chrome.com/docs/ai/get-started" target="_blank" rel="noreferrer">
+            How to get Gemini Nano in Chrome
+          </a>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 function Status({ progress, mode, replayed }: { progress: ReturnType<typeof useReview>['progress']; mode: Mode; replayed?: ReturnType<typeof replay> }) {
-  const [pace, setPace] = useState<'real' | 'fast' | 'skip'>('real');
+  const [pace, setPace] = useState<'playing' | 'skip'>('playing');
   const step = progress.phase === 'reading' ? 'note' : progress.phase === 'photos' ? 'photo pair' : progress.phase === 'explaining' ? 'match' : 'mark';
   const count = `${step} ${progress.done} of ${progress.total || '…'}`;
   if (mode === 'recorded') {
-    if (progress.phase === 'done') return <p className="status recorded">Recorded run replayed</p>;
+    if (progress.phase === 'done') return <p className="status recorded">Gemini Nano’s run, replayed</p>;
     return (
       <div className="status-box">
         <p className="status recorded">
-          <span>Replaying a recorded run</span>
+          <span>Replaying Gemini Nano’s run</span>
           <span className="count">{count}</span>
           <Bar progress={progress} />
         </p>
         {pace === 'skip' ? null : (
           <p className="pace">
-            {pace === 'real' ? (
-              <button className="link" onClick={() => (replayed?.faster(4), setPace('fast'))}>
-                Play 4x faster
-              </button>
-            ) : null}
             <button className="link" onClick={() => (replayed?.skip(), setPace('skip'))}>
               Skip to the result
             </button>

@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { promptKey, recording, replay } from './recorded';
+import { promptKey, recording, replay, speedFor } from './recorded';
+import SAMPLE_RUN from '../app/sample-run.json';
 import type { TextModel } from './text';
 
 const live: TextModel = { generate: async (p) => ({ text: `answer to ${p}`, source: 'on_device' }) };
 const signal = () => new AbortController().signal;
 
 describe('recorded runs', () => {
+  it('picks a speed that plays the whole run in about the target time, never slower than recorded', () => {
+    const calls = [{ key: 'a', text: '', ms: 30_000 }, { key: 'b', text: '', ms: 30_000 }];
+    expect(speedFor(calls, 12_000)).toBe(5);
+    expect(speedFor([{ key: 'a', text: '', ms: 3_000 }], 12_000)).toBe(1);
+    expect(speedFor([], 12_000)).toBe(1);
+  });
+  it('plays the sample run in about 12 seconds', () => {
+    const calls = SAMPLE_RUN as { key: string; text: string; ms: number }[];
+    const ms = calls.reduce((n, c) => n + c.ms, 0) / speedFor(calls, 12_000);
+    expect(Math.round(ms)).toBeLessThanOrEqual(12_000);
+  });
   it('keeps every live answer against a hash of its exact prompt', async () => {
     const r = recording(live);
     await r.model.generate('read note A', {}, signal());

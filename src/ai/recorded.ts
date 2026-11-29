@@ -35,6 +35,13 @@ export function recording(model: TextModel) {
   return { model: wrapped, calls };
 }
 
+/** The speed that plays a whole recorded run back in about `targetMs`: never slower than it was recorded. The calls
+ *  ran one after another, so their recorded times add up to the run's length. */
+export function speedFor(calls: RecordedCall[], targetMs: number): number {
+  const total = calls.reduce((n, c) => n + c.ms, 0);
+  return Math.max(1, total / targetMs);
+}
+
 /** Plays a recorded run back at the recorded timings divided by `speed`. `faster` and `skip` change the pace of
  *  what is left, so a viewer need not sit through the whole run. */
 export function replay(calls: RecordedCall[], speed = 1) {
