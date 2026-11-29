@@ -186,7 +186,7 @@ private struct DevicePanel: View {
             } label: {
                 HStack(spacing: 8) {
                     if !store.checking.isEmpty { ScanIndicator(size: 10) }
-                    Text(pending == 0 ? "Every mark double-checked" : "Double-check all \(pending)")
+                    Text(pending == 0 ? "Every mark double-checked" : store.checking.isEmpty ? "Double-check all \(pending)" : "Double-checking, \(pending) to go")
                         .rollingNumber(Double(pending), reduceMotion: reduceMotion)
                 }
                 .font(.subheadline.weight(.bold).monospacedDigit())
