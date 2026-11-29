@@ -1,7 +1,7 @@
 // The app's one Firebase app. Cloud calls carry an App Check token; on-device calls never leave the browser.
 import { initializeApp } from 'firebase/app';
 import { startAppCheck } from '../ai/appcheck';
-import { CLOUD_MODEL, deviceStatus, imageModel, InferenceMode, prepareTextDevice, textDeviceStatus, textModel } from '../ai/firebase';
+import { CLOUD_MODEL, deviceStatus, imageModel, InferenceMode, prepareTextDevice, textDeviceAnswers, textDeviceStatus, textModel } from '../ai/firebase';
 import { gateSchema, readSchema } from '../import/photo-report';
 
 export const app = initializeApp({
@@ -20,4 +20,4 @@ export const inCloudImages = imageModel(app, InferenceMode.ONLY_IN_CLOUD);
 /** Reading a photographed report page: the page check and the reads, on the device only. */
 export const onDevicePageCheck = imageModel(app, InferenceMode.ONLY_ON_DEVICE, gateSchema);
 export const onDevicePageRead = imageModel(app, InferenceMode.ONLY_ON_DEVICE, readSchema);
-export { CLOUD_MODEL, textDeviceStatus, prepareTextDevice, deviceStatus as imageDeviceStatus };
+export { CLOUD_MODEL, textDeviceStatus, textDeviceAnswers, prepareTextDevice, deviceStatus as imageDeviceStatus };

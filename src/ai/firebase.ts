@@ -82,6 +82,28 @@ export async function textDeviceStatus(): Promise<DeviceStatus> {
   }
 }
 
+/** Whether Gemini Nano really answers here, not just reports itself available: some Chromium builds expose the API
+ *  but only echo the prompt back. One tiny structured question; anything but the expected JSON counts as no. */
+export async function textDeviceAnswers(timeoutMs = 20000): Promise<boolean> {
+  const lm = (globalThis as { LanguageModel?: { create(o: object): Promise<{ prompt(p: string, o?: object): Promise<string>; destroy?(): void }> } }).LanguageModel;
+  if (!lm) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const session = await lm.create(TEXT_ONLY);
+    const schema = { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'] };
+    const answer = await Promise.race([
+      session.prompt('Answer with ok set to true.', { responseConstraint: schema }),
+      new Promise<string>((_, reject) => (timer = setTimeout(() => reject(new Error('timeout')), timeoutMs))),
+    ]);
+    session.destroy?.();
+    return (JSON.parse(answer) as { ok?: unknown }).ok === true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Must run from a click: Chrome only downloads the model after a user gesture. */
 export async function prepareTextDevice(app: FirebaseApp, onProgress?: (fraction: number) => void) {
   await getGenerativeModel(aiFor(app), { mode: InferenceMode.ONLY_ON_DEVICE, onDeviceParams: { createOptions: TEXT_ONLY } }).initializeDeviceModel(onProgress);

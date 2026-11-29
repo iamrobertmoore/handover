@@ -282,9 +282,9 @@ function ReplayBanner({ onCloud, nano }: { onCloud?: () => void; nano?: Props['n
             Downloading Gemini Nano <span className="count">{Math.round(nano.progress * 100)}%</span>
           </span>
         ) : null}
-        {onCloud && !nano?.ready ? (
-          <button className="ask-cloud" onClick={onCloud}>
-            Run it live on Gemini in the cloud
+        {onCloud ? (
+          <button className={nano?.ready ? 'ask-cloud quiet' : 'ask-cloud'} onClick={onCloud}>
+            {nano?.ready ? 'Or on Gemini in the cloud' : 'Run it live on Gemini in the cloud'}
           </button>
         ) : null}
         {!nano ? (
@@ -517,6 +517,9 @@ function Match({ line, recorded, onExplain, cloudRun }: { line: ClaimLine; recor
 }
 
 function By({ where, recorded, src }: { where: 'on_device' | 'cloud'; recorded: boolean; src?: string }) {
+  // In a replay the banner at the top already says every on-device answer is Gemini Nano's, recorded; saying it again
+  // on each line only adds noise. A cloud answer asked for during the replay still says so on its line.
+  if (recorded && where !== 'cloud') return null;
   const label = where === 'cloud' ? `Gemini in the cloud (${CLOUD_MODEL}), with consent` : recorded ? 'recorded Gemini Nano answer' : 'Gemini Nano on this device';
   return (
     <span className={`by ${where}`}>
@@ -676,7 +679,7 @@ function Ledger({ checks, recorded }: { checks: Check[]; recorded: boolean }) {
   return (
     <details className="ledger">
       <summary>
-        Ledger: {device.length} {recorded ? 'recorded on-device answers replayed' : 'model calls on this device'}, {cloud.length} in the cloud, {sent} characters sent
+        Ledger: {device.length} {recorded ? 'recorded Gemini Nano answers replayed' : 'Gemini Nano calls on this device'}, {cloud.length} in the cloud, {sent} characters sent
       </summary>
       <table>
         <thead>

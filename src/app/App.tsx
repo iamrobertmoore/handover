@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { DeviceStatus } from '../ai/firebase';
-import { app, prepareTextDevice, textDeviceStatus } from './firebase-app';
+import { app, prepareTextDevice, textDeviceAnswers, textDeviceStatus } from './firebase-app';
+
+/** The model's status, with "available" only once Gemini Nano has really answered a question here. */
+async function verifiedStatus(): Promise<DeviceStatus> {
+  const s = await textDeviceStatus();
+  return s === 'available' && !(await textDeviceAnswers()) ? 'unavailable' : s;
+}
 import { arrange, describe, formatDate, year, type Loaded } from './load';
 import { Review, type Mode } from './Review';
 import { CLOUD_MODEL } from './firebase-app';
@@ -61,7 +67,7 @@ export function App() {
   async function samplePhotos() {
     const { samplePages } = await import('../import/pages');
     const pages = await samplePages(SAMPLE_REPORT_PHOTOS);
-    const live = (await imageDeviceStatus()) === 'available' && new URLSearchParams(location.search).get('nano') !== 'unavailable';
+    const live = device === 'available' && (await imageDeviceStatus()) === 'available' && new URLSearchParams(location.search).get('nano') !== 'unavailable';
     setStage({ at: 'photos', pages, about: SAMPLE_PHOTOS_ABOUT, mode: live ? 'live' : 'recorded', sample: true });
   }
 
@@ -79,7 +85,11 @@ export function App() {
     // For testing what a visitor without Gemini Nano sees: ?nano=unavailable (or downloadable).
     const forced = new URLSearchParams(location.search).get('nano');
     if (forced === 'unavailable' || forced === 'downloadable') return setDevice(forced);
-    textDeviceStatus().then(setDevice);
+    // Show the reported status at once, then confirm Gemini Nano really answers before offering a live run on it.
+    textDeviceStatus().then((s) => {
+      setDevice(s);
+      if (s === 'available') textDeviceAnswers().then((ok) => ok || setDevice('unavailable'));
+    });
   }, []);
 
   /** Chrome only fetches the model after a click, so the first review also prepares it. For the sample, nobody waits
@@ -89,7 +99,7 @@ export function App() {
       if (sample) {
         setDownloading(true);
         prepareTextDevice(app, setProgress)
-          .then(textDeviceStatus)
+          .then(verifiedStatus)
           .then(setDevice)
           .catch(() => setDevice('unavailable'))
           .finally(() => setDownloading(false));
@@ -98,7 +108,7 @@ export function App() {
       }
       setDevice('preparing');
       await prepareTextDevice(app, setProgress);
-      setDevice(await textDeviceStatus());
+      setDevice(await verifiedStatus());
     }
     setStage({ at: 'review', target, earlier, mode, deductions, deposit });
   }
