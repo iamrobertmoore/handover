@@ -2,7 +2,7 @@
 
 ![The sample flat checked by Gemini Nano: a sticker on each mark the check-out calls new, then Nano's sentence on why the hall scuff is the same mark as the earlier rub marks](docs/demo.gif)
 
-**A move-out report says a mark is new. Handover checks it against the earlier reports on two devices with two vendors' models: Gemini Nano on the landlord's computer, then Apple's own model on the tenant's iPhone, which checks again every line that needs a model. A charge is struck only with the earlier words quoted, and both sides sign what's left with a key that never leaves their device.**
+**A move-out report says a mark is new. Handover checks it against the earlier reports with Gemini Nano on the landlord's computer, and when the tenant has an iPhone, Apple's own model checks again on it every line that needs a model. A charge is struck only with the earlier words quoted, and both sides sign what's left with a key that never leaves their device.**
 
 [Live app](https://gethandover.vercel.app) · [iPhone app on TestFlight](https://testflight.apple.com/join/RB77R1tm) · [Changelog](CHANGELOG.md) · Apache 2.0
 
@@ -92,7 +92,7 @@ before any run (the reports stay private):
 |---|---|---|
 | Marks already on record, found (8 claims) | 7 of 8 | 6 of 8 |
 | Struck though no earlier record had it (6 claims) | 1 of 6 | 0 of 6 |
-| "Why is this the same mark?" sentence passing code's check (30 asks, before the same-words rule) | 28 of 30 | 28 of 30 |
+| "Why is this the same mark?" sentence passing code's check (30 asks, 26 Nov prompt, before the same-words rule) | 28 of 30 | 28 of 30 |
 | Median time per claim | 4.1 s | 1.1 s |
 
 On the public sample at [/measure](https://gethandover.vercel.app/measure), one Nano run on my laptop got 12 of 13 right
