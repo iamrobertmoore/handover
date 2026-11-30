@@ -4,7 +4,7 @@
 
 **A move-out report says a mark is new. Handover checks it against the earlier reports with Gemini Nano on the landlord's computer, and when the tenant has an iPhone, Apple's own model checks again on it every line that needs a model. A charge is struck only with the earlier words quoted, and both sides sign what's left with a key that never leaves their device.**
 
-[Live app](https://gethandover.vercel.app) · [iPhone app on TestFlight](https://testflight.apple.com/join/RB77R1tm) · [Changelog](CHANGELOG.md) · Apache 2.0
+[Demo video (3 min)](https://www.youtube.com/watch?v=CYghtmSkg6o) · [Live app](https://gethandover.vercel.app) · [iPhone app on TestFlight](https://testflight.apple.com/join/RB77R1tm) · [Changelog](CHANGELOG.md) · Apache 2.0
 
 When a tenancy ends in England and Wales, a clerk walks the flat and writes a check-out report (in US terms, the
 move-out walkthrough report). Anything the check-in didn't mention is written up as new, and new marks come out of the
