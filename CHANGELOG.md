@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.1.0 (30 Nov 2026): the #BuildHybridAI submission
+
+- **README:** the lead says Apple's double-check runs when the tenant has an iPhone; the 30-ask sentence run is labelled
+  with its prompt date.
 - **The sample runs offline once the start page has loaded:** the start page fetches the sample's report photos and
   clerk photos up front, so a Gemini Nano run with the network off still has them (src/app/warm.ts).
 - **Gaps the 95-pair key showed, closed in code, web and iPhone:** clerk words code didn't know (abrasion, nick, black
